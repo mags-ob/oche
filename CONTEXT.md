@@ -1,4 +1,4 @@
-# Dart league: the feature pipeline
+# Oche: the feature pipeline
 
 Say what it does, try it, plan it, build it.
 

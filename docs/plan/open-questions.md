@@ -19,37 +19,26 @@ None of these are decided. They come from how current darts apps score.
 
 ## Needed before standings
 
-6. Are the proposed points, tie-breakers and forfeit rules right? See
-   [standings](standings.md).
-7. Is 5 the right minimum number of matches to be ranked?
-8. Do singles and doubles share one table, or have one each? Proposed: one each.
+6. Are the tie-breakers and forfeit rules right? See [standings](standings.md).
 
 ## Needed before results emails
 
-9. Is it one email after each match, or one summary after each night? Proposed:
+7. Is it one email after each match, or one summary after each night? Proposed:
    one summary, and any member can opt out.
 
 ## Needed before building
 
-10. Is a shared tablet signed in as the community, not as one person? Proposed:
-   yes.
-11. If a device dies mid-match, can any player take over scoring, or only a
-   manager? Proposed: anyone in that match, or a manager.
-12. Is the proposed stack right? See [system design](system-design.md#parts).
-13. Several communities on one install? Proposed: one to begin with, in a
-   database that allows more later.
-14. Do the four proposed stages (spec, ux, plan, build) fit how you want to
-   work? See the [feature pipeline](../../CONTEXT.md).
+8. Postgres or SQLite? The rest of the stack is agreed. See
+   [system design](system-design.md#parts).
 
 ## Can wait
 
-15. The app's name
-16. Public or private repository, and which license
-17. Which provider hosts the server, and which sends email
-18. What to do about players under 18 on a public page
+9. Public or private repository, and which license
+10. Which provider hosts the server, and which sends email
+11. What to do about players under 18 on a public page
 
 ## Ask managers after they've used it
 
-19. Is marking who's there workable as people come and go, or should players
+12. Is marking who's there workable as people come and go, or should players
    check in?
-20. Which should be selected first for generated matches: casual or season?
+13. Which should be selected first for generated matches: casual or season?

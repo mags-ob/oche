@@ -5,7 +5,7 @@ screens and the API.
 
 ## People and seasons
 
-- **Community:** the group running the league. One per install to begin with.
+- **Community:** the group running the league. One per install to begin with. (Decided for now)
 - **Manager:** the person who owns or runs the community in the app.
 - **Player:** a member, with an email address. Their history carries across
   seasons. (Decided)

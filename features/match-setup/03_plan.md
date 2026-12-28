@@ -93,8 +93,8 @@ the + and × total, and a match scored with the network off and synced later.
 ## Risks
 
 - **Syncing after a dropout** is the hardest part, so it's tested from step 4 on.
-- **A device dies mid-match.** Turns that hadn't synced are lost. Who can take
-  over is an open question.
+- **A device dies mid-match.** Turns that hadn't synced are lost. Anyone in the
+  match, or a manager, can take over on another device.
 - **Emailed links** need a working email service. Until one is chosen, links are
   shown in the server log for testing.
 - **Phones and tablets differ.** Try step 3 on the real tablet before step 4.

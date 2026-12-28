@@ -1,6 +1,8 @@
 # Standings: points, ties and unfinished matches
 
-Proposed unless marked. Applies to season matches only.
+Applies to season matches only. The points, points per match ranking, 5 match
+minimum and separate singles and doubles tables are decided for now. The rest is
+proposed unless marked.
 
 ## What others do
 

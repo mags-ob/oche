@@ -1,8 +1,10 @@
-# Dart league
+# Oche
 
 A self-hosted app for running a darts league: score matches on a tablet at the
 board, keep stats season by season, and share results and events on a public
-page. "Dart league" is a working name.
+page.
+
+The oche (say "ockey") is the line a player stands behind to throw.
 
 **Status:** planning. There is no application code yet.
 

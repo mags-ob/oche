@@ -1,4 +1,4 @@
-# Dart league: start here
+# Oche: start here
 
 A self-hosted darts league app, built one feature at a time. This file only
 points to things. It never holds plans, rules or status.
