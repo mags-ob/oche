@@ -1,0 +1,31 @@
+import fastifyStatic from '@fastify/static';
+import Fastify, { type FastifyInstance } from 'fastify';
+import { existsSync } from 'node:fs';
+import type { Db } from './db.ts';
+
+export interface ServerOptions {
+  db: Db;
+  /** The built app. Left out in development, where Vite serves it. */
+  appFolder?: string;
+  logger?: boolean;
+}
+
+export async function createServer({ db, appFolder, logger = false }: ServerOptions): Promise<FastifyInstance> {
+  const server = Fastify({ logger });
+
+  server.get('/api/health', () => {
+    db.prepare('SELECT 1').get();
+    return { ok: true };
+  });
+
+  const hasApp = appFolder !== undefined && existsSync(appFolder);
+  if (hasApp) await server.register(fastifyStatic, { root: appFolder });
+
+  server.setNotFoundHandler((request, reply) => {
+    const isPage = request.method === 'GET' && !request.url.startsWith('/api/') && request.headers.accept?.includes('text/html');
+    if (hasApp && isPage) return reply.sendFile('index.html');
+    return reply.code(404).send({ error: 'Not found' });
+  });
+
+  return server;
+}

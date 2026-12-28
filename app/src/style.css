@@ -1,0 +1,36 @@
+:root {
+  color-scheme: dark;
+  --ground: #0c241c;
+  --ink: #f3f7f4;
+  --muted: #b3cdc0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font: 1rem/1.5 Barlow, 'Segoe UI', sans-serif;
+}
+
+main {
+  min-height: 100dvh;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  padding: 1rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 3rem;
+  line-height: 1.1;
+}
+
+p {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+}

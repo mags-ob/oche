@@ -15,13 +15,13 @@ One web app that shows different screens by role. Proposed unless marked.
 
 ## Parts
 
-- **App:** one TypeScript app for pages, scoring, stats and the public API. The
+- **App:** one TypeScript app (decided) for pages, scoring, stats and the public API. The
   tablet and server can then share the same scoring rules.
-- **Database:** Postgres
+- **Database:** SQLite, a single file inside the app. (Decided)
 - **Web server:** Caddy, for HTTPS
 - **Backups:** nightly, stored away from the server
 
-It runs on a small cloud server (decided), using Docker Compose (proposed).
+It runs on a small cloud server (decided), using Docker Compose (decided).
 
 ## A night of darts
 

@@ -3,6 +3,10 @@
 .env.*
 !.env.example
 
+# Installed packages and builds
+node_modules/
+dist/
+
 # Local data and backups
 /data/
 /backups/

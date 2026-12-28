@@ -6,8 +6,27 @@ page.
 
 The oche (say "ockey") is the line a player stands behind to throw.
 
-**Status:** planning. There is no application code yet.
+**Status:** early build. There's nothing to play with yet.
 
-- Start with the [plan](docs/plan/README.md).
-- See [how a feature gets built](CONTEXT.md).
-- Try the [scorer prototype](ux/scorer-prototype/README.md).
+## Run it
+
+You need [Node](https://nodejs.org) 22.18 or newer.
+
+```
+npm install
+npm run dev
+```
+
+Then open http://localhost:5173. Changes to the code show up straight away.
+
+| Command | Does |
+| --- | --- |
+| `npm run check` | Everything that runs on each pull request: types, tests and a build |
+| `npm test` | Just the tests |
+| `docker compose up --build` | Runs it the way a server would, on http://localhost:8080 |
+
+## Read more
+
+- [The plan](docs/plan/README.md)
+- [How a feature gets built](CONTEXT.md)
+- The first [scorer prototype](ux/scorer-prototype/README.md)

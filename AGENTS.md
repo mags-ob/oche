@@ -11,6 +11,9 @@ points to things. It never holds plans, rules or status.
 | `features/` | One folder per feature being worked on, with its status |
 | [docs/plan/](docs/plan/README.md) | Shared reference: objectives, match model, system design, API |
 | [ux/scorer-prototype/](ux/scorer-prototype/README.md) | The first clickable prototype |
+| [app/](app/CONTEXT.md) | What people see |
+| [server/](server/CONTEXT.md) | API, sign-in and database |
+| [rules/](rules/CONTEXT.md) | How darts is scored, shared by both |
 | `_templates/` | Blank starters; new work is a copy |
 | `_tools/` | `links.py` checks that every link and input path resolves |
 
