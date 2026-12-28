@@ -1,6 +1,6 @@
 FROM node:24-slim AS build
 WORKDIR /oche
-COPY package.json package-lock.json ./
+COPY package.json package-lock.json .npmrc ./
 COPY rules/package.json rules/
 COPY server/package.json server/
 COPY app/package.json app/
