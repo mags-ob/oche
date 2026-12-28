@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dart league prototype</title>
+<meta name="claude:search" content="Clickable prototype of a dart league app. Score 501, 301 or cricket on a tablet-style scoreboard with undo and checkout hints, then view sample season standings, player stats, events and a public API preview. Red and green dartboard colours. Also: darts scorer, league manager, chalker.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#131313);--ink:light-dark(#151515,#f4f4f4);--mute:light-dark(#595959,#b4b4b4);--line:light-dark(#d6d6d6,#3a3a3a);--red:#c0202e;--green:#0a6644;--k:#151515}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,Arial,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:30px;margin-bottom:12px}
+button,select{font:600 16px Barlow,Arial,sans-serif;min-height:44px;border:0;border-radius:6px;cursor:pointer;padding:0 14px}
+:focus-visible{outline:3px solid #fff;box-shadow:0 0 0 5px #151515}
+.w{padding:20px max(16px,4vw);max-width:1320px;margin:auto}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+nav{background:#151515;display:flex;gap:4px;padding:8px max(16px,4vw)}
+nav a{color:#fff;text-decoration:none;font-weight:600;padding:10px 14px;border-radius:6px}
+nav a[aria-current]{background:#fff;color:#151515}
+#scorer{background:#242424;color:#fff;min-height:calc(100vh - 60px)}
+.set{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.set select{background:#fff;color:#151515;flex:1 1 150px}
+.brd{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.side{background:#363636;border-radius:10px;padding:14px;display:flex;flex-direction:column}
+.side.on{background:var(--red)}.side.b.on{background:var(--green)}
+.side b{font-size:19px;line-height:1.2}.side p{margin:2px 0;font-size:15px}
+.side .big{font-size:clamp(76px,15vw,176px);margin:8px 0}
+.side .legs{margin-top:auto;font-size:17px;font-weight:600}
+.pad{grid-column:1/-1}
+.msg{min-height:52px;font-size:18px;font-weight:600;display:flex;align-items:center}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.keys button,.fin button{background:#fff;color:#151515;font-size:24px;min-height:58px}
+.keys [data-k='u:']{grid-column:1/-1}.keys .go{background:#f2c230}.keys .alt{background:#595959;color:#fff;font-size:17px}.keys [aria-pressed=true]{background:#f2c230;color:#151515}
+.buf{font-size:52px;background:#151515;border-radius:6px;padding:6px 14px;text-align:right;margin-bottom:8px;min-height:68px}
+.quick{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:8px}.quick button{background:#595959;color:#fff;padding:0}
+.fin{display:flex;flex-wrap:wrap;gap:8px}
+.mk{display:grid;grid-template-columns:auto 1fr;gap:0 14px;font-size:20px;font-weight:600}
+.cr .side .big{font-size:64px}
+@media(min-width:900px){.brd{grid-template-columns:1fr minmax(340px,1fr) 1fr}.pad{grid-column:2;grid-row:1}.side.b{grid-column:3}.side.a{grid-column:1;grid-row:1}}
+</style>
+<nav aria-label="Views"><a href="#scorer">Scorer</a><a href="#league">Public page</a><a href="#api">API</a></nav>
+<main>
+<section id="scorer"><div class="w">
+<div class="set"><select id="match" aria-label="Match"></select><select id="game" aria-label="Game"><option>501<option>301<option>Cricket</select><select id="best" aria-label="Match length"><option value="1">1 leg<option value="3">Best of 3<option value="5">Best of 5</select></div>
+<div class="brd" id="brd"><div class="side a" id="s0"></div><div class="side b" id="s1"></div><div class="pad"><div class="msg" id="msg" role="status"></div><div id="pad"></div></div></div>
+<p style="font-size:14px">Sample players. Double out, straight in. Changing the match, game or length starts over.</p>
+</div></section>
+<style>
+.hero{background:var(--red);color:#fff;overflow:hidden}.hero .w{display:grid;grid-template-columns:1fr minmax(0,44%);gap:20px;align-items:center;padding-block:0;min-height:330px}
+.hero svg{width:135%;display:block;margin-block:-30px}.hero select{background:#fff;color:#151515;margin-top:16px;max-width:100%}
+table{border-collapse:collapse;width:100%}th,td{text-align:right;padding:10px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th{color:var(--mute);font-weight:500}th:first-child,td:first-child{text-align:left;font-weight:600}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:36px 48px;padding-block:36px}
+.row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.row small{display:block;color:var(--mute);font-size:14px}
+.note{color:var(--mute);font-size:14px}
+.ep{display:block;width:100%;text-align:left;background:none;color:var(--ink);border-bottom:1px solid var(--line);border-radius:0;padding:10px 8px;overflow-wrap:anywhere}.ep[aria-pressed=true]{background:var(--green);color:#fff}
+pre{background:#151515;color:#fff;padding:16px;border-radius:8px;overflow:auto;max-height:520px;font-size:14px;margin:0}
+</style>
+<section id="league"><div class="hero"><div class="w"><div><h1>Thursday Night Darts</h1><p id="lead"></p><select id="season" aria-label="Season"><option value="0">Winter 2026–27<option value="1">Fall 2026</select></div><svg id="board" viewBox="-110 -110 220 220" role="img" aria-label="Dartboard"></svg></div></div>
+<div class="w cols"><div><h2>Team standings</h2><table><thead><tr><th>Team<th>Won<th>Lost<th>Games +/−</thead><tbody id="stand"></tbody></table><p class="note">Sample league data.</p></div>
+<div><h2>Player leaders</h2><table><thead><tr><th>Player<th>3-dart avg<th>180s<th>Best out</thead><tbody id="lead2"></tbody></table></div>
+<div><h2>Coming up</h2><div id="ev"></div></div>
+<div><h2>Results</h2><div id="res"></div></div></div></section>
+<section id="api"><div class="w cols"><div><h1>Public API</h1><p>Read-only, no login. Your own site can use these to show stats and events.</p><div id="eps"></div></div><div><h2 id="url" style="font-size:22px;overflow-wrap:anywhere"></h2><pre id="json" tabindex="0"></pre></div></div></section>
+</main>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const M=[{t:'Team night: singles',s:[{n:'Treble Makers',p:['Dana']},{n:'Wire Riders',p:['Marcus']}]},{t:'Team night: doubles',s:[{n:'Treble Makers',p:['Dana','Priya']},{n:'Wire Riders',p:['Marcus','Lou']}]},{t:'Individual singles',s:[{n:'Priya',p:['Priya']},{n:'Lou',p:['Lou']}]},{t:'Blind draw doubles',s:[{n:'Dana and Lou',p:['Dana','Lou']},{n:'Marcus and Theo',p:['Marcus','Theo']}]}];
+const D=[{name:'Winter 2026-27',id:'winter-2026-27',r:[['Dec 17','Double Trouble','Treble Makers',5,4],['Dec 17','Wire Riders','Bull Runners',6,3],['Dec 10','Treble Makers','Wire Riders',5,4],['Dec 10','Double Trouble','Bull Runners',7,2],['Dec 3','Treble Makers','Bull Runners',6,3],['Dec 3','Wire Riders','Double Trouble',5,4]],p:[['Dana',61.4,3,121],['Marcus',58.9,2,104],['Priya',55.2,1,96],['Lou',51.7,1,88],['Theo',47.3,0,72]],e:[['Thu, Jan 7','Match night, round 4','7:00 PM'],['Sat, Jan 16','Blind draw doubles','2:00 PM'],['Thu, Feb 25','Playoff semifinals','7:00 PM']]},
+{name:'Fall 2026',id:'fall-2026',r:[['Sep 24','Wire Riders','Treble Makers',6,3],['Sep 24','Bull Runners','Double Trouble',5,4],['Sep 17','Wire Riders','Bull Runners',7,2],['Sep 17','Treble Makers','Double Trouble',5,4],['Sep 10','Wire Riders','Double Trouble',5,4],['Sep 10','Treble Makers','Bull Runners',6,3]],p:[['Marcus',57.1,4,130],['Dana',56.8,2,110],['Lou',50.2,0,80],['Priya',49.9,1,76],['Theo',44.6,0,64]],e:[]}];
+const T=[20,19,18,17,16,15,25];let S,H=[],R=[],buf='',mult=1,ask=0,note='';
+const one=[0,25,50];for(let i=1;i<21;i++)one.push(i,2*i,3*i);
+const can=new Set();for(const a of one)for(const b of one)for(const c of one)can.add(a+b+c);
+const DP=[20,16,18,12,10,8,4,2,6,14,1,3,5,7,9,11,13,15,17,19,25],dn=d=>d==25?'Bull':'D'+d;
+const r1=n=>n==50||(n>1&&n<41&&n%2==0)?[dn(n/2)]:null;
+const r2=n=>{for(const d of DP){const f=n-2*d;if(f>0&&f<21)return[String(f),dn(d)]}for(const d of DP){const f=n-2*d;if(f>0&&f<61&&f%3==0)return['T'+f/3,dn(d)];if(f==25||f==50)return[f==25?'25':'Bull',dn(d)]}return null};
+const r3=n=>{for(let t=20;t>0;t--){const r=n-3*t>1&&r2(n-3*t);if(r)return['T'+t,...r]}for(const f of[50,25]){const r=n-f>1&&r2(n-f);if(r)return[f==50?'Bull':'25',...r]}return null};
+const out=n=>r1(n)||r2(n)||r3(n);
+const leg=()=>{S.rem=[+S.game,+S.game];S.mk=[Array(7).fill(0),Array(7).fill(0)];S.pt=[0,0];S.vis=[0,0];S.last=['',''];S.d=0;S.turn=S.start};
+const fresh=(m,game,best)=>{S={m,game,best,legs:[0,0],start:0,over:0,st:[0,1].map(()=>({p:0,d:0,x:0,o:0,k:0,r:0}))};leg();H=[];buf='';ask=0;mult=1;note=''};
+const save=()=>{try{localStorage.setItem('oche-demo',JSON.stringify({S,H,R}))}catch(e){}};
+const snap=()=>{H.push(JSON.stringify([S,R]));if(H.length>300)H.shift()};
+const next=()=>{S.vis[S.turn]++;S.turn=1-S.turn;S.d=0;mult=1};
+const win=i=>{S.legs[i]++;const n=M[S.m].s[i].n;if(S.legs[i]>S.best/2){S.over=1;note='Match to '+n+'. Result added to the public page.';R.unshift(['Just now',M[S.m].s[0].n,M[S.m].s[1].n,...S.legs,S.game])}else{S.start=1-S.start;leg();note='Leg to '+n+'.'}};
+const score=(v,darts,bust)=>{snap();const i=S.turn,s=S.st[i];s.p+=v;s.d+=darts;if(v==180)s.x++;S.last[i]=bust?'Bust':v;S.rem[i]-=v;note=bust?'Bust. Score stays at '+S.rem[i]+'.':'';if(!S.rem[i]){s.o=Math.max(s.o,v);win(i)}else next()};
+const enter=v=>{buf='';const r=S.rem[S.turn]-v;if(!can.has(v)){note=v+" isn't possible with three darts.";return}
+if(r<0||r==1)return score(0,3,1);if(r==0){const o=out(v);if(!o){note=v+" can't be finished on a double.";return}if(o.length<3){ask=v;return}return score(v,3)}score(v,3)};
+const hit=j=>{snap();note='';const i=S.turn,s=S.st[i],o=1-i;S.d++;if(j>=0){const add=T[j]==25?Math.min(mult,2):mult,was=S.mk[i][j],tot=was+add,ex=Math.max(0,tot-3);S.mk[i][j]=Math.min(3,tot);const sc=S.mk[o][j]<3?ex:0;S.pt[i]+=sc*T[j];s.k+=S.mk[i][j]-was+sc}
+if(S.d==1)s.r++;mult=1;if(S.mk[i].every(x=>x==3)&&S.pt[i]>=S.pt[o])win(i);else if(S.d==3)next()};
+const act=k=>{const [a,v]=k.split(':');if(a=='u'){if(H.length){[S,R]=JSON.parse(H.pop());note='Last entry undone.'}buf='';ask=0}
+else if(a=='new')fresh(S.m,S.game,S.best);else if(S.over)return;else if(a=='n'){if(buf.length<3)buf=buf=='0'?v:buf+v;note=''}else if(a=='del')buf=buf.slice(0,-1);else if(a=='q')enter(+v);else if(a=='go'){if(buf)enter(+buf);else note='Type the turn total first. Enter 0 for a miss.'}
+else if(a=='f'){const w=ask;ask=0;score(w,+v)}else if(a=='x')ask=0;else if(a=='m')mult=+v;else if(a=='h')hit(+v);else if(a=='end'){snap();if(!S.d)S.st[S.turn].r++;note='';next()}draw();save()};
+const b=(k,t,c='',p)=>`<button data-k="${k}" class="${c}"${p==null?'':` aria-pressed="${p}"`}>${t}</button>`;
+const draw=()=>{const C=S.game=='Cricket';$('match').value=S.m;$('game').value=S.game;$('best').value=S.best;$('brd').classList.toggle('cr',C);
+[0,1].forEach(i=>{const q=M[S.m].s[i],s=S.st[i],up=S.turn==i&&!S.over,th=q.p[S.vis[i]%q.p.length],hint=!C&&S.rem[i]&&out(S.rem[i]);const e=$('s'+i);e.classList.toggle('on',up);
+e.innerHTML=`<b>${esc(q.n)}</b><p>${up?'Throwing: ':'Next up: '}${esc(th)}</p><div class="big">${C?S.pt[i]:S.rem[i]}</div>`+(C?`<div class="mk">${T.map((n,j)=>`<span>${n==25?'Bull':n}</span><span>${['–','/','X','Closed'][S.mk[i][j]]}</span>`).join('')}</div><p>Marks per round ${s.r?(s.k/s.r).toFixed(2):'–'}</p>`:`<p>${hint?'Out: '+hint.join(' '):'Last turn: '+(S.last[i]===''?'–':S.last[i])}</p><p>Average ${s.d?(s.p/s.d*3).toFixed(1):'–'}</p><p>180s: ${s.x}</p>`)+`<div class="legs">Legs won: ${S.legs[i]}</div>`});
+$('msg').textContent=note||(ask?'Checkout! How many darts did it take?':C?`Dart ${S.d+1} of 3`:'Enter the total for this turn');
+$('pad').innerHTML=S.over?`<div class="fin">${b('new:','New match')}${b('u:','Undo')}</div>`:ask?`<div class="fin">${[1,2,3].filter(n=>n>=out(ask).length).map(n=>b('f:'+n,n+(n>1?' darts':' dart'))).join('')}${b('x:','Cancel')}</div>`:
+C?`<div class="keys">${[['Single',1],['Double',2],['Triple',3]].map(([t,v])=>b('m:'+v,t,'alt',mult==v)).join('')}${T.map((n,j)=>b('h:'+j,n==25?'Bull':n)).join('')}${b('h:-1','Miss')}${b('end:','End turn','go')}${b('u:','Undo','alt')}</div>`:
+`<div class="buf big">${buf||'&nbsp;'}</div><div class="quick">${[26,41,45,60,100,140].map(n=>b('q:'+n,n)).join('')}</div><div class="keys">${[1,2,3,4,5,6,7,8,9].map(n=>b('n:'+n,n)).join('')}${b('del:','Delete','alt')}${b('n:0',0)}${b('go:','Enter','go')}${b('u:','Undo last turn','alt')}</div>`;pub()};
+const table=d=>{const t={};for(const[,a,z,x,y]of d.r)for(const[n,f,g]of[[a,x,y],[z,y,x]]){const o=t[n]??={team:n,won:0,lost:0,diff:0};f>g?o.won++:o.lost++;o.diff+=f-g}return Object.values(t).sort((a,z)=>z.won-a.won||z.diff-a.diff)};
+let ep=0;const EP=[['standings',d=>table(d)],['players',d=>d.p.map(([name,average,s180,best_checkout])=>({name,average,'180s':s180,best_checkout}))],['events',d=>d.e.map(([date,title,time])=>({date,title,time}))],['results',d=>res(d).map(([date,home,away,home_score,away_score])=>({date,home,away,home_score,away_score}))]];
+const res=d=>d==D[0]?[...R,...d.r]:d.r;
+const pub=()=>{const d=D[$('season').value],t=table(d);$('lead').textContent=(d==D[0]?t[0].team+' lead after three rounds.':t[0].team+' won the season.');
+$('stand').innerHTML=t.map(o=>`<tr><td>${o.team}<td>${o.won}<td>${o.lost}<td>${o.diff>0?'+':o.diff<0?'−':''}${Math.abs(o.diff)}`).join('');
+$('lead2').innerHTML=d.p.map(p=>'<tr>'+p.map((x,i)=>`<td>${i==1?x.toFixed(1):x}`).join('')).join('');
+$('ev').innerHTML=d.e.map(e=>`<div class="row"><span><b>${e[1]}</b><small>${e[0]}</small></span><span>${e[2]}</span></div>`).join('')||'<p>This season is finished.</p>';
+$('res').innerHTML=res(d).map(r=>`<div class="row"><span><b>${esc(r[1])} v ${esc(r[2])}</b><small>${esc(r[0])}${r[5]?', '+esc(r[5]):''}</small></span><b>${+r[3]}–${+r[4]}</b></div>`).join('');
+$('eps').innerHTML=EP.map((e,i)=>`<button class="ep" data-e="${i}" aria-pressed="${i==ep}">GET /api/v1/seasons/${d.id}/${e[0]}</button>`).join('');$('url').textContent=EP[ep][0]+' response';$('json').textContent=JSON.stringify({season:d.name,data:EP[ep][1](d)},null,2)};
+const xy=(r,a)=>[r*Math.sin(a),-r*Math.cos(a)].map(n=>n.toFixed(2)),W=Math.PI/20;
+const seg=(r,q,a,c)=>`<path fill="${c}" d="M${xy(r,a-W)}A${r} ${r} 0 0 1 ${xy(r,a+W)}L${xy(q,a+W)}A${q} ${q} 0 0 0 ${xy(q,a-W)}Z"/>`;
+$('board').innerHTML='<circle r="108" fill="#151515"/>'+[20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5].map((n,i)=>{const a=i*2*W,e=i%2,c=e?'#f3e6c8':'#222',k=e?'#0a7a50':'#d92b3a',[x,y]=xy(96,a);return seg(86,82,a,k)+seg(82,54,a,c)+seg(54,50,a,k)+seg(50,8,a,c)+`<text x="${x}" y="${y}" fill="#fff" font-size="13" font-weight="700" text-anchor="middle" dominant-baseline="central">${n}</text>`}).join('')+'<circle r="8" fill="#0a7a50"/><circle r="3.6" fill="#d92b3a"/>';
+$('match').innerHTML=M.map((m,i)=>`<option value="${i}">${m.t}`).join('');
+fresh(0,'501',3);for(const v of[60,45,100,85,140,60])score(v,3);H=[];note='';
+try{const o=JSON.parse(localStorage.getItem('oche-demo'));if(o?.S)({S,H,R}=o)}catch(e){}
+for(const i of['match','game','best'])$(i).onchange=()=>{fresh(+$('match').value,$('game').value,+$('best').value);draw();save()};
+$('season').onchange=pub;
+addEventListener('click',e=>{const k=e.target.closest('[data-k]'),p=e.target.closest('[data-e]');if(k)act(k.dataset.k);if(p){ep=+p.dataset.e;pub()}});
+addEventListener('keydown',e=>{if(location.hash.length>1&&location.hash!='#scorer'||S.game=='Cricket'||ask||e.target.closest('select,button,a')||e.metaKey||e.ctrlKey)return;if(/^\d$/.test(e.key))act('n:'+e.key);else if(e.key=='Enter')act('go:');else if(e.key=='Backspace')act('del:')});
+const route=()=>{const h=['league','api'].includes(location.hash.slice(1))?location.hash.slice(1):'scorer';for(const s of['scorer','league','api'])$(s).hidden=s!=h;document.querySelectorAll('nav a').forEach(a=>a.hash=='#'+h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0)};
+addEventListener('hashchange',route);draw();route();
+}</script></body></html>

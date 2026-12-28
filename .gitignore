@@ -1,0 +1,12 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Local data and backups
+/data/
+/backups/
+
+# Editors and systems
+.DS_Store
+Thumbs.db
