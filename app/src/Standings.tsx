@@ -8,7 +8,7 @@ export function Standings({ seasons, sync }: { seasons: Season[]; sync: Sync }) 
   const [perSide, setPerSide] = useState<1 | 2>(1);
   const [picked, setPicked] = useState<string>();
   const season = seasons.find(({ id }) => id === picked) ?? seasons[0];
-  const { data, failed } = useFetched<{ rows: (Standing & { name: string })[] }>(
+  const { data, failed } = useFetched<{ rows: (Standing & { name: string; guest: boolean })[] }>(
     season && `/api/seasons/${season.id}/standings?players=${perSide}`,
     sync.version,
   );
@@ -68,7 +68,10 @@ export function Standings({ seasons, sync }: { seasons: Season[]; sync: Sync }) 
               {data.rows.map((row) => (
                 <tr key={row.player}>
                   <td className="name">{row.rank ?? '–'}</td>
-                  <td className="name">{row.name}</td>
+                  <td className="name">
+                    {row.name}
+                    {row.guest && <span className="small muted"> (guest)</span>}
+                  </td>
                   <td>{row.played}</td>
                   <td>{row.won}</td>
                   <td>{row.pointsPerMatch.toFixed(2)}</td>

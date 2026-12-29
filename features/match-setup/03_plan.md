@@ -81,7 +81,7 @@ Each new folder gets a short `CONTEXT.md`.
 | AC1 | Screen: game, two names and the bull lead straight to scoring |
 | AC2 | Screen: a typed name plays a casual match with no email |
 | AC3 | Server: adding an email keeps the match in their history |
-| AC4 | Screen and server: season is refused with a guest, casual still works |
+| AC4 | Screen and server: a guest plays a season match and their page shows when they joined |
 | AC5 | Rules: doubles order is A1, B1, A2, B2, then repeats |
 | AC6 | Server: two devices score at once without mixing turns |
 | AC7 | Server: standings change when a season match ends |

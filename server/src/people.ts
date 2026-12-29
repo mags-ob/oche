@@ -50,7 +50,7 @@ export function addPlayer(db: Db, name: string, address: string): string {
 }
 
 /**
- * Turns a guest into a player. Their matches come with them and stay casual. If the address already
+ * Turns a guest into a player. Their matches come with them. If the address already
  * belongs to a player, the guest was that person, so their matches move over.
  */
 export function giveEmail(db: Db, device: string, id: string, address: string): string {
@@ -63,7 +63,7 @@ export function giveEmail(db: Db, device: string, id: string, address: string): 
   const player = withEmail(db, email);
   if (!player) {
     db.prepare('UPDATE players SET email = ? WHERE id = ?').run(email, id);
-    return `${guest.name} is now a player. Their past matches came with them and stay casual.`;
+    return `${guest.name} is now a player. Their past matches came with them.`;
   }
   return db.transaction(() => {
     const together = db

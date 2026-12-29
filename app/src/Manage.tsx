@@ -150,9 +150,7 @@ export function Manage({ seasons, sync }: { seasons: Season[]; sync: Sync }) {
             >
               Change to casual
             </button>
-          ) : match.type === 'tournament' || state.ending === 'no contest' ? null : match.guestPlayed ? (
-            <span className="small muted">Guest played, stays casual</span>
-          ) : (
+          ) : match.type === 'tournament' || state.ending === 'no contest' ? null : (
             <button
               className="link"
               disabled={busy}

@@ -71,22 +71,19 @@ test('AC7, AC8: a season match goes from setup to standings and stats, on every 
   await expect(page.getByText('301, 1 leg, season')).toBeVisible();
 });
 
-test("AC4: guests can't play season matches, but can play casual ones", async ({ page }) => {
+test('AC4: a guest plays a season match, and their page says when they joined', async ({ page }) => {
   await season(page);
   await countAs(page, 'Season');
   await add(page, 'Jo');
-  const notice = page.getByRole('status');
-  await expect(notice).toHaveText(
-    "Jo is a guest, and guests can't play season matches. Switch to casual to play them.",
-  );
-  await expect(button(page, 'Pick 1 more player')).toBeDisabled();
-
-  await countAs(page, 'Casual');
-  await add(page, 'Jo');
-  await countAs(page, 'Season');
-  await expect(notice).toHaveText("Jo is a guest, and guests can't play season matches. This is still casual.");
-  await tap(page, 'Throw for the bull', 'Dana');
-  await expect(page.getByText('501, 1 leg, casual')).toBeVisible();
+  await tap(page, '301', 'Throw for the bull', 'Jo');
+  await expect(page.getByText('301, 1 leg, season')).toBeVisible();
+  await win301(page);
+  await tap(page, 'New match', 'Standings');
+  await expect(page.getByRole('row').nth(1)).toContainText('Jo (guest)');
+  await tap(page, 'Players');
+  await page.getByLabel('Player', { exact: true }).selectOption('Jo (guest)');
+  const today = await page.evaluate(() => new Date().toLocaleDateString(undefined, { dateStyle: 'medium' }));
+  await expect(row(page, `Joined ${today}`)).toContainText('Winter');
 });
 
 test('AC3: a guest becomes a player and keeps their match', async ({ page }) => {
@@ -96,7 +93,6 @@ test('AC3: a guest becomes a player and keeps their match', async ({ page }) => 
   await win301(page);
   await expect(page.getByText('Saved.', { exact: true })).toBeVisible();
   await tap(page, 'New match', 'Manage');
-  await expect(page.getByText('Guest played, stays casual')).toBeVisible();
   await page.getByLabel('Email address for Jo').fill('jo@example.com');
   await tap(page, 'Make Jo a player');
   await expect(page.getByRole('status')).toContainText('Jo is now a player.');

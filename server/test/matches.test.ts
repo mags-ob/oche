@@ -80,7 +80,6 @@ test('a match comes back exactly as it was sent', async () => {
       ...sent,
       people: sent.people,
       type: 'casual',
-      guestPlayed: true,
       device: uuid(901),
       updatedAt: expect.any(String),
     },

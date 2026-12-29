@@ -20,7 +20,7 @@ The planning example is one community of 20 to 50 people on one server.
 | --- | --- |
 | Manager | Set up seasons and rules, pair people up, turn guests into players, fix mistakes |
 | Tournament organizer | Create a bracket and keep it moving |
-| Guest | Play a casual match with only a name |
+| Guest | Play casual and season matches with only a name |
 | Player | Start a match, and see their stats overall or by match type |
 | Captain (team nights, later) | Set the lineup and find subs |
 | Scorer at the board | Enter each turn quickly, and undo mistakes |

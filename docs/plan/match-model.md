@@ -9,7 +9,7 @@ screens and the API.
 - **Manager:** the person who owns or runs the community in the app.
 - **Player:** a member, with an email address. Their history carries across
   seasons. (Decided)
-- **Guest:** someone playing casual matches with only a name. They can become a
+- **Guest:** someone playing with only a name. They can become a
   player later and keep their history. (Decided)
 - **Season:** a dated period with its own players, rules and points system.
 - **Division:** an optional group within a season with its own standings.
@@ -23,7 +23,7 @@ screens and the API.
 | Type | Counts toward | Who can play whom |
 | --- | --- | --- |
 | Casual | Personal stats only | Anyone, including guests |
-| Season | Stats and season standings | Any players, at any time |
+| Season | Stats and season standings | Anyone, including guests, at any time |
 | Tournament | Stats and the bracket | Only the pairing in the bracket |
 
 Players can see their stats overall or for one match type. (Decided)

@@ -12,11 +12,15 @@ export type { Person };
 
 export type EntryMode = 'total' | 'darts' | 'board';
 
+export type Ring = 1 | 2 | 3;
+
 export interface Preferences {
   game: Game;
   perSide: 1 | 2;
   bestOf: 1 | 3 | 5;
   entry: EntryMode;
+  /** Single, double or triple. A new match starts on single. */
+  ring?: Ring;
 }
 
 export interface Saved {

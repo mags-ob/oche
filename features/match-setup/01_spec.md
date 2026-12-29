@@ -35,14 +35,14 @@ Casual and one leg are already selected, and can be changed on the same screen.
 - **D** Any two players can start a season match at any time. It doesn't need to
   be scheduled, and there's no limit on how many they play.
 - **D** Results count as soon as the match ends. Nobody has to confirm them.
-- **D** Guests can play casual matches. A guest can become a player later, even
+- **D** Guests can play casual and season matches. A player's page shows the day
+  they joined each season, which is the day of their first match in it. A guest can become a player later, even
   after the match has finished.
 - **D** Players have an email address. Guests don't need one.
 - **D** Stopping a match early always records a reason. No contest counts for
   nobody. A forfeit is recorded differently from a normal result.
-- A guest can't play a season or tournament match.
 - Turning a guest into a player asks for an email address. Their past matches
-  move with them and stay casual. If they're already a player, the two records
+  move with them. If they're already a player, the two records
   are merged.
 - A player joins the season automatically with their first season match.
 - Doubles turns alternate between sides, and partners take turns within a side.
@@ -50,7 +50,7 @@ Casual and one leg are already selected, and can be changed on the same screen.
 - The last turn can be undone until another match starts on that device. After
   that, a manager makes the correction.
 - The match type can't be changed on the device after the first turn. A manager
-  can change casual to season or back, but not to season if a guest played.
+  can change casual to season or back.
 - Location is optional.
 
 How each ending affects standings and stats is in
@@ -63,8 +63,8 @@ How each ending affects standings and stats is in
   then they can play a casual match with no email address.
 - [ ] AC3: Given a guest who has finished a match, when a manager adds their
   email address, then they're a player and that match is in their history.
-- [ ] AC4: Given a guest in the match, when someone chooses season, then it's
-  refused, and casual is still available.
+- [ ] AC4: Given a guest in the match, when someone chooses season, then the match
+  counts for the season, and the guest's page shows the day they joined it.
 - [ ] AC5: Given doubles with A1 first for side A and B1 first for side B, when
   side A won the bull, then the order shown is A1, B1, A2, B2, and repeats.
 - [ ] AC6: Given two signed-in devices, when each starts a match, then both matches run at once and are recorded separately.

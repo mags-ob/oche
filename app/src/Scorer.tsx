@@ -21,7 +21,7 @@ import {
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Board } from './Board.tsx';
 import { endTurn, fixTurn, isSum, totalOf, typeKey, typeQuick } from './entry.ts';
-import { type EntryMode, type NameOf, gameName, lengthName, newId, stateOf, teamName } from './store.ts';
+import { type EntryMode, type Ring, type NameOf, gameName, lengthName, newId, stateOf, teamName } from './store.ts';
 import { Choice, Icon, TopBar, sideClass } from './ui.tsx';
 
 const SIDES = [0, 1] as const;
@@ -50,16 +50,31 @@ interface Props {
   type: MatchType;
   nameOf: NameOf;
   mode: EntryMode;
+  /** What a tapped number counts as when entering darts. It stays put until someone changes it. */
+  ring: Ring;
   /** Darts to start with, after undoing the turn that finished a match. */
   restored?: Dart[];
   onMode: (mode: EntryMode) => void;
+  onRing: (ring: Ring) => void;
   onChange: (match: MatchRecord) => void;
   onLeave: () => void;
   /** Shown beside the game when the match can't reach the server. */
   saving?: string;
 }
 
-export function Scorer({ match, type, nameOf, mode, restored, onMode, onChange, onLeave, saving }: Props) {
+export function Scorer({
+  match,
+  type,
+  nameOf,
+  mode,
+  ring,
+  restored,
+  onMode,
+  onRing,
+  onChange,
+  onLeave,
+  saving,
+}: Props) {
   const { setup, turns } = match;
   const state = stateOf(match);
   const leg = state.legs.at(-1)!;
@@ -69,7 +84,6 @@ export function Scorer({ match, type, nameOf, mode, restored, onMode, onChange, 
   const [text, setText] = useState('');
   const [darts, setDarts] = useState<Dart[]>(restored ?? []);
   const [changing, setChanging] = useState<number>();
-  const [ring, setRing] = useState<1 | 2 | 3>(1);
   const [finishing, setFinishing] = useState(false);
   const [panel, setPanel] = useState<'score' | 'turns' | 'stop'>('score');
   const [fixing, setFixing] = useState<TurnRecord>();
@@ -86,7 +100,6 @@ export function Scorer({ match, type, nameOf, mode, restored, onMode, onChange, 
     setText('');
     setDarts([]);
     setChanging(undefined);
-    setRing(1);
     setFinishing(false);
   }
 
@@ -125,7 +138,6 @@ export function Scorer({ match, type, nameOf, mode, restored, onMode, onChange, 
   function addDart(dart: Dart) {
     if (ready) return;
     setNotice('');
-    setRing(1);
     if (changing === undefined) return setDarts([...darts, dart]);
     setDarts(endTurn(setup, leg, side, darts.with(changing, dart)));
     setChanging(undefined);
@@ -232,7 +244,6 @@ export function Scorer({ match, type, nameOf, mode, restored, onMode, onChange, 
         'aria-label': `Dart ${index + 1}${dart ? `, ${dartName(dart)}, tap to change` : current ? ', next' : ''}`,
         onClick: () => {
           setChanging(index);
-          setRing(1);
         },
       },
     };
@@ -512,7 +523,7 @@ export function Scorer({ match, type, nameOf, mode, restored, onMode, onChange, 
         )}
         {mode === 'darts' && (
           <>
-            <Choice label="Ring" value={ring} options={RINGS} onChange={setRing} />
+            <Choice label="Ring" value={ring} options={RINGS} onChange={onRing} />
             <div className={`keys five fill ${ready ? 'off' : ''}`}>
               {Array.from({ length: 20 }, (_, index) => index + 1).map((number) => (
                 <button key={number} className="num" disabled={ready} onClick={() => addDart({ number, ring })}>
@@ -535,14 +546,14 @@ export function Scorer({ match, type, nameOf, mode, restored, onMode, onChange, 
           </div>
         )}
         {ready ? (
-          <div className="keys confirm">
+          <div className="keys confirm steady">
             <button className="word" aria-label={undoText} onClick={undo}>
               <Icon name="undo" />
             </button>
             {confirm}
           </div>
         ) : (
-          <div className="foot">
+          <div className="foot steady">
             <button
               disabled={leg.turns.length === 0}
               onClick={() => {

@@ -65,16 +65,8 @@ export function Setup({
   const free = SIDES.find((side) => sides[side].length < perSide);
   const next = aim !== undefined && sides[aim].length < perSide ? aim : free;
 
-  const isGuest = (id: string) => people.some((person) => person.id === id && person.guest);
-  const guestNotice = (name: string) =>
-    `${name} is a guest, and guests can't play season matches. Switch to casual to play them.`;
-
   function changeType(value: MatchType) {
-    const guest = sides.flat().find(isGuest);
     if (value === 'season' && !season) return setNotice('No season is running. Start one from Manage.');
-    if (value === 'season' && guest) {
-      return setNotice(`${nameOf(guest)} is a guest, and guests can't play season matches. This is still casual.`);
-    }
     setNotice('');
     setType(value);
   }
@@ -86,8 +78,6 @@ export function Setup({
       setSides(sides.map((side) => side.filter((player) => player !== id)) as [string[], string[]]);
     } else if (next === undefined) {
       setNotice('Both sides are full. Remove someone first.');
-    } else if (type === 'season' && isGuest(id)) {
-      setNotice(guestNotice(nameOf(id)));
     } else {
       setSides(sides.map((side, index) => (index === next ? [...side, id] : side)) as [string[], string[]]);
     }
@@ -99,7 +89,6 @@ export function Setup({
     const known = worthOffering(people).find((person) => person.name.toLowerCase() === name.toLowerCase());
     if (known && sides.flat().includes(known.id)) return setNotice(`${known.name} is already playing.`);
     if (next === undefined) return setNotice('Both sides are full. Remove someone first.');
-    if (!known && type === 'season') return setNotice(guestNotice(name));
     toggle(known?.id ?? onAddPerson(name));
   }
 

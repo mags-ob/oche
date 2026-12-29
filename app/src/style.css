@@ -1379,3 +1379,19 @@ h1 + .segments {
   border-radius: var(--radius);
   background: var(--panel);
 }
+/* The row under the board keeps one height, so nothing above it moves when the turn is ready to confirm. */
+.steady {
+  height: 58px;
+  padding: 0;
+  flex: none;
+}
+.steady button {
+  min-height: 0;
+  height: 100%;
+}
+/* Short phones have a thinner line here, so the checkout has to fit inside it. */
+@media (max-width: 819px) and (max-height: 760px) {
+  .checkout span {
+    padding: 1px 9px;
+  }
+}

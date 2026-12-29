@@ -7,7 +7,7 @@ Move an answer into the right document, then delete the question.
 None of these are decided. They come from how current darts apps score.
 
 1. Which way of entering a turn should come first: the total, dart by dart, or
-   tapping a board? The prototype has all three for 501 and 301.
+   tapping a board? All three felt good in the first real test, so all three stay.
 2. If people can enter darts one at a time, the turn also stores each dart. Is
    that worth the extra tapping? It would allow stats on doubles and triples.
 3. Can anyone at the device fix an earlier turn in the current leg, or only undo

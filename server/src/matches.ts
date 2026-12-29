@@ -20,9 +20,9 @@ interface MatchRow {
 function read(db: Db, row: MatchRow): SharedMatch {
   const players = db
     .prepare(
-      'SELECT side, p.id, p.name, mp.guest FROM match_players mp JOIN players p ON p.id = player_id WHERE match_id = ? ORDER BY side, position',
+      'SELECT side, p.id, p.name FROM match_players mp JOIN players p ON p.id = player_id WHERE match_id = ? ORDER BY side, position',
     )
-    .all(row.id) as { side: 0 | 1; id: string; name: string; guest: 0 | 1 }[];
+    .all(row.id) as { side: 0 | 1; id: string; name: string }[];
   const team = (side: 0 | 1) => players.filter((player) => player.side === side).map((player) => player.id);
   const turns = db
     .prepare('SELECT entry FROM turns WHERE match_id = ? AND undone_at IS NULL ORDER BY number')
@@ -31,7 +31,6 @@ function read(db: Db, row: MatchRow): SharedMatch {
   return {
     id: row.id,
     type: row.type,
-    guestPlayed: players.some((player) => player.guest),
     device: row.device_id,
     revision: row.revision,
     startedAt: row.started_at,
@@ -151,7 +150,6 @@ export function saveMatch(db: Db, device: string, sent: SentMatch): SharedMatch 
             time,
           );
           const guest = db.prepare('SELECT email IS NULL FROM players WHERE id = ?').pluck().get(player) as 0 | 1;
-          if (guest && type === 'season') throw new Refused(422, "Guests can't play season matches.");
           db.prepare(
             'INSERT INTO match_players (match_id, side, position, player_id, guest) VALUES (?, ?, ?, ?, ?)',
           ).run(sent.id, side, position, player, guest);
