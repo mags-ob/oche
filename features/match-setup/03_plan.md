@@ -25,7 +25,7 @@ One TypeScript web app that installs to a phone or tablet's home screen.
 
 ## Build order
 
-Each step ends with something that can be tried. Steps 1 to 3 are built.
+Each step ends with something that can be tried. Steps 1 to 4 are built.
 
 1. **Base:** the app starts with one command, and tests run on every push
 2. **Rules:** 01, cricket, throwing order, legs, undo and match endings
@@ -49,13 +49,16 @@ real match, changes only add to the data, and each one has a tested way back.
 | `players` | Name, email if they have one, guest or player, manager or not |
 | `devices` | Signed-in phones and tablets |
 | `seasons` | Name, dates and ranking rules |
-| `matches` | Type, game, length, scoring device, location, ending and reason |
+| `matches` | Type, game, length, who won the bull, scoring device, location, ending and reason |
 | `match_players` | Who played, on which side, in what order |
-| `legs` | Who threw first and who won |
-| `turns` | Player, order, score, darts used, bust, each dart if known, undone or not |
+| `turns` | What was entered, in order, and whether it was undone |
 | `corrections` | Old value, new value, who changed it and when |
 | `pairings` | The tournament matches that are allowed |
 
+- Legs, scores and averages aren't stored. They're worked out from the turns, so
+  they can't disagree with them.
+- Each table arrives with the step that needs it. Step 4 adds players, devices,
+  matches, match players, turns and corrections.
 - Each turn gets its ID on the device, so sending it twice saves it once.
 - Turning a guest into a player changes that record. Merging into an existing
   player moves the matches and logs the merge, so it can be reversed.

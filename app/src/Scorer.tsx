@@ -1,6 +1,7 @@
 import {
   type Dart,
   type Leg,
+  type MatchRecord,
   type Side,
   type TurnInput,
   type TurnRecord,
@@ -19,16 +20,7 @@ import {
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Board } from './Board.tsx';
 import { endTurn, fixTurn, isSum, totalOf, typeKey, typeQuick } from './entry.ts';
-import {
-  type EntryMode,
-  type NameOf,
-  type SavedMatch,
-  gameName,
-  lengthName,
-  newId,
-  stateOf,
-  teamName,
-} from './store.ts';
+import { type EntryMode, type NameOf, gameName, lengthName, newId, stateOf, teamName } from './store.ts';
 import { Choice, Icon, TopBar, sideClass } from './ui.tsx';
 
 const SIDES = [0, 1] as const;
@@ -53,17 +45,19 @@ function attempt(action: () => void): string {
 }
 
 interface Props {
-  match: SavedMatch;
+  match: MatchRecord;
   nameOf: NameOf;
   mode: EntryMode;
   /** Darts to start with, after undoing the turn that finished a match. */
   restored?: Dart[];
   onMode: (mode: EntryMode) => void;
-  onChange: (match: SavedMatch) => void;
+  onChange: (match: MatchRecord) => void;
   onLeave: () => void;
+  /** Shown beside the game when the match can't reach the server. */
+  offline: boolean;
 }
 
-export function Scorer({ match, nameOf, mode, restored, onMode, onChange, onLeave }: Props) {
+export function Scorer({ match, nameOf, mode, restored, onMode, onChange, onLeave, offline }: Props) {
   const { setup, turns } = match;
   const state = stateOf(match);
   const leg = state.legs.at(-1)!;
@@ -578,7 +572,7 @@ export function Scorer({ match, nameOf, mode, restored, onMode, onChange, onLeav
             <Icon name="back" />
           </button>
         }
-        title={`${gameName(setup.game)}, ${lengthName(setup.bestOf).toLowerCase()}`}
+        title={`${gameName(setup.game)}, ${lengthName(setup.bestOf).toLowerCase()}${offline ? '. Offline, saved here' : ''}`}
         right={
           <button
             onClick={() => {

@@ -1,6 +1,7 @@
 import fastifyStatic from '@fastify/static';
 import Fastify, { type FastifyInstance } from 'fastify';
 import { existsSync } from 'node:fs';
+import { matchApi } from './api.ts';
 import type { Db } from './db.ts';
 
 export interface ServerOptions {
@@ -11,12 +12,17 @@ export interface ServerOptions {
 }
 
 export async function createServer({ db, appFolder, logger = false }: ServerOptions): Promise<FastifyInstance> {
-  const server = Fastify({ logger });
+  const server = Fastify({
+    logger,
+    ajv: { customOptions: { coerceTypes: false, removeAdditional: false } },
+  });
 
   server.get('/api/health', () => {
     db.prepare('SELECT 1').get();
     return { ok: true };
   });
+
+  await server.register(matchApi, { db });
 
   const hasApp = appFolder !== undefined && existsSync(appFolder);
   if (hasApp) await server.register(fastifyStatic, { root: appFolder });

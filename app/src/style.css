@@ -1241,3 +1241,15 @@ td.name {
   padding: 0 8px;
   white-space: nowrap;
 }
+.live-score {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+}
+.live-score .num {
+  font-size: 2rem;
+}
+.row .refused {
+  display: block;
+  color: var(--sisal);
+}

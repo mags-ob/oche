@@ -1,32 +1,10 @@
-import { type Page, expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { add, begin, button, expect, score, tap, test, total } from './helpers.ts';
 
-const button = (page: Page, name: string | RegExp) =>
-  page.getByRole('button', { name, exact: typeof name === 'string' });
-const tap = async (page: Page, ...names: (string | RegExp)[]) => {
-  for (const name of names) await button(page, name).click();
-};
-const score = (page: Page, side: 0 | 1) => page.getByTestId(`score-${side}`);
-const total = async (page: Page, ...totals: number[]) => {
-  for (const value of totals) {
-    for (const digit of String(value))
-      await page.locator('.calc').getByRole('button', { name: digit, exact: true }).click();
-    await button(page, `Score ${value}`).click();
-  }
-};
-const add = async (page: Page, ...names: string[]) => {
-  for (const name of names) {
-    await page.getByLabel('Find or add a player').fill(name);
-    await button(page, 'Add').click();
-  }
-};
 const options = async (page: Page, ...names: string[]) => {
   const summary = page.locator('.summary');
   if (await summary.isVisible()) await summary.click();
   await tap(page, ...names);
-};
-const begin = async (page: Page, game: string, first = 'Dana') => {
-  await add(page, 'Dana', 'Theo');
-  await tap(page, game, 'Throw for the bull', first);
 };
 const fits = (page: Page) =>
   page.evaluate(() => {
@@ -37,14 +15,7 @@ const fits = (page: Page) =>
     return { tooTall: scorer.scrollHeight - scorer.clientHeight, tooWide: wide.length };
   });
 
-let problems: string[];
-test.beforeEach(async ({ page }) => {
-  problems = [];
-  page.on('pageerror', (error) => problems.push(error.message));
-  page.on('console', (message) => message.type() === 'error' && problems.push(message.text()));
-  await page.goto('/');
-});
-test.afterEach(() => expect(problems).toEqual([]));
+test.beforeEach(({ page }) => page.goto('/').then());
 
 test('AC1 and AC2: a game, two typed names and the bull lead straight to scoring', async ({ page }) => {
   await expect(button(page, 'Pick 2 more players')).toBeDisabled();
