@@ -9,10 +9,11 @@ import { Scorer } from './Scorer.tsx';
 import { Setup } from './Setup.tsx';
 import { SignIn } from './SignIn.tsx';
 import { Standings } from './Standings.tsx';
-import { type News, load, loadMe, newId, save, saveMe, stateOf, takeIn } from './store.ts';
+import { type News, load, loadMe, newId, recentFirst, save, saveMe, stateOf, takeIn } from './store.ts';
 import { ask } from './server.ts';
 import { useSync } from './sync.ts';
 import { Icon } from './ui.tsx';
+import { useView } from './view.ts';
 
 const TABS = [
   ['play', 'Play'],
@@ -26,9 +27,7 @@ export function App() {
   const [saved, setSaved] = useState(load);
   const [me, setMe] = useState(loadMe);
   const [stored, setStored] = useState(true);
-  const [tab, setTab] = useState<(typeof TABS)[number][0]>('play');
   const [player, setPlayer] = useState<string>();
-  const [restored, setRestored] = useState<Dart[]>();
   const [rematch, setRematch] = useState<{ sides: [string[], string[]]; type: MatchType }>();
 
   useEffect(() => setStored(save(saved)), [saved]);
@@ -60,6 +59,8 @@ export function App() {
   const waiting = mine.filter((match) => !sync.isSent(match) && !sync.refusal(match)).length;
   const nameOf = (id: string) => names.get(id) ?? (me?.kind === 'player' && me.id === id ? me.name : 'Unknown');
   const open = saved.matches.find((match) => match.id === saved.open);
+  const { view, go, score } = useView(open !== undefined);
+  const { tab } = view;
   const change = (match: MatchRecord) => {
     const now = new Date().toISOString();
     setSaved((before) => ({
@@ -72,6 +73,11 @@ export function App() {
     }));
   };
   const show = (id?: string) => setSaved((before) => ({ ...before, open: id }));
+  const enter = (id: string, darts: Dart[]) =>
+    setSaved((before) => {
+      const { [id]: _, ...entering } = before.entering ?? {};
+      return { ...before, entering: darts.length ? { ...entering, [id]: darts } : entering };
+    });
 
   const shell = (page: ReactNode, action?: ReactNode) => (
     <div className="shell">
@@ -90,7 +96,7 @@ export function App() {
       </div>
       <nav className="tabs" aria-label="Main">
         {TABS.filter(([key]) => key !== 'manage' || (me?.kind === 'player' && me.manager)).map(([key, label]) => (
-          <button key={key} aria-current={tab === key ? 'page' : undefined} onClick={() => setTab(key)}>
+          <button key={key} aria-current={tab === key ? 'page' : undefined} onClick={() => go({ tab: key })}>
             <Icon name={key} />
             {label}
           </button>
@@ -100,15 +106,15 @@ export function App() {
   );
 
   // A match in progress carries on, even if this device was signed out in the middle of it.
-  if (!me && (tab !== 'play' || !open)) {
+  if (!me && (tab !== 'play' || !open || view.another)) {
     return (
       <SignIn
         waiting={waiting}
         onSignedIn={(next) => {
           takeMe(next);
-          setTab('play');
+          go({ tab: 'play' });
         }}
-        onBack={open && (() => setTab('play'))}
+        onBack={open && (() => go({ tab: 'play' }))}
       />
     );
   }
@@ -120,9 +126,13 @@ export function App() {
         me={me}
         sync={sync}
         nameOf={nameOf}
+        onNew={() => {
+          setRematch(undefined);
+          go({ tab: 'play', another: true });
+        }}
         onResume={(id) => {
           show(id);
-          setTab('play');
+          go({ tab: 'play' });
         }}
         onTakeOver={async (id) => {
           const { match, message } = await sync.takeOver(id);
@@ -143,7 +153,9 @@ export function App() {
             open: id,
             matches: [record, ...before.matches.filter((item) => item.id !== id)],
           }));
-          setTab('play');
+          // Darts left from before another device had this match belong to an old turn.
+          enter(id, []);
+          go({ tab: 'play' });
         }}
       />,
     );
@@ -154,7 +166,7 @@ export function App() {
   if (tab === 'manage' && me?.kind === 'player' && me.manager)
     return shell(<Manage seasons={saved.seasons} sync={sync} />);
 
-  if (open && sync.isTaken(open)) {
+  if (open && !view.another && sync.isTaken(open)) {
     return (
       <div className="page">
         <div className="inner sign-in-page">
@@ -169,7 +181,7 @@ export function App() {
                   open: undefined,
                   matches: before.matches.filter((match) => match.id !== open.id),
                 }));
-                setTab('matches');
+                go({ tab: 'matches' });
               }}
             >
               See matches
@@ -180,7 +192,7 @@ export function App() {
     );
   }
 
-  if (open && stateOf(open).ending) {
+  if (open && !view.another && stateOf(open).ending) {
     return (
       <Result
         match={open}
@@ -191,7 +203,7 @@ export function App() {
         refused={sync.refusal(open)}
         onUndo={() => {
           const last = open.turns.at(-1);
-          setRestored(!open.stop && last && 'darts' in last ? last.darts : undefined);
+          if (!open.stop && last && 'darts' in last) enter(open.id, last.darts);
           change(open.stop ? { ...open, stop: undefined } : { ...open, turns: open.turns.slice(0, -1) });
         }}
         onRematch={() => {
@@ -202,6 +214,7 @@ export function App() {
             open: undefined,
             preferences: { ...before.preferences, game, bestOf, perSide: sides[0].length as 1 | 2 },
           }));
+          go({ tab: 'play', step: 'bull' });
         }}
         onNew={() => {
           setRematch(undefined);
@@ -211,7 +224,8 @@ export function App() {
     );
   }
 
-  if (open) {
+  if (open && !view.another) {
+    const darts = saved.entering?.[open.id] ?? [];
     return (
       <Scorer
         key={open.id}
@@ -219,13 +233,14 @@ export function App() {
         type={sync.typeOf(open)}
         nameOf={nameOf}
         mode={
-          restored && open.setup.game !== 'cricket' && saved.preferences.entry === 'total'
+          darts.length > 0 && open.setup.game !== 'cricket' && saved.preferences.entry === 'total'
             ? 'darts'
             : saved.preferences.entry
         }
         ring={saved.preferences.ring ?? 1}
         onRing={(ring) => setSaved((before) => ({ ...before, preferences: { ...before.preferences, ring } }))}
-        restored={restored}
+        darts={darts}
+        onDarts={(next) => enter(open.id, next)}
         saving={
           !me
             ? 'Signed out, saved here'
@@ -233,18 +248,9 @@ export function App() {
               ? 'Offline, saved here'
               : undefined
         }
-        onMode={(entry) => {
-          setRestored(undefined);
-          setSaved((before) => ({ ...before, preferences: { ...before.preferences, entry } }));
-        }}
-        onChange={(match) => {
-          setRestored(undefined);
-          change(match);
-        }}
-        onLeave={() => {
-          setRestored(undefined);
-          setTab('matches');
-        }}
+        onMode={(entry) => setSaved((before) => ({ ...before, preferences: { ...before.preferences, entry } }))}
+        onChange={change}
+        onLeave={() => go({ tab: 'matches' })}
       />
     );
   }
@@ -253,7 +259,7 @@ export function App() {
   return (
     <Setup
       key={rematch ? 'rematch' : 'new'}
-      people={saved.people}
+      people={recentFirst(saved.people, mine)}
       season={saved.seasons.find((season) => !season.endedAt)}
       nameOf={nameOf}
       preferences={saved.preferences}
@@ -282,6 +288,7 @@ export function App() {
           open: match.id,
           preferences: { ...before.preferences, ring: 1 },
         }));
+        score();
       }}
       me={me?.kind === 'player' ? me.id : undefined}
       account={
@@ -298,7 +305,17 @@ export function App() {
         )
       }
       rematch={rematch}
-      onReopen={latest && stateOf(latest).ending ? () => show(latest.id) : undefined}
+      step={view.step}
+      first={view.first}
+      onStep={(step, first) => go({ ...view, step, ...(first !== undefined && { first }) })}
+      onReopen={
+        latest && stateOf(latest).ending
+          ? () => {
+              show(latest.id);
+              go({ tab: 'play' });
+            }
+          : undefined
+      }
       frame={shell}
     />
   );

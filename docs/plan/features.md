@@ -23,6 +23,10 @@ All proposed. A feature gets a folder in `features/` when work on it starts.
     (Decided)
   - Whose turn it is stands out: that side's card is bigger and brighter, and the
     line above the keys has its color. (Decided)
+  - Leaving a running match doesn't end it. Play goes back to it, and another can
+    be started from Matches. (Decided)
+  - A total has to be typed, even 0, and buttons that have just appeared wait a
+    moment, so a double tap can't change the score.
   - Pressing the board lights up the bed and names it. It counts on letting go,
     and sliding off cancels.
   - On a tablet, an earlier turn is fixed beside the scoring keys, which are greyed

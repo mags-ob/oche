@@ -1,4 +1,5 @@
 import {
+  type Dart,
   type Game,
   type MatchRecord,
   type MatchState,
@@ -31,6 +32,8 @@ export interface Saved {
   matches: MatchRecord[];
   /** The match open on the Play screen. */
   open?: string;
+  /** Darts entered but not confirmed yet, for each match that has some. */
+  entering?: Record<string, Dart[]>;
   preferences: Preferences;
 }
 
@@ -98,6 +101,14 @@ export function takeIn(saved: Saved, { players, merged = {}, seasons = saved.sea
 
   const next = { ...saved, people, seasons, matches };
   return JSON.stringify(next) === JSON.stringify(saved) ? saved : next;
+}
+
+/** Whoever played on this device lately comes first, then everyone else by name. */
+export function recentFirst(people: Person[], matches: MatchRecord[]): Person[] {
+  const recent = [...new Set(matches.flatMap((match) => match.setup.sides.flat()))];
+  const place = new Map(recent.map((id, index) => [id, index]));
+  const placeOf = ({ id }: Person) => place.get(id) ?? recent.length;
+  return [...people].sort((a, b) => placeOf(a) - placeOf(b) || a.name.localeCompare(b.name));
 }
 
 export interface Device {

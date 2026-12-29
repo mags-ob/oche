@@ -12,12 +12,13 @@ interface Props {
   nameOf: NameOf;
   me: Me | null;
   sync: Sync;
+  onNew: () => void;
   onResume: (id: string) => void;
   /** Carries on scoring another device's match here. Returns what went wrong, if anything did. */
   onTakeOver: (id: string) => Promise<string | undefined>;
 }
 
-export function Matches({ matches, nameOf, me, sync, onResume, onTakeOver }: Props) {
+export function Matches({ matches, nameOf, me, sync, onNew, onResume, onTakeOver }: Props) {
   const [taking, setTaking] = useState<string>();
   const [problem, setProblem] = useState<string>();
   const canTake = (match: MatchRecord) =>
@@ -95,7 +96,10 @@ export function Matches({ matches, nameOf, me, sync, onResume, onTakeOver }: Pro
 
   return (
     <>
-      <h1>Matches</h1>
+      <div className="page-head">
+        <h1>Matches</h1>
+        <button onClick={onNew}>New match</button>
+      </div>
       {sync.online === false && (
         <p className="notice" role="status">
           Can't reach the server, so other devices' matches may be out of date.

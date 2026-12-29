@@ -11,6 +11,7 @@ import {
   TARGETS,
   checkout,
   dartName,
+  dartScore,
   marksPerRound,
   pause,
   resume,
@@ -25,7 +26,7 @@ import { Board } from './Board.tsx';
 import { endTurn, fixTurn, isSum, totalOf, typeKey, typeQuick } from './entry.ts';
 import { type EntryMode, type Ring, type NameOf, gameName, lengthName, newId, stateOf, teamName } from './store.ts';
 import { Time } from './Time.tsx';
-import { Choice, Icon, TopBar, sideClass, useKeys, useWide } from './ui.tsx';
+import { Choice, Icon, TopBar, sideClass, useKeys, useSettling, useWide } from './ui.tsx';
 
 const SIDES = [0, 1] as const;
 const QUICK = [26, 41, 45, 60, 85, 100];
@@ -55,8 +56,9 @@ interface Props {
   mode: EntryMode;
   /** What a tapped number counts as when entering darts. It stays put until someone changes it. */
   ring: Ring;
-  /** Darts to start with, after undoing the turn that finished a match. */
-  restored?: Dart[];
+  /** Darts entered so far this turn. They're kept with the match until the turn is confirmed. */
+  darts: Dart[];
+  onDarts: (darts: Dart[]) => void;
   onMode: (mode: EntryMode) => void;
   onRing: (ring: Ring) => void;
   onChange: (match: MatchRecord) => void;
@@ -71,7 +73,8 @@ export function Scorer({
   nameOf,
   mode,
   ring,
-  restored,
+  darts,
+  onDarts: setDarts,
   onMode,
   onRing,
   onChange,
@@ -85,7 +88,6 @@ export function Scorer({
   const cricket = setup.game === 'cricket';
 
   const [text, setText] = useState('');
-  const [darts, setDarts] = useState<Dart[]>(restored ?? []);
   const [changing, setChanging] = useState<number>();
   const [finishing, setFinishing] = useState(false);
   const [panel, setPanel] = useState<'score' | 'turns'>('score');
@@ -102,6 +104,9 @@ export function Scorer({
   const board = cricket ? scoreCricket(leg.cricket, side, darts) : undefined;
   const ready = changing === undefined && (x01 ?? board!).complete;
   const won = (x01 ?? board!).won;
+  /** Beside Undo, the bottom row swaps between these buttons and Confirm. */
+  const settling = useSettling(ready);
+  const swapped = (action: () => void) => ({ 'aria-disabled': settling, onClick: () => settling || action() });
   const nextPlayer = nameOf(thrower(setup, leg.first, leg.turns.length + 1).player);
   const lastTurn = state.legs.flatMap((item) => item.turns).at(-1);
 
@@ -170,7 +175,10 @@ export function Scorer({
   function saveFix() {
     const problem = attempt(() => {
       const total = totalOf(text);
-      onChange({ ...match, turns: fixTurn(setup, turns, fixing!.id, total) });
+      const after = { ...match, turns: fixTurn(setup, turns, fixing!.id, total) };
+      onChange(after);
+      // With a different score left, the darts entered so far may end the turn sooner.
+      setDarts(endTurn(setup, stateOf(after).legs.at(-1)!, side, darts));
       setNotice(
         `${nameOf(fixing!.player)}'s turn changed from ${fixing!.bust ? 'a bust' : fixing!.scored} to ${total}.`,
       );
@@ -181,7 +189,10 @@ export function Scorer({
     if (problem) setNotice(problem);
   }
 
-  const submit = fixing ? saveFix : enterTotal;
+  /** A total has to be typed, even 0, so a double tap can't score nothing for the next player. */
+  const submit = () => {
+    if (text) (fixing ? saveFix : enterTotal)();
+  };
   const typing = !paused && !cricket && !finishing && (fixing !== undefined || (panel === 'score' && mode === 'total'));
   const press = (key: string) => {
     setNotice('');
@@ -189,20 +200,32 @@ export function Scorer({
   };
 
   const onKey = useRef<(event: KeyboardEvent) => void>(undefined);
+  /** Whether someone is moving between buttons with Tab, rather than tapping them. */
+  const tabbing = useRef(false);
   onKey.current = (event) => {
+    if (event.key === 'Tab') tabbing.current = true;
     if (!typing || event.metaKey || event.ctrlKey || event.altKey) return;
     if (/^\d$/.test(event.key) || event.key === '+') press(event.key);
     else if (event.key === '*' || event.key === 'x') press('×');
     else if (event.key === 'Backspace') press('delete');
     else if (event.key === 'Enter' && text) {
+      // Then Enter presses the button they're on.
+      if (tabbing.current && (event.target as Element).matches('button')) return;
       event.preventDefault();
       submit();
     }
   };
   useEffect(() => {
     const listen = (event: KeyboardEvent) => onKey.current!(event);
+    const tapped = () => {
+      tabbing.current = false;
+    };
     addEventListener('keydown', listen);
-    return () => removeEventListener('keydown', listen);
+    addEventListener('pointerdown', tapped);
+    return () => {
+      removeEventListener('keydown', listen);
+      removeEventListener('pointerdown', tapped);
+    };
   }, []);
 
   const leftNow = x01?.left ?? 0;
@@ -266,7 +289,7 @@ export function Scorer({
         ? `Confirm, ${nextPlayer} next`
         : `Confirm ${x01!.scored}, ${nextPlayer} next`;
   const confirm = (
-    <button className="go word span2" onClick={() => addTurn({ id: newId(), darts })}>
+    <button className="go word span2" {...swapped(() => addTurn({ id: newId(), darts }))}>
       {confirmText}
     </button>
   );
@@ -277,7 +300,7 @@ export function Scorer({
       ? `Undo ${lastTurn.bust ? 'bust' : lastTurn.scored}`
       : 'Undo';
 
-  const keypad = (label: string) => (
+  const keypad = (action: 'Score' | 'Save') => (
     <div className="keys fill calc">
       {['1', '2', '3', '×', '4', '5', '6', '+', '7', '8', '9', 'delete', '0'].map((name) => (
         <button
@@ -289,8 +312,8 @@ export function Scorer({
           {name === 'delete' ? <Icon name="delete" /> : name}
         </button>
       ))}
-      <button className="go span3" onClick={submit}>
-        {label}
+      <button className="go span3" aria-disabled={!text} onClick={submit}>
+        {text ? `${action} ${totalOf(text)}` : 'Type a total'}
       </button>
     </div>
   );
@@ -309,7 +332,7 @@ export function Scorer({
           </p>
           {typed}
         </div>
-        {keypad(`Save ${totalOf(text)}`)}
+        {keypad('Save')}
         <div className="foot">
           <button
             onClick={() => {
@@ -340,7 +363,7 @@ export function Scorer({
           start={Number(setup.game)}
           nameOf={nameOf}
           onPick={(turn) => {
-            clear();
+            setText('');
             setNotice('');
             setFixing(turn);
           }}
@@ -398,7 +421,6 @@ export function Scorer({
         : `${nameOf(player)}, tap what dart ${darts.length + 1} hit.`;
     pad = (
       <>
-        {notice && strip}
         <div className="darts3" role="group" aria-label={`${nameOf(player)}'s three darts`}>
           {[0, 1, 2].map((index) => {
             const { name, current, props } = slot(index);
@@ -410,8 +432,8 @@ export function Scorer({
             );
           })}
         </div>
-        <p className={`hint ${sideClass(side)}`} role="status">
-          {hint3}
+        <p className={`hint ${sideClass(side)} ${notice ? 'said-now' : ''}`} role="status">
+          {notice || hint3}
         </p>
         <div className={`targets ${ready ? 'off' : ''}`}>
           {TARGETS.map((target) => {
@@ -458,16 +480,16 @@ export function Scorer({
             confirm
           ) : (
             <>
-              <button className="word" onClick={() => addDart(MISS)}>
+              <button className="word" {...swapped(() => addDart(MISS))}>
                 Miss
               </button>
               {changing === undefined ? (
                 <button
                   className="word"
-                  onClick={() => {
+                  {...swapped(() => {
                     setNotice('');
                     setDarts([...darts, MISS, MISS, MISS].slice(0, 3));
-                  }}
+                  })}
                 >
                   {darts.length ? 'Miss rest' : 'Miss all'}
                 </button>
@@ -501,8 +523,14 @@ export function Scorer({
               ['board', 'Board'],
             ]}
             onChange={(value) => {
-              clear();
+              setChanging(undefined);
+              setFinishing(false);
               setNotice('');
+              // Darts can't be worked out from a total, but a total can from darts.
+              setText(
+                value === 'total' && darts.length ? String(darts.reduce((sum, dart) => sum + dartScore(dart), 0)) : '',
+              );
+              if (value === 'total') setDarts([]);
               onMode(value);
             }}
           />
@@ -541,7 +569,7 @@ export function Scorer({
                 </button>
               ))}
             </div>
-            {keypad(`Score ${correcting ? 0 : totalOf(text)}`)}
+            {keypad('Score')}
           </>
         )}
         {mode === 'darts' && (
@@ -581,20 +609,21 @@ export function Scorer({
           </div>
         ) : (
           <div className="foot steady">
-            <button
-              disabled={leg.turns.length === 0}
-              onClick={() => {
-                clear();
-                setNotice('');
-                setPanel('turns');
-              }}
-            >
-              Turns
-            </button>
-            {mode === 'board' && <button onClick={() => addDart(MISS)}>Miss</button>}
             <button disabled={!canUndo} onClick={undo}>
               <Icon name="undo" />
               {undoText}
+            </button>
+            {mode === 'board' && <button {...swapped(() => addDart(MISS))}>Miss</button>}
+            <button
+              disabled={leg.turns.length === 0}
+              {...swapped(() => {
+                setText('');
+                setChanging(undefined);
+                setNotice('');
+                setPanel('turns');
+              })}
+            >
+              Turns
             </button>
           </div>
         )}
@@ -661,7 +690,14 @@ export function Scorer({
                       </span>
                     )}
                   </div>
-                  <span className="tag">{throwing ? (paused ? 'Paused' : 'Throwing now') : ''}</span>
+                  <span className="tag">
+                    {throwing &&
+                      (paused
+                        ? 'Paused'
+                        : setup.sides[side].length > 1
+                          ? `${nameOf(player)} throwing`
+                          : 'Throwing now')}
+                  </span>
                   <span className="num" data-testid={`score-${index}`}>
                     {cricket ? board!.score.points[index] : throwing ? leftNow : leg.left[index]}
                   </span>

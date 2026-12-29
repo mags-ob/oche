@@ -1084,26 +1084,11 @@ td.name {
     font-size: 3.25rem;
   }
   .card > .small,
-  .six {
+  .scorer .card dl {
     display: none;
   }
   .card {
     padding: 7px 12px;
-  }
-  .card dl {
-    margin: 0;
-  }
-  .card dl div {
-    display: flex;
-    gap: 6px;
-    align-items: baseline;
-  }
-  .card dl {
-    flex-wrap: wrap;
-    gap: 0 8px;
-  }
-  .card dd {
-    font-size: 1rem;
   }
   .pad {
     gap: 6px;
@@ -1119,9 +1104,6 @@ td.name {
   }
 }
 @media (max-width: 819px) and (max-height: 690px) {
-  .scorer .card dl {
-    display: none;
-  }
   .top button {
     min-height: 44px;
   }
@@ -1640,5 +1622,58 @@ input {
   }
   .slots button {
     min-height: 44px;
+  }
+}
+
+/* Undo stays in the left third, whether the rest of the row is Confirm or not. */
+.foot.steady {
+  grid: auto / repeat(3, 1fr);
+}
+.foot.steady :nth-child(2):last-child {
+  grid-column: span 2;
+}
+.foot.steady button {
+  gap: 4px;
+  padding: 0 4px;
+}
+.calc .go[aria-disabled='true'] {
+  background: var(--panel);
+  color: var(--muted);
+  cursor: default;
+}
+.tag {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The whole cricket board fits on a short phone, so the bull is never under the bottom row. */
+@media (max-width: 819px) and (max-height: 760px) {
+  .cricket .darts3 button {
+    min-height: 44px;
+  }
+  .cricket .targets {
+    gap: 3px;
+    grid-auto-rows: minmax(44px, 1fr);
+  }
+  .cricket .targets button {
+    min-height: 44px;
+  }
+  .cricket .pad {
+    position: relative;
+  }
+  /* The slots above already show which dart is next. */
+  .cricket .hint:not(.said-now) {
+    position: absolute;
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+  /* A won leg is announced over the slots, which are empty until the next dart. */
+  .cricket .hint.said-now {
+    position: absolute;
+    inset: 6px 12px auto;
+    min-height: 52px;
+    line-height: 1.2;
+    pointer-events: none;
   }
 }

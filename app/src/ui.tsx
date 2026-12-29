@@ -97,6 +97,19 @@ export function useWide(): boolean {
 const WIDE = '(min-width: 820px)';
 
 /**
+ * True for a moment after `key` changes. Buttons that have just appeared under a finger wait for this,
+ * so the second half of a double tap doesn't press them. With `fresh`, it's true at first too.
+ */
+export function useSettling(key: unknown, fresh = false): boolean {
+  const [settled, setSettled] = useState(fresh ? undefined : key);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(key), 400);
+    return () => clearTimeout(timer);
+  }, [key]);
+  return settled !== key;
+}
+
+/**
  * For keys that are pressed quickly. They work as soon as they're touched, so a finger that slides a
  * little still counts. A keyboard or screen reader only sends a click, which works too.
  */

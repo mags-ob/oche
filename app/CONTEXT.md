@@ -19,6 +19,7 @@ Scoring rules never live here. They come from [rules](../rules/CONTEXT.md).
 | `src/MatchRow.tsx`                     | One match in a list                                                      |
 | `src/server.ts`                        | Asking the server for things                                             |
 | `src/entry.ts`                         | Typing totals and changing turns, without any screens                    |
+| `src/view.ts`                          | Which screen shows, and going back                                       |
 | `src/store.ts`                         | What's saved on this device                                              |
 | `src/sync.ts`                          | Sends matches to the server and hears about other devices'               |
 | `public/sw.js`                         | Keeps a copy of the app, so it opens without a connection                |

@@ -1,6 +1,6 @@
 import type { MatchRecord } from '@oche/rules';
 import { expect, test } from 'vitest';
-import { type Saved, takeIn } from './store.ts';
+import { type Saved, recentFirst, takeIn } from './store.ts';
 
 const match = (a: string, b: string): MatchRecord => ({
   id: `${a}${b}`,
@@ -39,4 +39,10 @@ test("a match between two people who were merged is left alone, so it doesn't br
   const next = takeIn(both, { players: [{ id: 'theo', name: 'Theo' }], merged: { guest: 'theo' } });
   expect(next.matches[0]!.setup.sides).toEqual([['guest'], ['theo']]);
   expect(next.people.some((person) => person.id === 'guest')).toBe(true);
+});
+
+test('whoever played lately is offered first, then everyone else by name', () => {
+  const people = ['zed', 'theo', 'ann', 'dana', 'guest'].map((id) => ({ id, name: id }));
+  const order = recentFirst(people, [match('zed', 'dana'), match('dana', 'theo')]).map((person) => person.id);
+  expect(order).toEqual(['zed', 'dana', 'theo', 'ann', 'guest']);
 });
