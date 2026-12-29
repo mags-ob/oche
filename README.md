@@ -6,7 +6,9 @@ page.
 
 The oche (say "ockey") is the line a player stands behind to throw.
 
-**Status:** early build. There's nothing to play with yet.
+**Status:** early build. You can score 501, 301 and cricket on one device.
+Matches are saved in that browser only. There's no sign-in, standings or
+sharing between devices yet.
 
 ## Run it
 
@@ -22,7 +24,9 @@ Then open http://localhost:5173. Changes to the code show up straight away.
 | Command | Does |
 | --- | --- |
 | `npm run check` | Everything that runs on each pull request: types, tests and a build |
-| `npm test` | Just the tests |
+| `npm test` | Just the quick tests |
+| `npm run test:screens` | Plays matches in a real browser. Run `npx playwright install chromium` once first |
+| `npm run dev:lan` | Like `npm run dev`, but tablets and phones on your Wi-Fi can open it too |
 | `docker compose up --build` | Runs it the way a server would, on http://localhost:8080 |
 
 ## Read more

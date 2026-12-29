@@ -36,5 +36,7 @@ export function calculate(text: string): number {
   const sum = text.replace(/\s/g, '').replaceAll('*', '×').replace(/[+×]$/, '');
   if (sum === '') return 0;
   if (!/^\d+([+×]\d+)*$/.test(sum)) throw new RuleError('Use only numbers, + and ×.');
-  return sum.split('+').reduce((total, part) => total + part.split('×').reduce((product, n) => product * Number(n), 1), 0);
+  return sum
+    .split('+')
+    .reduce((total, part) => total + part.split('×').reduce((product, n) => product * Number(n), 1), 0);
 }

@@ -2,7 +2,13 @@ import { describe, expect, test } from 'vitest';
 import { type MatchSetup, type TurnInput, marksPerRound, playMatch, threeDartAverage } from '../src/index.ts';
 
 const singles: MatchSetup = { game: '301', bestOf: 1, sides: [['dana'], ['theo']], first: 0 };
-const doubles: MatchSetup = { ...singles, sides: [['a1', 'a2'], ['b1', 'b2']] };
+const doubles: MatchSetup = {
+  ...singles,
+  sides: [
+    ['a1', 'a2'],
+    ['b1', 'b2'],
+  ],
+};
 let id = 0;
 const totals = (...list: number[]): TurnInput[] => list.map((total) => ({ id: `t${id++}`, total }));
 const finish = (total: number, dartsUsed: number): TurnInput => ({ id: `t${id++}`, total, dartsUsed });
@@ -16,7 +22,8 @@ describe('who throws', () => {
   test('AC5: doubles go A1, B1, A2, B2, then repeat', () => {
     expect(order(doubles, 9)).toEqual(['a1', 'b1', 'a2', 'b2', 'a1', 'b1', 'a2', 'b2', 'a1']);
   });
-  test('whoever wins the bull starts', () => expect(order({ ...doubles, first: 1 }, 4)).toEqual(['b1', 'a1', 'b2', 'a2']));
+  test('whoever wins the bull starts', () =>
+    expect(order({ ...doubles, first: 1 }, 4)).toEqual(['b1', 'a1', 'b2', 'a2']));
   test('the other side starts the next leg', () => {
     const match = playMatch({ ...singles, bestOf: 3 }, quickLeg());
     expect(match).toMatchObject({ legsWon: [1, 0], next: { side: 1, player: 'theo' } });
@@ -32,12 +39,21 @@ describe('winning', () => {
   });
   test('best of 3 stops as soon as someone has two', () => {
     const second = [...totals(0, 180, 0, 81, 0), finish(40, 2)];
-    expect(playMatch({ ...singles, bestOf: 3 }, [...quickLeg(), ...second])).toMatchObject({ winner: 0, legsWon: [2, 0] });
+    expect(playMatch({ ...singles, bestOf: 3 }, [...quickLeg(), ...second])).toMatchObject({
+      winner: 0,
+      legsWon: [2, 0],
+    });
   });
   test('cricket', () => {
     const t = (number: number, ring: 1 | 2 | 3 = 3) => ({ number, ring });
     const miss = { number: 0, ring: 1 as const };
-    const turns: TurnInput[] = [[t(20), t(19), t(18)], [miss, miss, miss], [t(17), t(16), t(15)], [t(20, 1), miss, miss], [t(25, 2), t(25, 1)]].map((darts, n) => ({ id: `c${n}`, darts }));
+    const turns: TurnInput[] = [
+      [t(20), t(19), t(18)],
+      [miss, miss, miss],
+      [t(17), t(16), t(15)],
+      [t(20, 1), miss, miss],
+      [t(25, 2), t(25, 1)],
+    ].map((darts, n) => ({ id: `c${n}`, darts }));
     const match = playMatch({ ...singles, game: 'cricket' }, turns);
     expect(match).toMatchObject({ ending: 'finished', winner: 0 });
     expect(marksPerRound(match.totals.dana!)).toBe(7);
@@ -55,7 +71,8 @@ describe('stopping early', () => {
     expect(match.ending).toBe('no contest');
     expect(match.winner).toBeUndefined();
   });
-  test("a finished match can't be stopped", () => expect(() => playMatch(singles, quickLeg(), { reason: 'no contest' })).toThrow('already over'));
+  test("a finished match can't be stopped", () =>
+    expect(() => playMatch(singles, quickLeg(), { reason: 'no contest' })).toThrow('already over'));
 });
 
 describe('undo and fix', () => {
@@ -84,10 +101,21 @@ describe('stats', () => {
 });
 
 describe('things that are refused', () => {
-  test('turns after the end', () => expect(() => playMatch(singles, [...quickLeg(), ...totals(1)])).toThrow('already over'));
-  test('the same turn twice', () => expect(() => playMatch(singles, [{ id: 'x', total: 1 }, { id: 'x', total: 1 }])).toThrow('twice'));
-  test('an unfinished turn', () => expect(() => playMatch(singles, [{ id: 'x', darts: [{ number: 20, ring: 1 }] }])).toThrow('all three darts'));
-  test('a cricket total', () => expect(() => playMatch({ ...singles, game: 'cricket' }, totals(60))).toThrow('each dart'));
-  test('the same person on both sides', () => expect(() => playMatch({ ...singles, sides: [['a'], ['a']] }, [])).toThrow('themselves'));
-  test('uneven sides', () => expect(() => playMatch({ ...singles, sides: [['a', 'b'], ['c']] }, [])).toThrow('same number'));
+  test('turns after the end', () =>
+    expect(() => playMatch(singles, [...quickLeg(), ...totals(1)])).toThrow('already over'));
+  test('the same turn twice', () =>
+    expect(() =>
+      playMatch(singles, [
+        { id: 'x', total: 1 },
+        { id: 'x', total: 1 },
+      ]),
+    ).toThrow('twice'));
+  test('an unfinished turn', () =>
+    expect(() => playMatch(singles, [{ id: 'x', darts: [{ number: 20, ring: 1 }] }])).toThrow('all three darts'));
+  test('a cricket total', () =>
+    expect(() => playMatch({ ...singles, game: 'cricket' }, totals(60))).toThrow('each dart'));
+  test('the same person on both sides', () =>
+    expect(() => playMatch({ ...singles, sides: [['a'], ['a']] }, [])).toThrow('themselves'));
+  test('uneven sides', () =>
+    expect(() => playMatch({ ...singles, sides: [['a', 'b'], ['c']] }, [])).toThrow('same number'));
 });

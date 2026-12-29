@@ -16,9 +16,13 @@ export function openDb(file: string): Db {
 /** Names of the changes in a folder, in order. Each needs a way back. */
 function changes(folder: string): string[] {
   const files = new Set(readdirSync(folder).filter((f) => f.endsWith('.sql')));
-  const names = [...files].filter((f) => f.endsWith('.up.sql')).map((f) => f.slice(0, -'.up.sql'.length)).sort();
+  const names = [...files]
+    .filter((f) => f.endsWith('.up.sql'))
+    .map((f) => f.slice(0, -'.up.sql'.length))
+    .sort();
   for (const name of names) {
-    if (!files.has(`${name}.down.sql`)) throw new Error(`Migration ${name} has no ${name}.down.sql, so it can't be undone.`);
+    if (!files.has(`${name}.down.sql`))
+      throw new Error(`Migration ${name} has no ${name}.down.sql, so it can't be undone.`);
   }
   return names;
 }

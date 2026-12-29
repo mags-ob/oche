@@ -22,7 +22,8 @@ export async function createServer({ db, appFolder, logger = false }: ServerOpti
   if (hasApp) await server.register(fastifyStatic, { root: appFolder });
 
   server.setNotFoundHandler((request, reply) => {
-    const isPage = request.method === 'GET' && !request.url.startsWith('/api/') && request.headers.accept?.includes('text/html');
+    const isPage =
+      request.method === 'GET' && !request.url.startsWith('/api/') && request.headers.accept?.includes('text/html');
     if (hasApp && isPage) return reply.sendFile('index.html');
     return reply.code(404).send({ error: 'Not found' });
   });

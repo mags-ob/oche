@@ -1,6 +1,10 @@
 import { type Dart, RuleError, checkDart, dartName, dartScore } from './darts.ts';
 
-const board: Dart[] = [{ number: 0, ring: 1 }, { number: 25, ring: 1 }, { number: 25, ring: 2 }];
+const board: Dart[] = [
+  { number: 0, ring: 1 },
+  { number: 25, ring: 1 },
+  { number: 25, ring: 2 },
+];
 for (let number = 1; number <= 20; number++) board.push({ number, ring: 1 }, { number, ring: 2 }, { number, ring: 3 });
 
 const scores = [...new Set(board.map(dartScore))];
@@ -10,10 +14,16 @@ const possible = new Set(scores.flatMap((a) => scores.flatMap((b) => scores.map(
 export const isPossibleTotal = (total: number): boolean => possible.has(total);
 
 // The doubles people like to finish on, best first.
-const finishes: Dart[] = [20, 16, 18, 12, 10, 8, 4, 2, 6, 14, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 25].map((number) => ({ number, ring: 2 }));
+const finishes: Dart[] = [20, 16, 18, 12, 10, 8, 4, 2, 6, 14, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 25].map((number) => ({
+  number,
+  ring: 2,
+}));
 const singles = board.filter((dart) => dart.ring === 1 && dart.number >= 1 && dart.number <= 20);
 const triples = board.filter((dart) => dart.ring === 3).reverse();
-const bulls: Dart[] = [{ number: 25, ring: 1 }, { number: 25, ring: 2 }];
+const bulls: Dart[] = [
+  { number: 25, ring: 1 },
+  { number: 25, ring: 2 },
+];
 const setups = [...singles, ...triples, ...bulls];
 
 function route(left: number, darts: number): Dart[] | undefined {
@@ -65,7 +75,8 @@ export function scoreTotal(left: number, total: number, darts = 3): X01Turn {
   if (after > 0) return { scored: total, left: after, darts: 3, bust: false, won: false };
   const fewest = checkout(left)?.length;
   if (!fewest) throw new RuleError(`${left} can't be finished on a double.`);
-  if (!Number.isInteger(darts) || darts < fewest || darts > 3) throw new RuleError(`${left} takes at least ${fewest} darts to finish.`);
+  if (!Number.isInteger(darts) || darts < fewest || darts > 3)
+    throw new RuleError(`${left} takes at least ${fewest} darts to finish.`);
   return { scored: total, left: 0, darts, bust: false, won: true };
 }
 
@@ -84,8 +95,16 @@ export function scoreDarts(left: number, darts: readonly Dart[]): PartTurn {
     const won = after === 0 && dart.ring === 2;
     const bust = after < 0 || after === 1 || (after === 0 && !won);
     if (!won && !bust) continue;
-    if (index < darts.length - 1) throw new RuleError(`The turn ended on ${dartName(dart)}, so there can't be another dart.`);
+    if (index < darts.length - 1)
+      throw new RuleError(`The turn ended on ${dartName(dart)}, so there can't be another dart.`);
     return { scored: won ? left : 0, left: won ? 0 : left, darts: won ? index + 1 : 3, bust, won, complete: true };
   }
-  return { scored: left - after, left: after, darts: darts.length, bust: false, won: false, complete: darts.length === 3 };
+  return {
+    scored: left - after,
+    left: after,
+    darts: darts.length,
+    bust: false,
+    won: false,
+    complete: darts.length === 3,
+  };
 }

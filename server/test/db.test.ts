@@ -7,7 +7,8 @@ import { type Db, migrate, openDb, rollback } from '../src/db.ts';
 let folder: string;
 let db: Db;
 const add = (name: string, sql: string) => writeFileSync(join(folder, `${name}.sql`), sql);
-const tables = () => db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE '\\_%' ESCAPE '\\'").pluck().all();
+const tables = () =>
+  db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE '\\_%' ESCAPE '\\'").pluck().all();
 
 beforeEach(() => {
   folder = mkdtempSync(join(tmpdir(), 'oche-'));

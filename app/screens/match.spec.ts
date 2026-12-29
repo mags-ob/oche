@@ -1,0 +1,198 @@
+import { type Page, expect, test } from '@playwright/test';
+
+const button = (page: Page, name: string | RegExp) =>
+  page.getByRole('button', { name, exact: typeof name === 'string' });
+const tap = async (page: Page, ...names: (string | RegExp)[]) => {
+  for (const name of names) await button(page, name).click();
+};
+const score = (page: Page, side: 0 | 1) => page.getByTestId(`score-${side}`);
+const total = async (page: Page, ...totals: number[]) => {
+  for (const value of totals) {
+    for (const digit of String(value))
+      await page.locator('.calc').getByRole('button', { name: digit, exact: true }).click();
+    await button(page, `Score ${value}`).click();
+  }
+};
+const add = async (page: Page, ...names: string[]) => {
+  for (const name of names) {
+    await page.getByLabel('Find or add a player').fill(name);
+    await button(page, 'Add').click();
+  }
+};
+const options = async (page: Page, ...names: string[]) => {
+  const summary = page.locator('.summary');
+  if (await summary.isVisible()) await summary.click();
+  await tap(page, ...names);
+};
+const begin = async (page: Page, game: string, first = 'Dana') => {
+  await add(page, 'Dana', 'Theo');
+  await tap(page, game, 'Throw for the bull', first);
+};
+const fits = (page: Page) =>
+  page.evaluate(() => {
+    const scorer = document.querySelector('.scorer')!;
+    const wide = [...document.querySelectorAll('#root *')].filter(
+      (element) => !element.closest('svg') && element.getBoundingClientRect().right > innerWidth + 1,
+    );
+    return { tooTall: scorer.scrollHeight - scorer.clientHeight, tooWide: wide.length };
+  });
+
+let problems: string[];
+test.beforeEach(async ({ page }) => {
+  problems = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  page.on('console', (message) => message.type() === 'error' && problems.push(message.text()));
+  await page.goto('/');
+});
+test.afterEach(() => expect(problems).toEqual([]));
+
+test('AC1 and AC2: a game, two typed names and the bull lead straight to scoring', async ({ page }) => {
+  await expect(button(page, 'Pick 2 more players')).toBeDisabled();
+  await begin(page, '501', 'Theo');
+  await expect(page.getByRole('status')).toHaveText('Theo to throw');
+  await expect(score(page, 0)).toHaveText('501');
+});
+
+test('AC5: doubles shows and follows the throwing order', async ({ page }) => {
+  await options(page, 'Doubles');
+  await add(page, 'Ann', 'Abe', 'Bea', 'Bob');
+  await tap(page, 'Throw for the bull', 'Ann and Abe', 'Bob');
+  await expect(page.getByRole('listitem')).toHaveText(['Ann', 'Bob', 'Abe', 'Bea']);
+  await tap(page, 'Start scoring');
+  for (const name of ['Ann', 'Bob', 'Abe', 'Bea', 'Ann']) {
+    await expect(page.getByRole('status')).toContainText(`${name} to throw`);
+    await total(page, 1);
+  }
+});
+
+test('301 by total: finish, undo the finish, and finish again', async ({ page }) => {
+  await begin(page, '301');
+  await total(page, 180, 0, 81, 0, 40);
+  await tap(page, '1');
+  await expect(page.getByRole('heading')).toHaveText('Dana beat Theo 1–0');
+  await expect(page.getByRole('row', { name: /Dana/ })).toContainText('129.0');
+  await tap(page, 'Undo last turn');
+  await expect(score(page, 0)).toHaveText('40');
+  await total(page, 39);
+  await expect(page.getByRole('status')).toHaveText('Bust. Dana still needs 40.');
+});
+
+test('a total can be worked out, and an impossible one is refused', async ({ page }) => {
+  await begin(page, '501');
+  const keys = page.locator('.calc');
+  for (const key of ['2', '0', 'Times', '3', 'Plus', '2', '0', 'Times', '2', 'Plus', '5', '0'])
+    await keys.getByRole('button', { name: key, exact: true }).click();
+  await expect(page.getByRole('status')).toHaveText('20 × 3 + 20 × 2 + 50');
+  await tap(page, 'Score 150');
+  await expect(score(page, 0)).toHaveText('351');
+  await total(page, 179);
+  await expect(page.getByRole('status')).toHaveText("179 isn't possible with three darts.");
+  await tap(page, '60');
+  await expect(score(page, 1)).toHaveText('501');
+  await tap(page, 'Score 60');
+  await expect(score(page, 1)).toHaveText('441');
+});
+
+test('dart by dart waits for a confirm, and any dart can be changed', async ({ page }) => {
+  await begin(page, '501');
+  await tap(page, 'Darts', 'Triple', 'T20', 'Triple', 'T20', '5');
+  await expect(score(page, 0)).toHaveText('376');
+  await expect(page.locator('.throwing')).toContainText('Dana');
+  await tap(page, /^Dart 2/, '1');
+  await expect(score(page, 0)).toHaveText('435');
+  await tap(page, 'Confirm 66, Theo next', 'Undo 66');
+  await expect(page.locator('.slots .filled')).toHaveText(['T20', '1', '5']);
+  await tap(page, 'Confirm 66, Theo next');
+  await expect(page.getByRole('status')).toHaveText('Theo to throw');
+});
+
+test('a finish dart by dart comes back when it is undone', async ({ page }) => {
+  await begin(page, '301');
+  await total(page, 180, 0, 81, 0);
+  await tap(page, 'Darts', '20', '20');
+  await expect(page.getByRole('status')).toHaveText('Bust, so this turn scores 0.');
+  await tap(page, /^Dart 1/, 'Double', 'D20');
+  await tap(page, 'Confirm and finish leg', 'Undo last turn');
+  await expect(page.locator('.slots .filled')).toHaveText(['D20']);
+  await tap(page, 'Confirm and finish leg');
+  await expect(page.getByRole('heading')).toHaveText('Dana beat Theo 1–0');
+});
+
+test('tapping the board', async ({ page }) => {
+  await begin(page, '501');
+  await tap(page, 'Board');
+  await page.locator('[data-dart="19x3"]').click();
+  await page.locator('[data-dart="25x2"]').click();
+  await tap(page, 'Miss');
+  await tap(page, 'Confirm 107, Theo next');
+  await expect(score(page, 0)).toHaveText('394');
+});
+
+test('fixing an earlier turn', async ({ page }) => {
+  await begin(page, '501');
+  await total(page, 140, 45, 60);
+  await tap(page, 'Turns', "Change Dana's turn 1, 140");
+  for (const digit of '100') await page.locator('.calc').getByRole('button', { name: digit, exact: true }).click();
+  await tap(page, 'Save 100');
+  await expect(page.getByRole('status')).toHaveText("Dana's turn changed from 140 to 100.");
+  await expect(score(page, 0)).toHaveText('341');
+});
+
+test('cricket shows each dart, waits for a confirm and finishes', async ({ page }) => {
+  await begin(page, 'Cricket');
+  await expect(page.getByRole('status')).toHaveText('Dana, tap what dart 1 hit.');
+  await tap(page, 'Triple 20', 'Triple 19', 'Double 18');
+  await expect(button(page, 'Single 17')).toBeDisabled();
+  await tap(page, /^Dart 3/, 'Triple 18', 'Confirm, Theo next');
+  await tap(page, 'Single 20', 'Miss rest', 'Confirm, Dana next');
+  await tap(page, 'Triple 17', 'Triple 16', 'Triple 15', 'Confirm, Theo next', 'Miss all', 'Confirm, Dana next');
+  await tap(page, 'Double bull', 'Single bull', 'Confirm and finish leg');
+  await expect(page.getByRole('heading')).toHaveText('Dana beat Theo 1–0');
+  await expect(page.getByRole('row', { name: /Dana/ })).toContainText('7.00');
+});
+
+test('stopping records why, and can be undone', async ({ page }) => {
+  await begin(page, '501');
+  await total(page, 100);
+  await tap(page, 'Stop', 'No contest, counts for nobody');
+  await expect(page.getByRole('heading')).toHaveText('Dana v Theo, no contest');
+  await tap(page, 'Undo stopping', 'Stop', 'Dana forfeits');
+  await expect(page.getByRole('heading')).toHaveText('Theo won by forfeit against Dana');
+  await tap(page, 'New match', 'Matches');
+  await expect(page.getByText('Theo won by forfeit against Dana')).toBeVisible();
+});
+
+test('a match survives a reload, and can be left and resumed', async ({ page }) => {
+  await begin(page, '501');
+  await total(page, 100);
+  await page.reload();
+  await expect(score(page, 0)).toHaveText('401');
+  await tap(page, 'Leave the match running and see other screens', 'Resume');
+  await expect(page.getByRole('status')).toHaveText('Theo to throw');
+});
+
+test('best of 3: the other side starts the second leg, and a rematch keeps the players', async ({ page }) => {
+  await options(page, 'Best of 3');
+  await begin(page, '301');
+  await total(page, 180, 0, 81, 0, 40);
+  await tap(page, '1');
+  await expect(page.getByRole('status')).toHaveText('Dana won the leg. Theo throws first.');
+  await total(page, 0, 180, 0, 81, 0, 40);
+  await tap(page, '1');
+  await expect(page.getByRole('heading')).toHaveText('Dana beat Theo 2–0');
+  await tap(page, 'Rematch', 'Theo');
+  await expect(page.getByRole('status')).toHaveText('Theo to throw');
+});
+
+test('nothing runs off the screen, even in a long leg', async ({ page }) => {
+  await begin(page, '501');
+  for (let turn = 0; turn < 24; turn++) await total(page, 1);
+  for (const mode of ['Total', 'Darts', 'Board']) {
+    await tap(page, mode);
+    expect(await fits(page), mode).toEqual({ tooTall: 0, tooWide: 0 });
+  }
+  await tap(page, 'Stop', 'No contest, counts for nobody', 'New match');
+  await add(page, 'Dana', 'Theo');
+  await tap(page, 'Cricket', 'Throw for the bull', 'Dana');
+  expect(await fits(page), 'Cricket').toEqual({ tooTall: 0, tooWide: 0 });
+});

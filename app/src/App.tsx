@@ -1,26 +1,150 @@
-import { useEffect, useState } from 'react';
-
-const MESSAGES = {
-  checking: 'Connecting to the server…',
-  up: 'Connected to the server.',
-  down: "Can't reach the server. Check that it's running, then reload.",
-};
+import type { Dart } from '@oche/rules';
+import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import { Matches } from './Matches.tsx';
+import { Result } from './Result.tsx';
+import { Scorer } from './Scorer.tsx';
+import { Setup } from './Setup.tsx';
+import { type SavedMatch, load, newId, save, stateOf } from './store.ts';
+import { Icon } from './ui.tsx';
 
 export function App() {
-  const [status, setStatus] = useState<keyof typeof MESSAGES>('checking');
+  const [saved, setSaved] = useState(load);
+  const [stored, setStored] = useState(true);
+  const [tab, setTab] = useState<'play' | 'matches'>('play');
+  const [restored, setRestored] = useState<Dart[]>();
+  const [rematch, setRematch] = useState<[string[], string[]]>();
 
-  useEffect(() => {
-    const stop = new AbortController();
-    fetch('/api/health', { signal: stop.signal })
-      .then((response) => setStatus(response.ok ? 'up' : 'down'))
-      .catch(() => stop.signal.aborted || setStatus('down'));
-    return () => stop.abort();
-  }, []);
+  useEffect(() => setStored(save(saved)), [saved]);
 
+  const names = useMemo(() => new Map(saved.people.map((person) => [person.id, person.name])), [saved.people]);
+  const nameOf = (id: string) => names.get(id) ?? 'Unknown';
+  const open = saved.matches.find((match) => match.id === saved.open);
+  const change = (match: SavedMatch) =>
+    setSaved((before) => ({ ...before, matches: before.matches.map((item) => (item.id === match.id ? match : item)) }));
+  const show = (id?: string) => setSaved((before) => ({ ...before, open: id }));
+
+  const shell = (page: ReactNode, action?: ReactNode) => (
+    <div className="shell">
+      <div className="column">
+        <div className="page">
+          <div className="inner">
+            {!stored && (
+              <p className="notice" role="alert">
+                This device isn't letting Oche save. Matches will be lost when you close it.
+              </p>
+            )}
+            {page}
+          </div>
+        </div>
+        {action && <div className="action-bar">{action}</div>}
+      </div>
+      <nav className="tabs" aria-label="Main">
+        {(
+          [
+            ['play', 'Play'],
+            ['matches', 'Matches'],
+          ] as const
+        ).map(([key, label]) => (
+          <button key={key} aria-current={tab === key ? 'page' : undefined} onClick={() => setTab(key)}>
+            <Icon name={key} />
+            {label}
+          </button>
+        ))}
+      </nav>
+    </div>
+  );
+
+  if (tab === 'matches') {
+    return shell(
+      <Matches
+        matches={saved.matches}
+        nameOf={nameOf}
+        onResume={(id) => {
+          show(id);
+          setTab('play');
+        }}
+      />,
+    );
+  }
+
+  if (open && stateOf(open).ending) {
+    return (
+      <Result
+        match={open}
+        nameOf={nameOf}
+        onUndo={() => {
+          const last = open.turns.at(-1);
+          setRestored(!open.stop && last && 'darts' in last ? last.darts : undefined);
+          change(open.stop ? { ...open, stop: undefined } : { ...open, turns: open.turns.slice(0, -1) });
+        }}
+        onRematch={() => {
+          const { game, bestOf, sides } = open.setup;
+          setRematch(sides);
+          setSaved((before) => ({
+            ...before,
+            open: undefined,
+            preferences: { ...before.preferences, game, bestOf, perSide: sides[0].length as 1 | 2 },
+          }));
+        }}
+        onNew={() => {
+          setRematch(undefined);
+          show();
+        }}
+      />
+    );
+  }
+
+  if (open) {
+    return (
+      <Scorer
+        key={open.id}
+        match={open}
+        nameOf={nameOf}
+        mode={
+          restored && open.setup.game !== 'cricket' && saved.preferences.entry === 'total'
+            ? 'darts'
+            : saved.preferences.entry
+        }
+        restored={restored}
+        onMode={(entry) => {
+          setRestored(undefined);
+          setSaved((before) => ({ ...before, preferences: { ...before.preferences, entry } }));
+        }}
+        onChange={(match) => {
+          setRestored(undefined);
+          change(match);
+        }}
+        onLeave={() => {
+          setRestored(undefined);
+          setTab('matches');
+        }}
+      />
+    );
+  }
+
+  const latest = saved.matches[0];
   return (
-    <main>
-      <h1>Oche</h1>
-      <p role="status">{MESSAGES[status]}</p>
-    </main>
+    <Setup
+      key={rematch ? 'rematch' : 'new'}
+      people={saved.people}
+      nameOf={nameOf}
+      preferences={saved.preferences}
+      onPreferences={(preferences) =>
+        setSaved((before) => ({ ...before, preferences: { ...before.preferences, ...preferences } }))
+      }
+      onAddPerson={(name) => {
+        const id = newId();
+        setSaved((before) => ({ ...before, people: [...before.people, { id, name }] }));
+        return id;
+      }}
+      onStart={(setup) => {
+        const match: SavedMatch = { id: newId(), setup, turns: [], startedAt: new Date().toISOString() };
+        setRematch(undefined);
+        setSaved((before) => ({ ...before, matches: [match, ...before.matches], open: match.id }));
+      }}
+      rematch={rematch}
+      onReopen={latest && stateOf(latest).ending ? () => show(latest.id) : undefined}
+      frame={shell}
+    />
   );
 }

@@ -43,7 +43,8 @@ export function scoreCricket(before: CricketScore, side: Side, darts: readonly D
     counted += closing + scoring;
     const won = TARGETS.every((target) => mine[target] === 3) && score.points[side] >= score.points[side === 0 ? 1 : 0];
     if (!won) continue;
-    if (index < darts.length - 1) throw new RuleError(`The leg was won on ${dartName(dart)}, so there can't be another dart.`);
+    if (index < darts.length - 1)
+      throw new RuleError(`The leg was won on ${dartName(dart)}, so there can't be another dart.`);
     return { score, marks: counted, won, complete: true };
   }
   return { score, marks: counted, won: false, complete: darts.length === 3 };

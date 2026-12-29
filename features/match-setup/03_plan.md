@@ -25,7 +25,7 @@ One TypeScript web app that installs to a phone or tablet's home screen.
 
 ## Build order
 
-Each step ends with something that can be tried.
+Each step ends with something that can be tried. Steps 1 to 3 are built.
 
 1. **Base:** the app starts with one command, and tests run on every push
 2. **Rules:** 01, cricket, throwing order, legs, undo and match endings

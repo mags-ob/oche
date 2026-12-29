@@ -1,0 +1,70 @@
+import type { ReactNode } from 'react';
+
+const SHAPES = {
+  play: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="4" />
+    </>
+  ),
+  matches: <path d="M4 6h16M4 12h16M4 18h10" />,
+  undo: <path d="M9 14 4 9l5-5M4 9h10a5 5 0 0 1 0 10h-3" />,
+  remove: <path d="M6 6l12 12M18 6 6 18" />,
+  delete: <path d="M21 5H9l-6 7 6 7h12zM12 9l5 6M17 9l-5 6" />,
+  back: <path d="m15 5-7 7 7 7" />,
+  mark1: <path d="M17 5 7 19" />,
+  mark2: <path d="M17 5 7 19M7 5l10 14" />,
+  mark3: (
+    <>
+      <circle cx="12" cy="12" r="10" />
+      <path d="M16 6 8 18M8 6l8 12" />
+    </>
+  ),
+};
+
+export function Icon({ name }: { name: keyof typeof SHAPES }) {
+  return (
+    <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+      {SHAPES[name]}
+    </svg>
+  );
+}
+
+interface ChoiceProps<T> {
+  label: string;
+  options: readonly (readonly [value: T, text: string])[];
+  value: T;
+  onChange: (value: T) => void;
+  className?: string;
+}
+
+/** A row of buttons where one is selected. */
+export function Choice<T extends string | number>({
+  label,
+  options,
+  value,
+  onChange,
+  className = 'segments',
+}: ChoiceProps<T>) {
+  return (
+    <div className={className} role="group" aria-label={label}>
+      {options.map(([option, text]) => (
+        <button key={option} aria-pressed={option === value} onClick={() => onChange(option)}>
+          {text}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function TopBar({ left, title, right }: { left: ReactNode; title?: string; right?: ReactNode }) {
+  return (
+    <div className="top">
+      {left}
+      <p className="small muted">{title}</p>
+      {right ?? <span className="top-space" />}
+    </div>
+  );
+}
+
+export const sideClass = (side: 0 | 1) => (side === 0 ? 'side-a' : 'side-b');

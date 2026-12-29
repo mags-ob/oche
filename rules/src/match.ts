@@ -15,9 +15,7 @@ export interface MatchSetup {
 }
 
 /** A confirmed turn. In 501 and 301, give the darts or the total. Cricket needs the darts. */
-export type TurnInput =
-  | { id: string; darts: Dart[] }
-  | { id: string; total: number; dartsUsed?: number };
+export type TurnInput = { id: string; darts: Dart[] } | { id: string; total: number; dartsUsed?: number };
 
 export type Ending = 'finished' | 'forfeit' | 'no contest';
 export type StopInput = { reason: 'forfeit'; side: Side } | { reason: 'no contest' };
@@ -100,7 +98,15 @@ function playTurn(setup: MatchSetup, state: MatchState, input: TurnInput): void 
     if (!result.complete) throw new RuleError('Enter all three darts first.');
     const scored = result.score.points[side] - leg.cricket.points[side];
     leg.cricket = result.score;
-    leg.turns.push({ id: input.id, side, player, scored, dartsUsed: input.darts.length, bust: false, darts: input.darts });
+    leg.turns.push({
+      id: input.id,
+      side,
+      player,
+      scored,
+      dartsUsed: input.darts.length,
+      bust: false,
+      darts: input.darts,
+    });
     totals.marks += result.marks;
     totals.rounds += 1;
     won = result.won;
@@ -108,10 +114,17 @@ function playTurn(setup: MatchSetup, state: MatchState, input: TurnInput): void 
     const before = leg.left[side];
     const part = 'darts' in input ? scoreDarts(before, input.darts) : undefined;
     if (part && !part.complete) throw new RuleError('Enter all three darts first.');
-    const result = part ?? scoreTotal(before, (input as { total: number }).total, (input as { dartsUsed?: number }).dartsUsed);
+    const result =
+      part ?? scoreTotal(before, (input as { total: number }).total, (input as { dartsUsed?: number }).dartsUsed);
     leg.left[side] = result.left;
     leg.turns.push({
-      id: input.id, side, player, scored: result.scored, left: result.left, dartsUsed: result.darts, bust: result.bust,
+      id: input.id,
+      side,
+      player,
+      scored: result.scored,
+      left: result.left,
+      dartsUsed: result.darts,
+      bust: result.bust,
       ...('darts' in input && { darts: input.darts }),
     });
     totals.points += result.scored;
