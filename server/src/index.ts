@@ -6,7 +6,12 @@ const root = join(import.meta.dirname, '../..');
 const db = openDb(process.env.OCHE_DB ?? join(root, 'data/oche.db'));
 migrate(db, join(root, 'server/migrations'));
 
-const server = await createServer({ db, appFolder: join(root, 'app/dist'), logger: true });
+const server = await createServer({
+  db,
+  appFolder: join(root, 'app/dist'),
+  logger: true,
+  tell: (text) => console.log(`\n${text}\n`),
+});
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, async () => {

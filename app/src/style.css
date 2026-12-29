@@ -1338,3 +1338,44 @@ h1 + .segments {
 .problem {
   color: #ff9aa1;
 }
+.sign-in-page {
+  max-width: 420px;
+  padding-top: 24px;
+}
+.sign-in {
+  display: grid;
+  gap: 16px;
+  margin-top: 12px;
+}
+.sign-in label {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+}
+.sign-in input {
+  color: var(--ink);
+  font-size: 1.125rem;
+  min-height: 56px;
+}
+.fields select {
+  margin: 0;
+  max-width: none;
+  color: var(--ink);
+}
+.page .account {
+  margin: 0;
+  font-weight: 500;
+  color: var(--muted);
+}
+.page-head:has(.account-panel) {
+  flex-wrap: wrap;
+}
+.account-panel,
+.taking {
+  flex: 1 1 100%;
+  display: grid;
+  gap: 12px;
+  padding: 14px;
+  border-radius: var(--radius);
+  background: var(--panel);
+}

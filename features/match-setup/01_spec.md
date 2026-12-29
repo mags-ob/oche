@@ -30,14 +30,14 @@ Casual and one leg are already selected, and can be changed on the same screen.
 - On a player's own phone, they're already in the first slot and can be removed.
   A shared tablet starts with both sides empty.
 - **D** Every match is casual, season or tournament.
+- **D** Anyone signed in can start a casual or season match. A manager doesn't
+  have to approve it.
 - **D** Any two players can start a season match at any time. It doesn't need to
   be scheduled, and there's no limit on how many they play.
 - **D** Results count as soon as the match ends. Nobody has to confirm them.
 - **D** Guests can play casual matches. A guest can become a player later, even
   after the match has finished.
 - **D** Players have an email address. Guests don't need one.
-- **D** In a tournament, a player can be in only one match at a time, and only
-  in the pairing the bracket gives them.
 - **D** Stopping a match early always records a reason. No contest counts for
   nobody. A forfeit is recorded differently from a normal result.
 - A guest can't play a season or tournament match.
@@ -49,7 +49,6 @@ Casual and one leg are already selected, and can be changed on the same screen.
 - The side that threw second in one leg throws first in the next.
 - The last turn can be undone until another match starts on that device. After
   that, a manager makes the correction.
-- A tournament match takes its game and length from the tournament.
 - The match type can't be changed on the device after the first turn. A manager
   can change casual to season or back, but not to season if a guest played.
 - Location is optional.
@@ -73,10 +72,6 @@ How each ending affects standings and stats is in
   anyone confirming it.
 - [ ] AC8: Given a finished season match, when a player opens their stats, then
   they can see it under season and under all matches, but not under casual.
-- [ ] AC9: Given a player in a live tournament match, when someone tries to start
-  another tournament match with them, then it's refused with the reason.
-- [ ] AC10: Given a bracket pairing of two players, when a different player is
-  chosen, then the match can't start.
 - [ ] AC11: Given a season match in progress, when it's stopped as no contest,
   then it appears in the history but in nobody's stats or standings.
 - [ ] AC12: Given a season match in progress, when one side forfeits, then the
@@ -84,7 +79,9 @@ How each ending affects standings and stats is in
 
 ## Out of scope
 - Suggesting who plays whom, which is the match generator
-- Creating brackets, team nights and stats by location
+- Tournaments, including which matches they allow. AC9 and AC10 moved there with
+  them; see [features](../../docs/plan/features.md).
+- Team nights and stats by location
 - Emailing results
 - Playing against a computer opponent
 

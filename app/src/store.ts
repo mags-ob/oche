@@ -1,4 +1,12 @@
-import { type Game, type MatchRecord, type MatchState, type Person, type Season, playMatch } from '@oche/rules';
+import {
+  type Game,
+  type MatchRecord,
+  type MatchState,
+  type Me,
+  type Person,
+  type Season,
+  playMatch,
+} from '@oche/rules';
 
 export type { Person };
 
@@ -140,3 +148,23 @@ export function resultText(match: MatchRecord, state: MatchState, nameOf: NameOf
 
 export const gameName = (game: Game): string => (game === 'cricket' ? 'Cricket' : game);
 export const lengthName = (bestOf: number): string => (bestOf === 1 ? '1 leg' : `Best of ${bestOf}`);
+
+const ME = 'oche.me';
+
+/** Who this device was last signed in as, so it opens without a connection. */
+export function loadMe(): Me | null {
+  try {
+    return JSON.parse(localStorage.getItem(ME) ?? 'null') as Me | null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveMe(me: Me | null): void {
+  try {
+    if (me) localStorage.setItem(ME, JSON.stringify(me));
+    else localStorage.removeItem(ME);
+  } catch {
+    // It'll ask the server again next time.
+  }
+}

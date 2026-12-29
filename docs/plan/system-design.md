@@ -6,12 +6,16 @@ One web app that shows different screens by role. Proposed unless marked.
 
 | Who | Device | Screens | Sign-in |
 | --- | --- | --- | --- |
-| Manager | Laptop | Seasons, players, corrections | Password and second factor |
-| Tournament organizer | Laptop or tablet | Bracket and pairings | Password |
-| Player | Phone | Start and score a match, own stats and history | Emailed link |
-| Captain (team nights, later) | Phone | Lineup and subs | Emailed link |
+| Manager | Laptop | Seasons, players, corrections | Emailed code, like a player |
+| Tournament organizer | Laptop or tablet | Bracket and pairings | Emailed code, as a manager |
+| Player | Phone | Start and score a match, own stats and history | Emailed code |
+| Captain (team nights, later) | Phone | Lineup and subs | Emailed code |
 | Shared tablet | Tablet at a board | Start and score a match, results, standings | Signed in (decided), as the community rather than one person (decided for now) |
 | Public and venue TV | Any | Standings, results, events, live scores | None |
+
+Codes are typed into the device that asked, not opened as links. A link opens in
+the browser, which on an iPhone isn't signed in to the app on the home screen.
+The first manager uses a setup code from the server's log.
 
 ## Parts
 
@@ -55,7 +59,7 @@ Starting server: 2 CPU cores and 4 GB of memory.
 | --- | --- |
 | Wi-Fi drops | The device holds the full match and syncs later |
 | The same turn is sent twice | It's saved once, because each turn has its own ID |
-| A device dies | Anyone in the match, or a manager, takes over on another (decided for now); only unsynced turns are lost |
+| A device dies | Anyone in the match, or a manager, takes over on another (decided for now). So can a shared tablet. Only unsynced turns are lost |
 | Two devices open one match | One controls it, and the other can only watch |
 | The public page gets busy | It's cached, so scoring isn't slowed |
 | The server is lost | Restore the last nightly backup; devices resend what they still hold |

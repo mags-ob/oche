@@ -1,25 +1,9 @@
 import { type MatchRecord, type SentMatch, type SharedMatch, type TurnInput, playMatch } from '@oche/rules';
-import { createHash, timingSafeEqual } from 'node:crypto';
 import type { Db } from './db.ts';
 import { currentId } from './people.ts';
 import { Refused } from './refused.ts';
 
 const now = () => new Date().toISOString();
-const hash = (secret: string) => createHash('sha256').update(secret).digest('hex');
-
-/** Checks a device's secret. A device nobody has seen before is remembered from now on. */
-export function recogniseDevice(db: Db, id: string, secret: string): void {
-  const secretHash = hash(secret);
-  const known = db.prepare('SELECT secret_hash FROM devices WHERE id = ?').pluck().get(id) as string | undefined;
-  if (known === undefined) {
-    db.prepare('INSERT INTO devices VALUES (?, ?, ?, ?)').run(id, secretHash, now(), now());
-    return;
-  }
-  if (!timingSafeEqual(Buffer.from(known), Buffer.from(secretHash)))
-    throw new Refused(401, "This device isn't recognised.");
-  db.prepare('UPDATE devices SET last_seen_at = ? WHERE id = ?').run(now(), id);
-}
-
 interface MatchRow {
   id: string;
   device_id: string;

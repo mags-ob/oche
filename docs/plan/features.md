@@ -40,7 +40,15 @@ All proposed. A feature gets a folder in `features/` when work on it starts.
 
 ## Release 2: tournaments and communication
 
-- Knockout brackets, with placement from season ranking and enforced pairings
+- **Tournaments:** knockout brackets, with placement from season ranking and
+  enforced pairings
+  - Only managers can create and set up a tournament, and add players. (Decided)
+  - Players don't need to sign in to be in one. (Decided)
+  - A signed-in player can see the bracket and start their own matches, but can't
+    change anything. (Decided)
+  - A player can be in only one live tournament match at a time, and only in the
+    pairing the bracket gives them. (Decided)
+  - A match takes its game and length from the tournament.
 - Blind draw and rotating doubles
 - Tournament check-in and board assignment
 - Announcements, match reminders

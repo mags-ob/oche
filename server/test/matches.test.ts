@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
 import { type Db, migrate, openDb, rollback } from '../src/db.ts';
 import { createServer } from '../src/server.ts';
+import { signIn } from './devices.ts';
 
 const folder = join(import.meta.dirname, '../migrations');
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
@@ -30,11 +31,16 @@ let server: FastifyInstance;
 const put = (body: SentMatch, headers = tablet) =>
   server.inject({ method: 'PUT', url: `/api/matches/${body.id}`, headers, payload: body });
 const list = async () =>
-  (await server.inject('/api/matches')).json<{ matches: SharedMatch[]; players: { name: string }[] }>();
+  (await server.inject({ url: '/api/matches', headers: tablet })).json<{
+    matches: SharedMatch[];
+    players: { name: string }[];
+  }>();
 
 beforeEach(async () => {
   db = openDb(':memory:');
   migrate(db, folder);
+  signIn(db, uuid(901), 'a'.repeat(64), { tablet: 'Board 1' });
+  signIn(db, uuid(902), 'b'.repeat(64), { tablet: 'Board 2' });
   server = await createServer({ db });
 });
 afterEach(async () => {
@@ -46,10 +52,10 @@ test('every database change can be undone, with data in it', async () => {
   await put(match(1, { turns: turns(1, 60) }));
   rollback(db, folder);
   migrate(db, folder);
-  expect((await server.inject('/api/matches')).json().matches).toHaveLength(1);
+  expect(db.prepare('SELECT count(*) FROM matches').pluck().get()).toBe(1);
   while (rollback(db, folder));
   expect(db.prepare("SELECT count(*) FROM sqlite_master WHERE name NOT LIKE '%migrations%'").pluck().get()).toBe(0);
-  expect(migrate(db, folder)).toHaveLength(2);
+  expect(migrate(db, folder)).toHaveLength(3);
 });
 
 test('a match comes back exactly as it was sent', async () => {
@@ -160,7 +166,7 @@ test("the players can't change once a match has started", async () => {
 
 test('other screens hear about a change straight away, and closing the server hangs up', async () => {
   const address = await server.listen({ port: 0, host: '127.0.0.1' });
-  const response = await fetch(`${address}/api/live`);
+  const response = await fetch(`${address}/api/live`, { headers: tablet });
   const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
   await put(match(1, { turns: turns(1, 60) }));
   let text = '';

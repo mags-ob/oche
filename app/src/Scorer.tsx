@@ -56,10 +56,10 @@ interface Props {
   onChange: (match: MatchRecord) => void;
   onLeave: () => void;
   /** Shown beside the game when the match can't reach the server. */
-  offline: boolean;
+  saving?: string;
 }
 
-export function Scorer({ match, type, nameOf, mode, restored, onMode, onChange, onLeave, offline }: Props) {
+export function Scorer({ match, type, nameOf, mode, restored, onMode, onChange, onLeave, saving }: Props) {
   const { setup, turns } = match;
   const state = stateOf(match);
   const leg = state.legs.at(-1)!;
@@ -574,7 +574,7 @@ export function Scorer({ match, type, nameOf, mode, restored, onMode, onChange, 
             <Icon name="back" />
           </button>
         }
-        title={`${gameName(setup.game)}, ${lengthName(setup.bestOf).toLowerCase()}, ${type}${offline ? '. Offline, saved here' : ''}`}
+        title={`${gameName(setup.game)}, ${lengthName(setup.bestOf).toLowerCase()}, ${type}${saving ? `. ${saving}` : ''}`}
         right={
           <button
             onClick={() => {

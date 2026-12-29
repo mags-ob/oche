@@ -45,3 +45,6 @@ export interface Season {
   /** Season matches someone needs before they're ranked. */
   minimumMatches: number;
 }
+
+/** Who a device is signed in as. A shared tablet belongs to the community, not to one person. */
+export type Me = { kind: 'player'; id: string; name: string; manager: boolean } | { kind: 'tablet'; name: string };
