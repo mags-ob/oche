@@ -55,7 +55,7 @@ test('every database change can be undone, with data in it', async () => {
   expect(db.prepare('SELECT count(*) FROM matches').pluck().get()).toBe(1);
   while (rollback(db, folder));
   expect(db.prepare("SELECT count(*) FROM sqlite_master WHERE name NOT LIKE '%migrations%'").pluck().get()).toBe(0);
-  expect(migrate(db, folder)).toHaveLength(3);
+  expect(migrate(db, folder)).toHaveLength(4);
 });
 
 test('a match comes back exactly as it was sent', async () => {
@@ -72,6 +72,7 @@ test('a match comes back exactly as it was sent', async () => {
       },
     ],
     stop: { reason: 'forfeit', side: 1 },
+    clock: { pausedFor: 90_000, endedAt: '2026-12-29T19:20:00.000Z' },
   });
   expect((await put(sent)).statusCode).toBe(200);
   const { matches, players } = await list();

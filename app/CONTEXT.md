@@ -10,6 +10,7 @@ Scoring rules never live here. They come from [rules](../rules/CONTEXT.md).
 | `src/App.tsx`                          | Decides which screen shows, and keeps matches saved                      |
 | `src/Setup.tsx`                        | New match: game, players, throwing for the bull                          |
 | `src/Scorer.tsx`                       | Scoring, undo, fixing a turn and stopping                                |
+| `src/Time.tsx`                         | How long a match has been played for                                     |
 | `src/Board.tsx`                        | The dartboard you can tap                                                |
 | `src/Result.tsx`, `src/Matches.tsx`    | A finished match, and the list of matches                                |
 | `src/Standings.tsx`, `src/Players.tsx` | Season standings, and a player's stats and matches                       |

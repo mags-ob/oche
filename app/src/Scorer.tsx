@@ -12,6 +12,8 @@ import {
   checkout,
   dartName,
   marksPerRound,
+  pause,
+  resume,
   scoreCricket,
   scoreDarts,
   scoreTotal,
@@ -22,7 +24,8 @@ import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Board } from './Board.tsx';
 import { endTurn, fixTurn, isSum, totalOf, typeKey, typeQuick } from './entry.ts';
 import { type EntryMode, type Ring, type NameOf, gameName, lengthName, newId, stateOf, teamName } from './store.ts';
-import { Choice, Icon, TopBar, sideClass } from './ui.tsx';
+import { Time } from './Time.tsx';
+import { Choice, Icon, TopBar, sideClass, useKeys, useWide } from './ui.tsx';
 
 const SIDES = [0, 1] as const;
 const QUICK = [26, 41, 45, 60, 85, 100];
@@ -85,9 +88,15 @@ export function Scorer({
   const [darts, setDarts] = useState<Dart[]>(restored ?? []);
   const [changing, setChanging] = useState<number>();
   const [finishing, setFinishing] = useState(false);
-  const [panel, setPanel] = useState<'score' | 'turns' | 'stop'>('score');
+  const [panel, setPanel] = useState<'score' | 'turns'>('score');
   const [fixing, setFixing] = useState<TurnRecord>();
   const [notice, setNotice] = useState('');
+
+  const wide = useWide();
+  const key = useKeys();
+  const paused = match.clock?.pausedAt !== undefined;
+  /** Fixing an earlier turn. With room for it, that happens beside the scoring keys, which wait. */
+  const correcting = !paused && !cricket && (fixing !== undefined || panel === 'turns');
 
   const x01 = cricket ? undefined : scoreDarts(leg.left[side], darts);
   const board = cricket ? scoreCricket(leg.cricket, side, darts) : undefined;
@@ -173,7 +182,7 @@ export function Scorer({
   }
 
   const submit = fixing ? saveFix : enterTotal;
-  const typing = !cricket && !finishing && (fixing !== undefined || (panel === 'score' && mode === 'total'));
+  const typing = !paused && !cricket && !finishing && (fixing !== undefined || (panel === 'score' && mode === 'total'));
   const press = (key: string) => {
     setNotice('');
     setText((before) => typeKey(before, key));
@@ -215,7 +224,7 @@ export function Scorer({
   else status = `${nameOf(player)} to throw`;
 
   const strip = (
-    <div className={`strip ${notice ? 'hot' : ''}`}>
+    <div className={`strip ${fixing ? 'hot' : sideClass(side)}`}>
       <p role="status">
         {status}
         {setup.sides[0].length > 1 && status.endsWith('to throw') && (
@@ -270,14 +279,14 @@ export function Scorer({
 
   const keypad = (label: string) => (
     <div className="keys fill calc">
-      {['1', '2', '3', '×', '4', '5', '6', '+', '7', '8', '9', 'delete', '0'].map((key) => (
+      {['1', '2', '3', '×', '4', '5', '6', '+', '7', '8', '9', 'delete', '0'].map((name) => (
         <button
-          key={key}
-          className={/\d/.test(key) ? 'num' : 'num operator'}
-          aria-label={{ '×': 'Times', '+': 'Plus', delete: 'Delete' }[key]}
-          onClick={() => press(key)}
+          key={name}
+          className={/\d/.test(name) ? 'num' : 'num operator'}
+          aria-label={{ '×': 'Times', '+': 'Plus', delete: 'Delete' }[name]}
+          {...key(() => press(name))}
         >
-          {key === 'delete' ? <Icon name="delete" /> : key}
+          {name === 'delete' ? <Icon name="delete" /> : name}
         </button>
       ))}
       <button className="go span3" onClick={submit}>
@@ -287,28 +296,11 @@ export function Scorer({
   );
   const typed = <span className="num">{text ? totalOf(text) : <span className="muted">0</span>}</span>;
 
+  let fix: ReactNode;
   let pad: ReactNode;
-  if (panel === 'stop') {
-    pad = (
-      <>
-        <h1>Why are you stopping?</h1>
-        <p className="muted">Every turn is kept either way.</p>
-        {SIDES.map((loser) => (
-          <button key={loser} onClick={() => onChange({ ...match, stop: { reason: 'forfeit', side: loser } })}>
-            {teamName(nameOf, setup.sides[loser])} {setup.sides[loser].length > 1 ? 'forfeit' : 'forfeits'}
-          </button>
-        ))}
-        <button onClick={() => onChange({ ...match, stop: { reason: 'no contest' } })}>
-          No contest, counts for nobody
-        </button>
-        <button className="primary" onClick={() => setPanel('score')}>
-          Keep playing
-        </button>
-      </>
-    );
-  } else if (fixing) {
+  if (correcting && fixing) {
     const number = leg.turns.filter((turn) => turn.side === fixing.side).findIndex((turn) => turn.id === fixing.id) + 1;
-    pad = (
+    fix = (
       <>
         {(notice || isSum(text)) && strip}
         <div className="entry">
@@ -331,8 +323,8 @@ export function Scorer({
         </div>
       </>
     );
-  } else if (panel === 'turns') {
-    pad = (
+  } else if (correcting) {
+    fix = (
       <>
         <div className="strip">
           <h1>Turns this leg</h1>
@@ -355,6 +347,27 @@ export function Scorer({
         />
         <button className="primary" onClick={() => setPanel('score')}>
           Back to scoring
+        </button>
+      </>
+    );
+  }
+  if (paused) {
+    pad = (
+      <>
+        <h1>Paused</h1>
+        <p className="muted">The timer has stopped. Nobody can score until you resume.</p>
+        <button className="primary" onClick={() => onChange(resume(match, new Date().toISOString()))}>
+          Resume
+        </button>
+        <h2>Or stop the match</h2>
+        <p className="muted">Every turn is kept either way.</p>
+        {SIDES.map((loser) => (
+          <button key={loser} onClick={() => onChange({ ...match, stop: { reason: 'forfeit', side: loser } })}>
+            {teamName(nameOf, setup.sides[loser])} {setup.sides[loser].length > 1 ? 'forfeit' : 'forfeits'}
+          </button>
+        ))}
+        <button onClick={() => onChange({ ...match, stop: { reason: 'no contest' } })}>
+          No contest, counts for nobody
         </button>
       </>
     );
@@ -397,7 +410,7 @@ export function Scorer({
             );
           })}
         </div>
-        <p className="hint" role="status">
+        <p className={`hint ${sideClass(side)}`} role="status">
           {hint3}
         </p>
         <div className={`targets ${ready ? 'off' : ''}`}>
@@ -421,7 +434,7 @@ export function Scorer({
                 className={times === 1 ? 'num' : ''}
                 disabled={ready}
                 aria-label={`${spoken} ${name}`}
-                onClick={() => addDart({ number: target, ring: times })}
+                {...key(() => addDart({ number: target, ring: times }))}
               >
                 {label}
               </button>
@@ -471,7 +484,13 @@ export function Scorer({
   } else {
     pad = (
       <>
-        {strip}
+        {correcting ? (
+          <div className="strip">
+            <p>Scoring waits while you fix a turn.</p>
+          </div>
+        ) : (
+          strip
+        )}
         <div className="entry">
           <Choice<EntryMode>
             label="Enter scores by"
@@ -488,7 +507,11 @@ export function Scorer({
             }}
           />
           {mode === 'total' ? (
-            typed
+            correcting ? (
+              <span className="num muted">0</span>
+            ) : (
+              typed
+            )
           ) : (
             <span className="slots" role="group" aria-label="Darts this turn">
               {[0, 1, 2].map((index) => {
@@ -509,31 +532,31 @@ export function Scorer({
                 <button
                   key={score}
                   className="quick"
-                  onClick={() => {
+                  {...key(() => {
                     setNotice('');
-                    setText(typeQuick(text, score));
-                  }}
+                    setText((before) => typeQuick(before, score));
+                  })}
                 >
                   {score}
                 </button>
               ))}
             </div>
-            {keypad(`Score ${totalOf(text)}`)}
+            {keypad(`Score ${correcting ? 0 : totalOf(text)}`)}
           </>
         )}
         {mode === 'darts' && (
           <>
-            <Choice label="Ring" value={ring} options={RINGS} onChange={onRing} />
+            <Choice className="segments rings" label="Ring" value={ring} options={RINGS} onChange={onRing} />
             <div className={`keys five fill ${ready ? 'off' : ''}`}>
               {Array.from({ length: 20 }, (_, index) => index + 1).map((number) => (
-                <button key={number} className="num" disabled={ready} onClick={() => addDart({ number, ring })}>
+                <button key={number} className="num" disabled={ready} {...key(() => addDart({ number, ring }))}>
                   {dartName({ number, ring })}
                 </button>
               ))}
             </div>
             <div className={`keys extras ${ready ? 'off' : ''}`}>
               {([{ number: 25, ring: 1 }, { number: 25, ring: 2 }, MISS] as Dart[]).map((dart) => (
-                <button key={dartName(dart)} className="word" disabled={ready} onClick={() => addDart(dart)}>
+                <button key={dartName(dart)} className="word" disabled={ready} {...key(() => addDart(dart))}>
                   {dartName(dart)}
                 </button>
               ))}
@@ -542,7 +565,11 @@ export function Scorer({
         )}
         {mode === 'board' && (
           <div className={`board-wrap ${ready ? 'off' : ''}`}>
-            <Board onDart={addDart} />
+            <Board
+              darts={changing === undefined ? darts : darts.filter((_, index) => index !== changing)}
+              disabled={ready}
+              onDart={addDart}
+            />
           </div>
         )}
         {ready ? (
@@ -575,7 +602,8 @@ export function Scorer({
     );
   }
 
-  const listing = panel === 'turns' && !fixing;
+  if (correcting && !wide) pad = fix;
+  const listing = correcting && !fixing && !wide;
   const legsNeeded = (setup.bestOf + 1) / 2;
   return (
     <div className={`column ${cricket ? 'cricket' : ''}`}>
@@ -585,23 +613,29 @@ export function Scorer({
             <Icon name="back" />
           </button>
         }
-        title={`${gameName(setup.game)}, ${lengthName(setup.bestOf).toLowerCase()}, ${type}${saving ? `. ${saving}` : ''}`}
+        title={
+          <>
+            {`${gameName(setup.game)}, ${lengthName(setup.bestOf).toLowerCase()}, ${type}${saving ? `. ${saving}` : ''}`}{' '}
+            <Time match={match} />
+          </>
+        }
         right={
           <button
             onClick={() => {
-              clear();
               setFixing(undefined);
               setNotice('');
-              setPanel('stop');
+              setPanel('score');
+              onChange(pause(match, new Date().toISOString()));
             }}
+            disabled={paused}
           >
-            Stop
+            Pause
           </button>
         }
       />
       <div className={`scorer ${listing ? 'fixing' : ''}`}>
         <div className="scores">
-          <div className="cards">
+          <div className={`cards ${side === 0 ? 'first' : 'second'}`}>
             {SIDES.map((index) => {
               const throwing = index === side;
               const mine = leg.turns.filter((turn) => turn.side === index);
@@ -627,7 +661,7 @@ export function Scorer({
                       </span>
                     )}
                   </div>
-                  <span className="tag">{throwing ? 'Throwing' : ''}</span>
+                  <span className="tag">{throwing ? (paused ? 'Paused' : 'Throwing now') : ''}</span>
                   <span className="num" data-testid={`score-${index}`}>
                     {cricket ? board!.score.points[index] : throwing ? leftNow : leg.left[index]}
                   </span>
@@ -669,13 +703,15 @@ export function Scorer({
               );
             })}
           </div>
-          {!cricket && panel !== 'turns' && (
+          {!cricket && (
             <div className="side-history">
-              <TurnTable leg={leg} start={Number(setup.game)} nameOf={nameOf} />
+              {correcting && wide ? fix : <TurnTable leg={leg} start={Number(setup.game)} nameOf={nameOf} />}
             </div>
           )}
         </div>
-        <div className="pad">{pad}</div>
+        <div className={`pad ${correcting && wide ? 'waiting' : ''}`} inert={correcting && wide}>
+          {pad}
+        </div>
       </div>
     </div>
   );

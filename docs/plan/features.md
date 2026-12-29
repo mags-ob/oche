@@ -21,6 +21,12 @@ All proposed. A feature gets a folder in `features/` when work on it starts.
     20 × 3 + 20 × 2 + 50. (Decided)
   - Single, double or triple stays as it was set until someone changes it.
     (Decided)
+  - Whose turn it is stands out: that side's card is bigger and brighter, and the
+    line above the keys has its color. (Decided)
+  - Pressing the board lights up the bed and names it. It counts on letting go,
+    and sliding off cancels.
+  - On a tablet, an earlier turn is fixed beside the scoring keys, which are greyed
+    out until it's done. (Decided)
   - The turn history stays readable and scrolls by itself, so a long leg never
     stretches the page. (Decided)
 - **Standings:** see [standings](standings.md)

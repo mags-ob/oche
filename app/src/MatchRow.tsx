@@ -1,5 +1,6 @@
 import type { MatchRecord, MatchState, SharedMatch } from '@oche/rules';
 import type { ReactNode } from 'react';
+import { lengthOf } from './Time.tsx';
 import { type NameOf, gameName, lengthName, resultText, stateOf } from './store.ts';
 
 /** Names as the server knows them, for matches scored on any device. */
@@ -25,6 +26,7 @@ export function MatchRow({ match, nameOf, state = stateOf(match), note, children
         {resultText(match, state, nameOf)}
         <span className="small muted">
           {gameName(match.setup.game)}, {lengthName(match.setup.bestOf).toLowerCase()}, {match.type ?? 'casual'}. {when}
+          {lengthOf(match) && `, ${lengthOf(match)}`}
         </span>
         {note}
       </span>

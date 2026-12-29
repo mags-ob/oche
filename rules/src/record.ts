@@ -1,3 +1,4 @@
+import type { Clock } from './clock.ts';
 import type { MatchSetup, StopInput, TurnInput } from './match.ts';
 
 export interface Person {
@@ -18,6 +19,8 @@ export interface MatchRecord {
   turns: TurnInput[];
   stop?: StopInput;
   startedAt: string;
+  /** Left out for matches from before they were timed. */
+  clock?: Clock;
   /** Goes up with every change. */
   revision: number;
 }

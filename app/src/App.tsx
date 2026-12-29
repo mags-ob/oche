@@ -1,4 +1,4 @@
-import type { Dart, MatchRecord, MatchType, Me } from '@oche/rules';
+import { type Dart, type MatchRecord, type MatchType, type Me, keepTime } from '@oche/rules';
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { Account } from './Account.tsx';
 import { Manage } from './Manage.tsx';
@@ -60,11 +60,17 @@ export function App() {
   const waiting = mine.filter((match) => !sync.isSent(match) && !sync.refusal(match)).length;
   const nameOf = (id: string) => names.get(id) ?? (me?.kind === 'player' && me.id === id ? me.name : 'Unknown');
   const open = saved.matches.find((match) => match.id === saved.open);
-  const change = (match: MatchRecord) =>
+  const change = (match: MatchRecord) => {
+    const now = new Date().toISOString();
     setSaved((before) => ({
       ...before,
-      matches: before.matches.map((item) => (item.id === match.id ? { ...match, revision: item.revision + 1 } : item)),
+      matches: before.matches.map((item) =>
+        item.id === match.id
+          ? { ...keepTime(item, match, Boolean(stateOf(match).ending), now), revision: item.revision + 1 }
+          : item,
+      ),
     }));
+  };
   const show = (id?: string) => setSaved((before) => ({ ...before, open: id }));
 
   const shell = (page: ReactNode, action?: ReactNode) => (
@@ -121,8 +127,17 @@ export function App() {
         onTakeOver={async (id) => {
           const { match, message } = await sync.takeOver(id);
           if (!match) return message;
-          const { type, setup, turns, stop, startedAt, revision } = match;
-          const record: MatchRecord = { id, type, setup, turns, ...(stop && { stop }), startedAt, revision };
+          const { type, setup, turns, stop, startedAt, clock, revision } = match;
+          const record: MatchRecord = {
+            id,
+            type,
+            setup,
+            turns,
+            ...(stop && { stop }),
+            startedAt,
+            ...(clock && { clock }),
+            revision,
+          };
           setSaved((before) => ({
             ...before,
             open: id,
@@ -258,6 +273,7 @@ export function App() {
           turns: [],
           revision: 1,
           startedAt: new Date().toISOString(),
+          clock: { pausedFor: 0 },
         };
         setRematch(undefined);
         setSaved((before) => ({

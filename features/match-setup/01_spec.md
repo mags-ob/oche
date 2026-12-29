@@ -39,6 +39,8 @@ Casual and one leg are already selected, and can be changed on the same screen.
   they joined each season, which is the day of their first match in it. A guest can become a player later, even
   after the match has finished.
 - **D** Players have an email address. Guests don't need one.
+- **D** A match is timed. Pausing stops the timer and scoring. From a pause, people
+  can resume, forfeit or call it no contest.
 - **D** Stopping a match early always records a reason. No contest counts for
   nobody. A forfeit is recorded differently from a normal result.
 - Turning a guest into a player asks for an email address. Their past matches

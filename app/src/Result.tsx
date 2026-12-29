@@ -1,5 +1,6 @@
 import { type MatchRecord, type MatchType, marksPerRound, threeDartAverage } from '@oche/rules';
 import { type NameOf, resultText, stateOf } from './store.ts';
+import { lengthOf } from './Time.tsx';
 import { sideClass } from './ui.tsx';
 
 interface Props {
@@ -24,6 +25,7 @@ export function Result({ match, type, nameOf, sent, signedOut, refused, onUndo, 
       <div className={`result ${state.winner === undefined ? 'no-winner' : sideClass(state.winner)}`}>
         <div className="inner narrow">
           <h1>{resultText(match, state, nameOf)}</h1>
+          {lengthOf(match) && <p>It took {lengthOf(match)}.</p>}
           {state.ending === 'no contest' && <p>It counts for nobody.</p>}
           {state.ending !== 'no contest' && <p>{type === 'casual' ? 'Casual match.' : 'Counts for the season.'}</p>}
           <p>

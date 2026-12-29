@@ -46,7 +46,12 @@ export function Matches({ matches, nameOf, me, sync, onResume, onTakeOver }: Pro
         nameOf={names}
         note={
           <>
-            {!state.ending && <span className="small muted">{mine ? 'On this device' : 'On another device'}</span>}
+            {!state.ending && (
+              <span className="small muted">
+                {mine ? 'On this device' : 'On another device'}
+                {match.clock?.pausedAt && ', paused'}
+              </span>
+            )}
             {refused && <span className="small refused">The server wouldn't take this one. {refused}</span>}
           </>
         }
