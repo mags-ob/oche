@@ -6,9 +6,9 @@ page.
 
 The oche (say "ockey") is the line a player stands behind to throw.
 
-**Status:** early build. You can score 501, 301 and cricket on one device.
-Matches are saved in that browser only. There's no sign-in, standings or
-sharing between devices yet.
+**Status:** early build. You can score 501, 301 and cricket on several devices,
+and each one sees what the others are playing. There's no sign-in yet, so only
+use it on a network you trust. Standings and stats come later.
 
 ## Run it
 

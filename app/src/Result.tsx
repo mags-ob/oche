@@ -1,16 +1,20 @@
-import { marksPerRound, threeDartAverage } from '@oche/rules';
-import { type NameOf, type SavedMatch, resultText, stateOf } from './store.ts';
+import { type MatchRecord, marksPerRound, threeDartAverage } from '@oche/rules';
+import { type NameOf, resultText, stateOf } from './store.ts';
 import { sideClass } from './ui.tsx';
 
 interface Props {
-  match: SavedMatch;
+  match: MatchRecord;
   nameOf: NameOf;
+  /** Whether the server has it. */
+  sent: boolean;
+  /** Why the server wouldn't take it. */
+  refused?: string;
   onUndo: () => void;
   onRematch: () => void;
   onNew: () => void;
 }
 
-export function Result({ match, nameOf, onUndo, onRematch, onNew }: Props) {
+export function Result({ match, nameOf, sent, refused, onUndo, onRematch, onNew }: Props) {
   const state = stateOf(match);
   const cricket = match.setup.game === 'cricket';
   return (
@@ -18,7 +22,14 @@ export function Result({ match, nameOf, onUndo, onRematch, onNew }: Props) {
       <div className={`result ${state.winner === undefined ? 'no-winner' : sideClass(state.winner)}`}>
         <div className="inner narrow">
           <h1>{resultText(match, state, nameOf)}</h1>
-          <p>{state.ending === 'no contest' ? 'It counts for nobody.' : 'Saved on this device.'}</p>
+          {state.ending === 'no contest' && <p>It counts for nobody.</p>}
+          <p>
+            {refused
+              ? `Saved on this device only. ${refused}`
+              : sent
+                ? 'Saved.'
+                : "Saved on this device. It'll be sent when the connection is back."}
+          </p>
         </div>
       </div>
       <div className="page">

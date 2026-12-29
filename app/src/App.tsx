@@ -1,10 +1,11 @@
-import type { Dart } from '@oche/rules';
-import { type ReactNode, useEffect, useMemo, useState } from 'react';
+import type { Dart, MatchRecord, Person } from '@oche/rules';
+import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
 import { Matches } from './Matches.tsx';
 import { Result } from './Result.tsx';
 import { Scorer } from './Scorer.tsx';
 import { Setup } from './Setup.tsx';
-import { type SavedMatch, load, newId, save, stateOf } from './store.ts';
+import { load, newId, save, stateOf } from './store.ts';
+import { useSync } from './sync.ts';
 import { Icon } from './ui.tsx';
 
 export function App() {
@@ -15,12 +16,30 @@ export function App() {
   const [rematch, setRematch] = useState<[string[], string[]]>();
 
   useEffect(() => setStored(save(saved)), [saved]);
+  // The same app open in another tab shares what's saved, so follow what it does.
+  useEffect(() => {
+    const follow = () => setSaved(load());
+    addEventListener('storage', follow);
+    return () => removeEventListener('storage', follow);
+  }, []);
+
+  const addPeople = useCallback((people: Person[]) => {
+    setSaved((before) => {
+      const known = new Set(before.people.map((person) => person.id));
+      const added = people.filter((person) => !known.has(person.id));
+      return added.length ? { ...before, people: [...before.people, ...added] } : before;
+    });
+  }, []);
+  const sync = useSync(saved.matches, saved.people, addPeople);
 
   const names = useMemo(() => new Map(saved.people.map((person) => [person.id, person.name])), [saved.people]);
   const nameOf = (id: string) => names.get(id) ?? 'Unknown';
   const open = saved.matches.find((match) => match.id === saved.open);
-  const change = (match: SavedMatch) =>
-    setSaved((before) => ({ ...before, matches: before.matches.map((item) => (item.id === match.id ? match : item)) }));
+  const change = (match: MatchRecord) =>
+    setSaved((before) => ({
+      ...before,
+      matches: before.matches.map((item) => (item.id === match.id ? { ...match, revision: item.revision + 1 } : item)),
+    }));
   const show = (id?: string) => setSaved((before) => ({ ...before, open: id }));
 
   const shell = (page: ReactNode, action?: ReactNode) => (
@@ -58,6 +77,7 @@ export function App() {
     return shell(
       <Matches
         matches={saved.matches}
+        sync={sync}
         nameOf={nameOf}
         onResume={(id) => {
           show(id);
@@ -72,6 +92,8 @@ export function App() {
       <Result
         match={open}
         nameOf={nameOf}
+        sent={sync.isSent(open)}
+        refused={sync.refusal(open)}
         onUndo={() => {
           const last = open.turns.at(-1);
           setRestored(!open.stop && last && 'darts' in last ? last.darts : undefined);
@@ -106,6 +128,7 @@ export function App() {
             : saved.preferences.entry
         }
         restored={restored}
+        offline={sync.online === false && !sync.isSent(open)}
         onMode={(entry) => {
           setRestored(undefined);
           setSaved((before) => ({ ...before, preferences: { ...before.preferences, entry } }));
@@ -138,7 +161,7 @@ export function App() {
         return id;
       }}
       onStart={(setup) => {
-        const match: SavedMatch = { id: newId(), setup, turns: [], startedAt: new Date().toISOString() };
+        const match: MatchRecord = { id: newId(), setup, turns: [], revision: 1, startedAt: new Date().toISOString() };
         setRematch(undefined);
         setSaved((before) => ({ ...before, matches: [match, ...before.matches], open: match.id }));
       }}

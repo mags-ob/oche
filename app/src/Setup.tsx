@@ -172,7 +172,12 @@ export function Setup({
   }
 
   const search = find.trim().toLowerCase();
-  const shown = people.filter((person) => person.name.toLowerCase().includes(search));
+  // Two devices can each add the same name before they've talked to each other. Offer it once.
+  const shown = people.filter(
+    (person, index) =>
+      person.name.toLowerCase().includes(search) &&
+      people.findIndex((other) => other.name.toLowerCase() === person.name.toLowerCase()) === index,
+  );
   return frame(
     <>
       <div className="page-head">
