@@ -1,4 +1,4 @@
-import type { Game, MatchSetup, Side } from '@oche/rules';
+import type { Game, MatchSetup, MatchType, Season, Side } from '@oche/rules';
 import { type ReactNode, useState } from 'react';
 import { BullPicture } from './Board.tsx';
 import { type NameOf, type Person, type Preferences, lengthName, teamName } from './store.ts';
@@ -9,21 +9,33 @@ const other = (side: Side): Side => (side === 0 ? 1 : 0);
 
 interface Props {
   people: Person[];
+  /** The one running now, if there is one. */
+  season?: Season;
   nameOf: NameOf;
   preferences: Preferences;
   onPreferences: (change: Partial<Preferences>) => void;
   /** Adds someone and returns their ID. */
   onAddPerson: (name: string) => string;
-  onStart: (setup: MatchSetup) => void;
+  onStart: (setup: MatchSetup, type: MatchType) => void;
   /** Set for a rematch, which goes straight to throwing for the bull. */
-  rematch?: [string[], string[]];
+  rematch?: { sides: [string[], string[]]; type: MatchType };
   /** The way back to a match that just finished, so its result can be undone. */
   onReopen?: () => void;
   frame: (page: ReactNode, action: ReactNode) => ReactNode;
 }
 
+/** A guest gives way to a player with the same name. Players can share a name, because an email tells them apart. */
+function worthOffering(people: Person[]): Person[] {
+  const same = (a: Person, b: Person) => a.name.toLowerCase() === b.name.toLowerCase();
+  return people.filter(
+    (person, index) =>
+      !person.guest || !people.some((other, at) => same(person, other) && (!other.guest || at < index)),
+  );
+}
+
 export function Setup({
   people,
+  season,
   nameOf,
   preferences,
   onPreferences,
@@ -34,7 +46,8 @@ export function Setup({
   frame,
 }: Props) {
   const { game, perSide, bestOf } = preferences;
-  const [sides, setSides] = useState<[string[], string[]]>(rematch ?? [[], []]);
+  const [sides, setSides] = useState<[string[], string[]]>(rematch?.sides ?? [[], []]);
+  const [type, setType] = useState<MatchType>(season && rematch?.type === 'season' ? 'season' : 'casual');
   const [aim, setAim] = useState<Side>();
   const [step, setStep] = useState<'players' | 'bull' | 'order'>(rematch ? 'bull' : 'players');
   const [first, setFirst] = useState<Side>(0);
@@ -46,6 +59,20 @@ export function Setup({
   const free = SIDES.find((side) => sides[side].length < perSide);
   const next = aim !== undefined && sides[aim].length < perSide ? aim : free;
 
+  const isGuest = (id: string) => people.some((person) => person.id === id && person.guest);
+  const guestNotice = (name: string) =>
+    `${name} is a guest, and guests can't play season matches. Switch to casual to play them.`;
+
+  function changeType(value: MatchType) {
+    const guest = sides.flat().find(isGuest);
+    if (value === 'season' && !season) return setNotice('No season is running. Start one from Manage.');
+    if (value === 'season' && guest) {
+      return setNotice(`${nameOf(guest)} is a guest, and guests can't play season matches. This is still casual.`);
+    }
+    setNotice('');
+    setType(value);
+  }
+
   function toggle(id: string) {
     setNotice('');
     setFind('');
@@ -53,6 +80,8 @@ export function Setup({
       setSides(sides.map((side) => side.filter((player) => player !== id)) as [string[], string[]]);
     } else if (next === undefined) {
       setNotice('Both sides are full. Remove someone first.');
+    } else if (type === 'season' && isGuest(id)) {
+      setNotice(guestNotice(nameOf(id)));
     } else {
       setSides(sides.map((side, index) => (index === next ? [...side, id] : side)) as [string[], string[]]);
     }
@@ -61,9 +90,10 @@ export function Setup({
   function add() {
     const name = find.trim();
     if (!name) return setNotice('Type a name first.');
-    const known = people.find((person) => person.name.toLowerCase() === name.toLowerCase());
+    const known = worthOffering(people).find((person) => person.name.toLowerCase() === name.toLowerCase());
     if (known && sides.flat().includes(known.id)) return setNotice(`${known.name} is already playing.`);
     if (next === undefined) return setNotice('Both sides are full. Remove someone first.');
+    if (!known && type === 'season') return setNotice(guestNotice(name));
     toggle(known?.id ?? onAddPerson(name));
   }
 
@@ -72,7 +102,7 @@ export function Setup({
     setSides(sides.map((side) => side.slice(0, count)) as [string[], string[]]);
   }
 
-  const start = (starter: Side, teams = sides) => onStart({ game, bestOf, sides: teams, first: starter });
+  const start = (starter: Side, teams = sides) => onStart({ game, bestOf, sides: teams, first: starter }, type);
 
   if (step === 'bull') {
     return (
@@ -172,12 +202,8 @@ export function Setup({
   }
 
   const search = find.trim().toLowerCase();
-  // Two devices can each add the same name before they've talked to each other. Offer it once.
-  const shown = people.filter(
-    (person, index) =>
-      person.name.toLowerCase().includes(search) &&
-      people.findIndex((other) => other.name.toLowerCase() === person.name.toLowerCase()) === index,
-  );
+  // Two devices can each add the same guest before they've talked to each other. Offer them once.
+  const shown = worthOffering(people).filter((person) => person.name.toLowerCase().includes(search));
   return frame(
     <>
       <div className="page-head">
@@ -219,7 +245,7 @@ export function Setup({
           />
           <button className="summary" aria-expanded={showOptions} onClick={() => setShowOptions(!showOptions)}>
             <span>
-              {perSide === 1 ? 'Singles' : 'Doubles'}, {lengthName(bestOf).toLowerCase()}
+              {perSide === 1 ? 'Singles' : 'Doubles'}, {lengthName(bestOf).toLowerCase()}, {type}
             </span>
             <span className="muted">{showOptions ? 'Done' : 'Change'}</span>
           </button>
@@ -246,6 +272,18 @@ export function Setup({
                   [1, '1'],
                   [3, 'Best of 3'],
                   [5, 'Best of 5'],
+                ]}
+              />
+            </div>
+            <div>
+              <span className="muted">Counts as</span>
+              <Choice<MatchType>
+                label="Counts as"
+                value={type}
+                onChange={changeType}
+                options={[
+                  ['casual', 'Casual'],
+                  ['season', 'Season'],
                 ]}
               />
             </div>
@@ -283,6 +321,7 @@ export function Setup({
                   onClick={() => toggle(person.id)}
                 >
                   {person.name}
+                  {person.guest && <small>guest</small>}
                 </button>
               );
             })}
@@ -291,7 +330,7 @@ export function Setup({
             <p className="muted">
               {people.length
                 ? `Nobody called that yet. Tap Add to play with ${find.trim()}.`
-                : 'Add the names of whoever is playing. They stay on this device for next time.'}
+                : "Add the names of whoever is playing. They're remembered for next time."}
             </p>
           )}
         </div>

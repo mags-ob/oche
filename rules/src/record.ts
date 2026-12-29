@@ -3,11 +3,17 @@ import type { MatchSetup, StopInput, TurnInput } from './match.ts';
 export interface Person {
   id: string;
   name: string;
+  /** Guests have only a name. They can play casual matches. */
+  guest?: boolean;
 }
+
+export type MatchType = 'casual' | 'season' | 'tournament';
 
 /** A match as it's kept: only what happened. The score is always worked out from this. */
 export interface MatchRecord {
   id: string;
+  /** Casual if it's left out. */
+  type?: MatchType;
   setup: MatchSetup;
   turns: TurnInput[];
   stop?: StopInput;
@@ -23,6 +29,19 @@ export interface SentMatch extends MatchRecord {
 
 /** What the server tells everyone. */
 export interface SharedMatch extends SentMatch {
+  type: MatchType;
+  /** Whether a guest played. If so it stays casual. */
+  guestPlayed: boolean;
   device: string;
   updatedAt: string;
+}
+
+export interface Season {
+  id: string;
+  name: string;
+  startedAt: string;
+  /** Left out while the season is running. */
+  endedAt?: string;
+  /** Season matches someone needs before they're ranked. */
+  minimumMatches: number;
 }

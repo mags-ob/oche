@@ -1,0 +1,93 @@
+import type { Season, Standing } from '@oche/rules';
+import { useState } from 'react';
+import { useFetched } from './server.ts';
+import type { Sync } from './sync.ts';
+import { Choice } from './ui.tsx';
+
+export function Standings({ seasons, sync }: { seasons: Season[]; sync: Sync }) {
+  const [perSide, setPerSide] = useState<1 | 2>(1);
+  const [picked, setPicked] = useState<string>();
+  const season = seasons.find(({ id }) => id === picked) ?? seasons[0];
+  const { data, failed } = useFetched<{ rows: (Standing & { name: string })[] }>(
+    season && `/api/seasons/${season.id}/standings?players=${perSide}`,
+    sync.version,
+  );
+  if (!season) {
+    return (
+      <>
+        <h1>Season standings</h1>
+        <p className="muted spaced">No season has been started yet. Start one from Manage.</p>
+      </>
+    );
+  }
+  return (
+    <>
+      <h1>Season standings</h1>
+      {seasons.length > 1 ? (
+        <select aria-label="Season" value={season.id} onChange={(event) => setPicked(event.target.value)}>
+          {seasons.map(({ id, name, endedAt }) => (
+            <option key={id} value={id}>
+              {name}
+              {endedAt && ' (ended)'}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <p className="muted spaced">{season.name}</p>
+      )}
+      <Choice
+        label="Table"
+        value={perSide}
+        onChange={setPerSide}
+        options={[
+          [1, 'Singles'],
+          [2, 'Doubles'],
+        ]}
+      />
+      {failed && (
+        <p className="notice" role="status">
+          Can't reach the server{data ? ', so this may be out of date' : ' to get the standings'}.
+        </p>
+      )}
+      {data &&
+        (data.rows.length ? (
+          <table className="standings">
+            <thead>
+              <tr>
+                <th className="name">
+                  <span aria-label="Rank">#</span>
+                </th>
+                <th className="name">Player</th>
+                <th>Played</th>
+                <th>Won</th>
+                <th>Points a match</th>
+                <th>Legs</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.rows.map((row) => (
+                <tr key={row.player}>
+                  <td className="name">{row.rank ?? '–'}</td>
+                  <td className="name">{row.name}</td>
+                  <td>{row.played}</td>
+                  <td>{row.won}</td>
+                  <td>{row.pointsPerMatch.toFixed(2)}</td>
+                  <td>
+                    {row.legDifference > 0 ? '+' : row.legDifference < 0 ? '−' : ''}
+                    {Math.abs(row.legDifference)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <p className="muted spaced">
+            No {perSide === 1 ? 'singles' : 'doubles'} matches finished this season. Finish one and it shows up here.
+          </p>
+        ))}
+      {season.minimumMatches > 1 && (
+        <p className="small muted spaced">Players are ranked after {season.minimumMatches} season matches.</p>
+      )}
+    </>
+  );
+}

@@ -1,19 +1,31 @@
-import type { Dart, MatchRecord, Person } from '@oche/rules';
+import type { Dart, MatchRecord, MatchType } from '@oche/rules';
 import { type ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import { Manage } from './Manage.tsx';
 import { Matches } from './Matches.tsx';
+import { Players } from './Players.tsx';
 import { Result } from './Result.tsx';
 import { Scorer } from './Scorer.tsx';
 import { Setup } from './Setup.tsx';
-import { load, newId, save, stateOf } from './store.ts';
+import { Standings } from './Standings.tsx';
+import { type News, load, newId, save, stateOf, takeIn } from './store.ts';
 import { useSync } from './sync.ts';
 import { Icon } from './ui.tsx';
+
+const TABS = [
+  ['play', 'Play'],
+  ['matches', 'Matches'],
+  ['standings', 'Standings'],
+  ['players', 'Players'],
+  ['manage', 'Manage'],
+] as const;
 
 export function App() {
   const [saved, setSaved] = useState(load);
   const [stored, setStored] = useState(true);
-  const [tab, setTab] = useState<'play' | 'matches'>('play');
+  const [tab, setTab] = useState<(typeof TABS)[number][0]>('play');
+  const [player, setPlayer] = useState<string>();
   const [restored, setRestored] = useState<Dart[]>();
-  const [rematch, setRematch] = useState<[string[], string[]]>();
+  const [rematch, setRematch] = useState<{ sides: [string[], string[]]; type: MatchType }>();
 
   useEffect(() => setStored(save(saved)), [saved]);
   // The same app open in another tab shares what's saved, so follow what it does.
@@ -23,14 +35,8 @@ export function App() {
     return () => removeEventListener('storage', follow);
   }, []);
 
-  const addPeople = useCallback((people: Person[]) => {
-    setSaved((before) => {
-      const known = new Set(before.people.map((person) => person.id));
-      const added = people.filter((person) => !known.has(person.id));
-      return added.length ? { ...before, people: [...before.people, ...added] } : before;
-    });
-  }, []);
-  const sync = useSync(saved.matches, saved.people, addPeople);
+  const takeNews = useCallback((news: News) => setSaved((before) => takeIn(before, news)), []);
+  const sync = useSync(saved.matches, saved.people, takeNews);
 
   const names = useMemo(() => new Map(saved.people.map((person) => [person.id, person.name])), [saved.people]);
   const nameOf = (id: string) => names.get(id) ?? 'Unknown';
@@ -58,12 +64,7 @@ export function App() {
         {action && <div className="action-bar">{action}</div>}
       </div>
       <nav className="tabs" aria-label="Main">
-        {(
-          [
-            ['play', 'Play'],
-            ['matches', 'Matches'],
-          ] as const
-        ).map(([key, label]) => (
+        {TABS.map(([key, label]) => (
           <button key={key} aria-current={tab === key ? 'page' : undefined} onClick={() => setTab(key)}>
             <Icon name={key} />
             {label}
@@ -87,10 +88,15 @@ export function App() {
     );
   }
 
+  if (tab === 'standings') return shell(<Standings seasons={saved.seasons} sync={sync} />);
+  if (tab === 'players') return shell(<Players sync={sync} player={player} onPlayer={setPlayer} />);
+  if (tab === 'manage') return shell(<Manage seasons={saved.seasons} sync={sync} />);
+
   if (open && stateOf(open).ending) {
     return (
       <Result
         match={open}
+        type={sync.typeOf(open)}
         nameOf={nameOf}
         sent={sync.isSent(open)}
         refused={sync.refusal(open)}
@@ -101,7 +107,7 @@ export function App() {
         }}
         onRematch={() => {
           const { game, bestOf, sides } = open.setup;
-          setRematch(sides);
+          setRematch({ sides, type: sync.typeOf(open) });
           setSaved((before) => ({
             ...before,
             open: undefined,
@@ -121,6 +127,7 @@ export function App() {
       <Scorer
         key={open.id}
         match={open}
+        type={sync.typeOf(open)}
         nameOf={nameOf}
         mode={
           restored && open.setup.game !== 'cricket' && saved.preferences.entry === 'total'
@@ -150,6 +157,7 @@ export function App() {
     <Setup
       key={rematch ? 'rematch' : 'new'}
       people={saved.people}
+      season={saved.seasons.find((season) => !season.endedAt)}
       nameOf={nameOf}
       preferences={saved.preferences}
       onPreferences={(preferences) =>
@@ -157,11 +165,18 @@ export function App() {
       }
       onAddPerson={(name) => {
         const id = newId();
-        setSaved((before) => ({ ...before, people: [...before.people, { id, name }] }));
+        setSaved((before) => ({ ...before, people: [...before.people, { id, name, guest: true }] }));
         return id;
       }}
-      onStart={(setup) => {
-        const match: MatchRecord = { id: newId(), setup, turns: [], revision: 1, startedAt: new Date().toISOString() };
+      onStart={(setup, type) => {
+        const match: MatchRecord = {
+          id: newId(),
+          type,
+          setup,
+          turns: [],
+          revision: 1,
+          startedAt: new Date().toISOString(),
+        };
         setRematch(undefined);
         setSaved((before) => ({ ...before, matches: [match, ...before.matches], open: match.id }));
       }}
