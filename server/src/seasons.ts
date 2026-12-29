@@ -67,9 +67,6 @@ export function changeType(
       { type: string; started_at: string } | undefined;
     if (!match) throw new Refused(404, "That match can't be found.");
     if (match.type === 'tournament') throw new Refused(409, "Tournament matches can't be changed.");
-    if (type === 'season' && db.prepare('SELECT 1 FROM match_players WHERE match_id = ? AND guest = 1').get(id)) {
-      throw new Refused(409, 'A guest played in that match, so it stays casual.');
-    }
     if (match.type !== type) {
       const time = new Date().toISOString();
       db.prepare('UPDATE matches SET type = ?, season_id = ?, updated_at = ? WHERE id = ?').run(
@@ -104,7 +101,7 @@ function summaries(db: Db, matches: SharedMatch[]): MatchSummary[] {
 
 export interface SeasonTable {
   season: Season;
-  rows: (Standing & { name: string })[];
+  rows: (Standing & { name: string; guest: boolean })[];
 }
 
 export function seasonTable(db: Db, id: string, perSide: 1 | 2): SeasonTable {
@@ -112,12 +109,15 @@ export function seasonTable(db: Db, id: string, perSide: 1 | 2): SeasonTable {
   if (!season) throw new Refused(404, "That season can't be found.");
   const matches = readMatches(db, 'WHERE season_id = ? ORDER BY started_at', id);
   const names = new Map(matches.flatMap((match) => match.people.map((person) => [person.id, person.name])));
+  const guests = new Set(db.prepare('SELECT id FROM players WHERE email IS NULL').pluck().all());
   const rows = standings(summaries(db, matches), { perSide, minimum: season.minimumMatches });
-  return { season, rows: rows.map((row) => ({ ...row, name: names.get(row.player)! })) };
+  return { season, rows: rows.map((row) => ({ ...row, name: names.get(row.player)!, guest: guests.has(row.player) })) };
 }
 
 export interface PlayerPage {
   player: { id: string; name: string; guest: boolean };
+  /** Seasons they've played in, newest first, and when they played their first match in each. */
+  seasons: { id: string; name: string; joinedAt: string }[];
   stats: PlayerStats;
   /** Newest first. */
   matches: SharedMatch[];
@@ -137,6 +137,14 @@ export function playerPage(db: Db, requested: string, type?: string): PlayerPage
   );
   return {
     player: { ...player, guest: Boolean(player.guest) },
+    seasons: db
+      .prepare(
+        `SELECT s.id, s.name, min(m.started_at) AS joinedAt
+         FROM match_players mp JOIN matches m ON m.id = mp.match_id JOIN seasons s ON s.id = m.season_id
+         WHERE mp.player_id = ? AND m.ending IS NOT 'no contest'
+         GROUP BY s.id ORDER BY s.started_at DESC`,
+      )
+      .all(id) as PlayerPage['seasons'],
     stats: playerStats(summaries(db, matches), id),
     matches: matches.slice(0, 50),
   };

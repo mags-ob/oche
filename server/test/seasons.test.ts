@@ -164,13 +164,25 @@ describe('with a season running', () => {
     });
   });
 
-  test("AC4: guests can't play season matches, and nothing is saved", async () => {
-    expect(await play(win(dana, uuid(50)))).toMatchObject({ status: 422, error: "Guests can't play season matches." });
-    expect(await everything()).toMatchObject({
-      matches: [],
-      players: [{ name: 'Zed' }, { name: 'Dana' }, { name: 'Theo' }],
-    });
-    expect((await play(win(dana, uuid(50), { type: 'casual' }))).status).toBe(200);
+  test('AC4: a guest can play a season match, and is in the standings', async () => {
+    expect((await play(win(uuid(50), dana))).status).toBe(200);
+    expect((await table()).rows).toMatchObject([
+      { player: uuid(50), rank: 1, guest: true },
+      { player: dana, rank: 2, guest: false },
+    ]);
+  });
+
+  test('a player joined the season on the day of their first match in it, leaving out no contest', async () => {
+    const on = (day: number) => ({ startedAt: `2099-01-0${day}T19:00:00.000Z` });
+    await play(win(uuid(50), dana, { ...on(1), turns: [], stop: { reason: 'no contest' } }));
+    await play(win(uuid(50), dana, { ...on(2), type: 'casual' }));
+    expect((await page(uuid(50))).seasons).toEqual([]);
+    await play(win(uuid(50), dana, on(4)));
+    await play(win(uuid(50), dana, on(3)));
+    const joined = [{ name: 'Winter', joinedAt: on(3).startedAt }];
+    expect((await page(uuid(50))).seasons).toMatchObject(joined);
+    await send('PUT', `/api/players/${uuid(50)}/email`, { email: 'jo@example.com' });
+    expect((await page(uuid(50))).seasons).toMatchObject(joined);
   });
 
   test('a manager can move a match between casual and season, and the device can still undo', async () => {
@@ -204,13 +216,11 @@ describe('guests', () => {
     });
   });
 
-  test('a match a guest played stays casual, even once they are a player', async () => {
+  test("a guest's casual match can be counted for the season", async () => {
+    await send('POST', '/api/seasons', { name: 'Winter', minimumMatches: 1 });
     const { id } = await play(win(guest, dana, { type: 'casual' }));
-    await send('PUT', `/api/players/${guest}/email`, { email: 'jo@example.com' });
-    expect(await send('PUT', `/api/matches/${id}/type`, { type: 'season' })).toMatchObject({
-      status: 409,
-      error: 'A guest played in that match, so it stays casual.',
-    });
+    expect((await send('PUT', `/api/matches/${id}/type`, { type: 'season' })).status).toBe(200);
+    expect((await table()).rows).toHaveLength(2);
   });
 
   test('a guest who turns out to be a player is merged, and their device can carry on', async () => {

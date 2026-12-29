@@ -208,6 +208,8 @@ export function App() {
             ? 'darts'
             : saved.preferences.entry
         }
+        ring={saved.preferences.ring ?? 1}
+        onRing={(ring) => setSaved((before) => ({ ...before, preferences: { ...before.preferences, ring } }))}
         restored={restored}
         saving={
           !me
@@ -258,7 +260,12 @@ export function App() {
           startedAt: new Date().toISOString(),
         };
         setRematch(undefined);
-        setSaved((before) => ({ ...before, matches: [match, ...before.matches], open: match.id }));
+        setSaved((before) => ({
+          ...before,
+          matches: [match, ...before.matches],
+          open: match.id,
+          preferences: { ...before.preferences, ring: 1 },
+        }));
       }}
       me={me?.kind === 'player' ? me.id : undefined}
       account={

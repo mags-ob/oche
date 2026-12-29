@@ -38,7 +38,8 @@ Scoring rules never live here. They come from [rules](../rules/CONTEXT.md).
   even if it arrives later.
 - A device picks casual or season when it starts a match. After that, only the
   server changes it.
-- A match with a guest stays casual, even if the guest becomes a player.
+- Guests can play season matches. The day someone joined a season is worked out
+  from their first match in it.
 - Merging a guest into a player moves their matches and records it in `merges`.
   Devices that still use the old ID keep working.
 - Email addresses are never sent out.

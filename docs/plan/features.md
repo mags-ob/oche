@@ -19,6 +19,8 @@ All proposed. A feature gets a folder in `features/` when work on it starts.
     the layout stays the same at every screen width. (Decided)
   - In 01, a turn total can be typed or worked out with + and ×, such as
     20 × 3 + 20 × 2 + 50. (Decided)
+  - Single, double or triple stays as it was set until someone changes it.
+    (Decided)
   - The turn history stays readable and scrolls by itself, so a long leg never
     stretches the page. (Decided)
 - **Standings:** see [standings](standings.md)

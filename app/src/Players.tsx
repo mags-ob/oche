@@ -16,10 +16,11 @@ export function Players({ sync, player, onPlayer }: Props) {
   const [type, setType] = useState<MatchType | 'all'>('all');
   const people = [...(sync.players ?? [])].sort((a, b) => a.name.localeCompare(b.name));
   const who = people.find(({ id }) => id === player) ?? people[0];
-  const { data, failed } = useFetched<{ stats: PlayerStats; matches: SharedMatch[] }>(
-    who && `/api/players/${who.id}${type === 'all' ? '' : `?type=${type}`}`,
-    sync.version,
-  );
+  const { data, failed } = useFetched<{
+    seasons: { id: string; name: string; joinedAt: string }[];
+    stats: PlayerStats;
+    matches: SharedMatch[];
+  }>(who && `/api/players/${who.id}${type === 'all' ? '' : `?type=${type}`}`, sync.version);
   if (!who) {
     return (
       <>
@@ -80,6 +81,19 @@ export function Players({ sync, player, onPlayer }: Props) {
               </div>
             ))}
           </dl>
+          {data.seasons.length > 0 && (
+            <>
+              <h2>Seasons</h2>
+              {data.seasons.map(({ id, name, joinedAt }) => (
+                <div className="row" key={id}>
+                  <span>{name}</span>
+                  <span className="muted">
+                    Joined {new Date(joinedAt).toLocaleDateString(undefined, { dateStyle: 'medium' })}
+                  </span>
+                </div>
+              ))}
+            </>
+          )}
           <h2>Match history</h2>
           {data.matches.length ? (
             data.matches.map((match) => <MatchRow key={match.id} match={match} nameOf={namesIn(match)} />)

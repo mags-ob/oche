@@ -4,7 +4,7 @@ CREATE UNIQUE INDEX players_email ON players (email) WHERE email IS NOT NULL;
 -- Set when this turned out to be the same person as another player.
 ALTER TABLE players ADD COLUMN merged_into TEXT;
 
--- Whether they were a guest at the time. A match with a guest always stays casual.
+-- Whether they were a guest at the time.
 ALTER TABLE match_players ADD COLUMN guest INTEGER NOT NULL DEFAULT 1;
 
 CREATE TABLE seasons (

@@ -67,7 +67,7 @@ test('a total can be worked out, and an impossible one is refused', async ({ pag
 
 test('dart by dart waits for a confirm, and any dart can be changed', async ({ page }) => {
   await begin(page, '501');
-  await tap(page, 'Darts', 'Triple', 'T20', 'Triple', 'T20', '5');
+  await tap(page, 'Darts', 'Triple', 'T20', 'T20', 'Single', '5');
   await expect(score(page, 0)).toHaveText('376');
   await expect(page.locator('.throwing')).toContainText('Dana');
   await tap(page, /^Dart 2/, '1');
@@ -168,3 +168,34 @@ test('nothing runs off the screen, even in a long leg', async ({ page }) => {
   await tap(page, 'Cricket', 'Throw for the bull', 'Dana');
   expect(await fits(page), 'Cricket').toEqual({ tooTall: 0, tooWide: 0 });
 });
+
+test('single, double or triple stays as it was set, until someone changes it', async ({ page }) => {
+  await page.goto('/');
+  await begin(page, '501');
+  await tap(page, 'Darts', 'Triple', 'T20', 'T19', 'T18', 'Confirm 171, Theo next');
+  await expect(button(page, 'Triple')).toHaveAttribute('aria-pressed', 'true');
+  await tap(page, 'T20', 'Miss', 'Undo Miss', /^Dart 1/, 'T1');
+  await page.reload();
+  await expect(button(page, 'Triple')).toHaveAttribute('aria-pressed', 'true');
+  await tap(page, 'Stop', 'No contest, counts for nobody', 'Rematch', 'Dana');
+  await expect(button(page, 'Single')).toHaveAttribute('aria-pressed', 'true');
+});
+
+for (const height of [780, 660]) {
+  test(`the board stays still for a whole turn, ${height} high`, async ({ page }) => {
+    await page.setViewportSize({ width: page.viewportSize()!.width, height });
+    await page.goto('/');
+    await begin(page, '301');
+    await total(page, 180, 0);
+    await tap(page, 'Board');
+    const board = page.locator('.board-wrap');
+    const start = await board.boundingBox();
+    // With 121 left there's a checkout to show, and it goes when the turn is ready.
+    for (const dart of ['20x3', '20x1', '5x1']) {
+      await page.locator(`[data-dart="${dart}"]`).first().click();
+      expect(await board.boundingBox()).toEqual(start);
+    }
+    await tap(page, 'Confirm 85, Theo next');
+    expect(await board.boundingBox()).toEqual(start);
+  });
+}

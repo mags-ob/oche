@@ -3,7 +3,7 @@ import type { MatchSetup, StopInput, TurnInput } from './match.ts';
 export interface Person {
   id: string;
   name: string;
-  /** Guests have only a name. They can play casual matches. */
+  /** Guests have only a name. Players have an email address too. */
   guest?: boolean;
 }
 
@@ -30,8 +30,6 @@ export interface SentMatch extends MatchRecord {
 /** What the server tells everyone. */
 export interface SharedMatch extends SentMatch {
   type: MatchType;
-  /** Whether a guest played. If so it stays casual. */
-  guestPlayed: boolean;
   device: string;
   updatedAt: string;
 }
