@@ -15,6 +15,7 @@ interface MatchRow {
   started_at: string;
   updated_at: string;
   stop: string | null;
+  clock: string | null;
 }
 
 function read(db: Db, row: MatchRow): SharedMatch {
@@ -38,6 +39,7 @@ function read(db: Db, row: MatchRow): SharedMatch {
     setup: { game: row.game, bestOf: row.best_of, first: row.first_side, sides: [team(0), team(1)] },
     turns: turns.map((entry) => JSON.parse(entry) as TurnInput),
     ...(row.stop && { stop: JSON.parse(row.stop) as MatchRecord['stop'] }),
+    ...(row.clock && { clock: JSON.parse(row.clock) as MatchRecord['clock'] }),
     people: players.map(({ id, name }) => ({ id, name })),
   };
 }
@@ -110,21 +112,17 @@ export function saveMatch(db: Db, device: string, sent: SentMatch): SharedMatch 
     }
 
     const stop = sent.stop ? JSON.stringify(sent.stop) : null;
+    const clock = sent.clock ? JSON.stringify(sent.clock) : null;
     const time = now();
     if (before) {
-      db.prepare('UPDATE matches SET revision = ?, updated_at = ?, ending = ?, winner = ?, stop = ? WHERE id = ?').run(
-        sent.revision,
-        time,
-        state.ending ?? null,
-        state.winner ?? null,
-        stop,
-        sent.id,
-      );
+      db.prepare(
+        'UPDATE matches SET revision = ?, updated_at = ?, ending = ?, winner = ?, stop = ?, clock = ? WHERE id = ?',
+      ).run(sent.revision, time, state.ending ?? null, state.winner ?? null, stop, clock, sent.id);
     } else {
       const names = new Map(sent.people.map((person) => [currentId(db, person.id), person.name]));
       db.prepare(
-        `INSERT INTO matches (id, device_id, revision, type, season_id, game, best_of, first_side, started_at, updated_at, ending, winner, stop)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO matches (id, device_id, revision, type, season_id, game, best_of, first_side, started_at, updated_at, ending, winner, stop, clock)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       ).run(
         sent.id,
         device,
@@ -139,6 +137,7 @@ export function saveMatch(db: Db, device: string, sent: SentMatch): SharedMatch 
         state.ending ?? null,
         state.winner ?? null,
         stop,
+        clock,
       );
       for (const [side, team] of setup.sides.entries()) {
         for (const [position, player] of team.entries()) {

@@ -9,6 +9,7 @@ screens, no network and no database.
 | `src/results.ts` | Standings and player stats, from finished matches                          |
 | `src/x01.ts`     | 501 and 301: busts, finishes and checkout hints                            |
 | `src/cricket.ts` | Cricket: marks, points and winning                                         |
+| `src/clock.ts`   | Time played, leaving out pauses                                            |
 | `src/darts.ts`   | One dart, and typed totals such as 20 × 3 + 50                             |
 
 Turns are the only record. To undo a turn, leave it out. To fix one, change it.

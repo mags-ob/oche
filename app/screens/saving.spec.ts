@@ -27,7 +27,7 @@ test('another device sees the match as it happens, and only the first can score 
   await expect(row(other, 'Dana v Theo')).toContainText('On another device');
   await expect(button(other, 'Resume')).toHaveCount(0);
 
-  await tap(page, 'Stop', 'Theo forfeits');
+  await tap(page, 'Pause', 'Theo forfeits');
   await expect(row(other, 'Dana won by forfeit against Theo')).toBeVisible();
   await expect(page.getByText('Saved.', { exact: true })).toBeVisible();
 });
@@ -51,7 +51,7 @@ test('names added on one device show up on the other, once', async ({ page, brow
   await begin(page, '501');
   await expect(button(other, /^Dana ?guest$/)).toBeVisible();
   await begin(other, '501');
-  await tap(page, 'Stop', 'No contest, counts for nobody', 'New match');
+  await tap(page, 'Pause', 'No contest, counts for nobody', 'New match');
   await expect(button(page, /^Dana ?guest$/)).toHaveCount(1);
 });
 

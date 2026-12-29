@@ -1084,26 +1084,11 @@ td.name {
     font-size: 3.25rem;
   }
   .card > .small,
-  .six {
+  .scorer .card dl {
     display: none;
   }
   .card {
     padding: 7px 12px;
-  }
-  .card dl {
-    margin: 0;
-  }
-  .card dl div {
-    display: flex;
-    gap: 6px;
-    align-items: baseline;
-  }
-  .card dl {
-    flex-wrap: wrap;
-    gap: 0 8px;
-  }
-  .card dd {
-    font-size: 1rem;
   }
   .pad {
     gap: 6px;
@@ -1119,9 +1104,6 @@ td.name {
   }
 }
 @media (max-width: 819px) and (max-height: 690px) {
-  .scorer .card dl {
-    display: none;
-  }
   .top button {
     min-height: 44px;
   }
@@ -1393,5 +1375,305 @@ h1 + .segments {
 @media (max-width: 819px) and (max-height: 760px) {
   .checkout span {
     padding: 1px 9px;
+  }
+}
+
+/* Quick taps. Without this, Safari can take two in a row as a zoom and drop one. */
+button,
+select,
+input {
+  touch-action: manipulation;
+}
+.scorer {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+.keys button,
+.targets button,
+.board-press {
+  touch-action: none;
+}
+
+/* Whose turn it is: a bigger, brighter card, and the line above the keys in the same color. */
+.cards {
+  transition: grid-template-columns 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.cards.first {
+  grid-template-columns: 1.4fr 1fr;
+}
+.cards.second {
+  grid-template-columns: 1fr 1.4fr;
+}
+.card.throwing {
+  box-shadow: inset 0 0 0 4px #fff;
+}
+.card.throwing .tag {
+  font-size: 1rem;
+}
+.card:not(.throwing) b {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.card .num {
+  font-size: 5.25rem;
+}
+.card:not(.throwing) .num {
+  font-size: 3.5rem;
+}
+.strip.side-a,
+.strip.side-b,
+.hint.side-a,
+.hint.side-b {
+  padding: 0 12px;
+  border-radius: 8px;
+  min-height: 40px;
+  font-size: 1.0625rem;
+}
+.hint.side-a,
+.hint.side-b {
+  display: grid;
+  place-items: center;
+}
+.strip.side-a .muted,
+.strip.side-b .muted {
+  color: inherit;
+}
+.checkout span {
+  color: var(--ink);
+  font-size: 1rem;
+}
+.time {
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  margin-left: 6px;
+}
+
+/* Bigger choices for 501 and 301. */
+.rings button {
+  min-height: 52px;
+  font-size: 1.125rem;
+}
+.five button {
+  font-size: 2rem;
+  padding: 0;
+}
+.extras button.word {
+  font-size: 1.25rem;
+}
+.calc button.num {
+  font-size: 2.125rem;
+}
+.keys .quick {
+  font-size: 1.25rem;
+}
+.slots {
+  grid-template-columns: repeat(3, 50px);
+}
+.slots button {
+  min-height: 50px;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+.entry .segments button {
+  padding: 0 4px;
+}
+
+/* The board: what's being aimed at stands out from everything else. */
+.board-press {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+.board path,
+.board circle {
+  transition: opacity 0.1s;
+}
+.board .thrown {
+  fill: var(--thrown, #fff);
+  stroke: #fff;
+  stroke-width: 2;
+}
+.aiming .board [data-dart]:not(.aimed) {
+  opacity: 0.45;
+}
+.board .aimed {
+  fill: #fff;
+  stroke: #fff;
+  stroke-width: 3;
+}
+.board [data-dart]:active {
+  filter: none;
+}
+.aim {
+  position: absolute;
+  translate: -50% 0;
+  background: #fff;
+  color: #0c241c;
+  font-size: 2.25rem;
+  line-height: 1;
+  padding: 8px 14px;
+  border-radius: var(--radius);
+  box-shadow: 0 4px 16px #0008;
+  pointer-events: none;
+  z-index: 2;
+}
+.board-wrap.off {
+  opacity: 1;
+}
+.board-wrap.off .board [data-dart]:not(.thrown) {
+  opacity: 0.4;
+}
+
+/* An earlier turn is being fixed on the left, so scoring waits. */
+.pad.waiting {
+  opacity: 0.3;
+  filter: grayscale(1);
+}
+.side-history > .entry,
+.side-history > .strip,
+.side-history > .foot,
+.side-history > .primary {
+  flex: none;
+}
+.side-history {
+  gap: 8px;
+}
+
+@media (min-width: 820px) {
+  .scorer {
+    grid-template-columns: minmax(0, 1fr) minmax(380px, 1.15fr);
+  }
+  .card .num {
+    font-size: clamp(6.5rem, 13vw, 10.5rem);
+  }
+  .card:not(.throwing) .num {
+    font-size: clamp(4.25rem, 8.5vw, 7rem);
+  }
+  .card.throwing .tag {
+    font-size: 1.25rem;
+  }
+  .strip.side-a,
+  .strip.side-b,
+  .hint.side-a,
+  .hint.side-b {
+    min-height: 48px;
+    font-size: 1.25rem;
+  }
+  .rings button {
+    min-height: 60px;
+    font-size: 1.375rem;
+  }
+  .entry .segments {
+    max-width: none;
+  }
+  .entry .segments button {
+    min-height: 56px;
+    font-size: 1.125rem;
+  }
+  .slots {
+    grid-template-columns: repeat(3, 64px);
+  }
+  .slots button {
+    min-height: 62px;
+    font-size: 1.5rem;
+  }
+  .five button,
+  .calc button.num {
+    font-size: 2.75rem;
+  }
+  .cricket .cards.first,
+  .cricket .cards.second {
+    transition: none;
+  }
+  .cricket .card .num {
+    font-size: 6rem;
+  }
+  .cricket .card:not(.throwing) .num {
+    font-size: 4rem;
+  }
+}
+@media (max-width: 819px) {
+  .cricket .card .num {
+    font-size: 3.5rem;
+  }
+  .cricket .card:not(.throwing) .num {
+    font-size: 2.5rem;
+  }
+}
+@media (max-width: 819px) and (max-height: 760px) {
+  .card .num {
+    font-size: 3.75rem;
+  }
+  .card:not(.throwing) .num {
+    font-size: 2.75rem;
+  }
+  .strip.side-a,
+  .strip.side-b,
+  .hint.side-a,
+  .hint.side-b {
+    min-height: 34px;
+    padding: 0 10px;
+  }
+  .rings button {
+    min-height: 44px;
+  }
+  .slots button {
+    min-height: 44px;
+  }
+}
+
+/* Undo stays in the left third, whether the rest of the row is Confirm or not. */
+.foot.steady {
+  grid: auto / repeat(3, 1fr);
+}
+.foot.steady :nth-child(2):last-child {
+  grid-column: span 2;
+}
+.foot.steady button {
+  gap: 4px;
+  padding: 0 4px;
+}
+.calc .go[aria-disabled='true'] {
+  background: var(--panel);
+  color: var(--muted);
+  cursor: default;
+}
+.tag {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The whole cricket board fits on a short phone, so the bull is never under the bottom row. */
+@media (max-width: 819px) and (max-height: 760px) {
+  .cricket .darts3 button {
+    min-height: 44px;
+  }
+  .cricket .targets {
+    gap: 3px;
+    grid-auto-rows: minmax(44px, 1fr);
+  }
+  .cricket .targets button {
+    min-height: 44px;
+  }
+  .cricket .pad {
+    position: relative;
+  }
+  /* The slots above already show which dart is next. */
+  .cricket .hint:not(.said-now) {
+    position: absolute;
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+  /* A won leg is announced over the slots, which are empty until the next dart. */
+  .cricket .hint.said-now {
+    position: absolute;
+    inset: 6px 12px auto;
+    min-height: 52px;
+    line-height: 1.2;
+    pointer-events: none;
   }
 }

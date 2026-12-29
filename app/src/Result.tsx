@@ -1,6 +1,7 @@
 import { type MatchRecord, type MatchType, marksPerRound, threeDartAverage } from '@oche/rules';
 import { type NameOf, resultText, stateOf } from './store.ts';
-import { sideClass } from './ui.tsx';
+import { lengthOf } from './Time.tsx';
+import { sideClass, useSettling } from './ui.tsx';
 
 interface Props {
   match: MatchRecord;
@@ -19,11 +20,14 @@ interface Props {
 export function Result({ match, type, nameOf, sent, signedOut, refused, onUndo, onRematch, onNew }: Props) {
   const state = stateOf(match);
   const cricket = match.setup.game === 'cricket';
+  // These sit where the button that finished the match was.
+  const settling = useSettling(match.id, true);
   return (
     <div className="column">
       <div className={`result ${state.winner === undefined ? 'no-winner' : sideClass(state.winner)}`}>
         <div className="inner narrow">
           <h1>{resultText(match, state, nameOf)}</h1>
+          {lengthOf(match) && <p>It took {lengthOf(match)}.</p>}
           {state.ending === 'no contest' && <p>It counts for nobody.</p>}
           {state.ending !== 'no contest' && <p>{type === 'casual' ? 'Casual match.' : 'Counts for the season.'}</p>}
           <p>
@@ -81,8 +85,10 @@ export function Result({ match, type, nameOf, sent, signedOut, refused, onUndo, 
       </div>
       <div className="action-bar">
         <div className="actions">
-          <button onClick={onRematch}>Rematch</button>
-          <button className="primary" onClick={onNew}>
+          <button aria-disabled={settling} onClick={() => settling || onRematch()}>
+            Rematch
+          </button>
+          <button className="primary" aria-disabled={settling} onClick={() => settling || onNew()}>
             New match
           </button>
         </div>

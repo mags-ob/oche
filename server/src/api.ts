@@ -34,12 +34,18 @@ const object = (properties: Record<string, object>, optional: string[] = []) => 
 const side = { type: 'integer', enum: [0, 1] };
 const dart = object({ number: { type: 'integer' }, ring: { type: 'integer', enum: [1, 2, 3] } });
 
+const time = { type: 'string', format: 'date-time' };
+
 const sentMatch = object(
   {
     id,
     type: { enum: ['casual', 'season', 'tournament'] },
     revision: { type: 'integer', minimum: 1 },
     startedAt: { type: 'string', format: 'date-time' },
+    clock: object({ pausedFor: { type: 'integer', minimum: 0 }, pausedAt: time, endedAt: time }, [
+      'pausedAt',
+      'endedAt',
+    ]),
     setup: object({
       game: { enum: ['501', '301', 'cricket'] },
       bestOf: { type: 'integer', enum: [1, 3, 5] },
@@ -63,7 +69,7 @@ const sentMatch = object(
       items: object({ id, name: { type: 'string', pattern: '\\S', maxLength: 30 } }),
     },
   },
-  ['stop', 'type'],
+  ['stop', 'type', 'clock'],
 );
 
 const name = { type: 'string', pattern: '\\S', maxLength: 30 };

@@ -104,7 +104,8 @@ test('fixing an earlier turn', async ({ page }) => {
   await begin(page, '501');
   await total(page, 140, 45, 60);
   await tap(page, 'Turns', "Change Dana's turn 1, 140");
-  for (const digit of '100') await page.locator('.calc').getByRole('button', { name: digit, exact: true }).click();
+  for (const digit of '100')
+    await page.locator('.calc').first().getByRole('button', { name: digit, exact: true }).click();
   await tap(page, 'Save 100');
   await expect(page.getByRole('status')).toHaveText("Dana's turn changed from 140 to 100.");
   await expect(score(page, 0)).toHaveText('341');
@@ -126,9 +127,9 @@ test('cricket shows each dart, waits for a confirm and finishes', async ({ page 
 test('stopping records why, and can be undone', async ({ page }) => {
   await begin(page, '501');
   await total(page, 100);
-  await tap(page, 'Stop', 'No contest, counts for nobody');
+  await tap(page, 'Pause', 'No contest, counts for nobody');
   await expect(page.getByRole('heading')).toHaveText('Dana v Theo, no contest');
-  await tap(page, 'Undo stopping', 'Stop', 'Dana forfeits');
+  await tap(page, 'Undo stopping', 'Dana forfeits');
   await expect(page.getByRole('heading')).toHaveText('Theo won by forfeit against Dana');
   await tap(page, 'New match', 'Matches');
   await expect(page.getByText('Theo won by forfeit against Dana')).toBeVisible();
@@ -163,7 +164,7 @@ test('nothing runs off the screen, even in a long leg', async ({ page }) => {
     await tap(page, mode);
     expect(await fits(page), mode).toEqual({ tooTall: 0, tooWide: 0 });
   }
-  await tap(page, 'Stop', 'No contest, counts for nobody', 'New match');
+  await tap(page, 'Pause', 'No contest, counts for nobody', 'New match');
   await add(page, 'Dana', 'Theo');
   await tap(page, 'Cricket', 'Throw for the bull', 'Dana');
   expect(await fits(page), 'Cricket').toEqual({ tooTall: 0, tooWide: 0 });
@@ -177,7 +178,7 @@ test('single, double or triple stays as it was set, until someone changes it', a
   await tap(page, 'T20', 'Miss', 'Undo Miss', /^Dart 1/, 'T1');
   await page.reload();
   await expect(button(page, 'Triple')).toHaveAttribute('aria-pressed', 'true');
-  await tap(page, 'Stop', 'No contest, counts for nobody', 'Rematch', 'Dana');
+  await tap(page, 'Pause', 'No contest, counts for nobody', 'Rematch', 'Dana');
   await expect(button(page, 'Single')).toHaveAttribute('aria-pressed', 'true');
 });
 
@@ -199,3 +200,83 @@ for (const height of [780, 660]) {
     expect(await board.boundingBox()).toEqual(start);
   });
 }
+
+test('pausing stops the timer and scoring, and survives a reload', async ({ page }) => {
+  await page.clock.install();
+  await page.goto('/');
+  await begin(page, '501');
+  const time = page.getByRole('timer');
+  await page.clock.runFor(65_000);
+  await expect(time).toHaveText('1:05');
+  await total(page, 60);
+  await tap(page, 'Pause');
+  await expect(page.getByRole('heading', { name: 'Paused' })).toBeVisible();
+  await expect(page.locator('.calc')).toHaveCount(0);
+  await page.keyboard.type('100');
+  await page.keyboard.press('Enter');
+  await page.clock.runFor(600_000);
+  await page.reload();
+  await expect(time).toHaveText('1:05');
+  await expect(score(page, 1)).toHaveText('501');
+  await tap(page, 'Leave the match running and see other screens');
+  await expect(page.getByText('On this device, paused')).toBeVisible();
+  await tap(page, 'Resume', 'Resume');
+  await page.clock.runFor(55_000);
+  await expect(time).toHaveText('2:00');
+  await tap(page, 'Pause', 'Theo forfeits');
+  await expect(page.getByText('It took 2 minutes.')).toBeVisible();
+  await tap(page, 'Undo stopping');
+  await expect(page.getByRole('heading', { name: 'Paused' })).toBeVisible();
+});
+
+test('on the board, the bed under the finger is named, and sliding off cancels', async ({ page }) => {
+  await page.goto('/');
+  await begin(page, '501');
+  await tap(page, 'Board');
+  const middle = async (dart: string) => {
+    const box = (await page.locator(`[data-dart="${dart}"]`).first().boundingBox())!;
+    return [box.x + box.width / 2, box.y + box.height / 2] as const;
+  };
+  await page.mouse.move(...(await middle('20x3')));
+  await page.mouse.down();
+  await expect(page.locator('.aim')).toHaveText('T20');
+  await page.mouse.move(...(await middle('20x2')));
+  await expect(page.locator('.aim')).toHaveText('D20');
+  await page.mouse.move(2, 2);
+  await expect(page.locator('.aim')).toHaveCount(0);
+  await page.mouse.up();
+  await expect(score(page, 0)).toHaveText('501');
+  await page.locator('[data-dart="20x3"]').click();
+  await expect(score(page, 0)).toHaveText('441');
+  await expect(page.locator('[data-dart="20x3"]')).toHaveClass('thrown');
+});
+
+test('a key counts when the finger slides off it, and only once', async ({ page }) => {
+  await page.goto('/');
+  await begin(page, '501');
+  const six = (await page.locator('.calc').getByRole('button', { name: '6', exact: true }).boundingBox())!;
+  await page.mouse.move(six.x + 10, six.y + 10);
+  await page.mouse.down();
+  await page.mouse.move(six.x + 10, six.y - 60);
+  await page.mouse.up();
+  await expect(button(page, 'Score 6')).toBeVisible();
+  await page.locator('.calc').getByRole('button', { name: '0', exact: true }).focus();
+  await page.keyboard.press('Space');
+  await expect(button(page, 'Score 60')).toBeVisible();
+});
+
+test('with room for it, an earlier turn is fixed beside the scoring keys, which wait', async ({ page }) => {
+  test.skip(page.viewportSize()!.width < 820, 'A phone uses the whole screen instead.');
+  await page.goto('/');
+  await begin(page, '501');
+  await total(page, 60, 45);
+  await tap(page, 'Turns');
+  await expect(page.locator('.pad')).toHaveAttribute('inert');
+  await page.locator('.side-history').getByRole('button', { name: /60/ }).click();
+  for (const digit of '100') {
+    await page.locator('.side-history').getByRole('button', { name: digit, exact: true }).click();
+  }
+  await page.locator('.side-history').getByRole('button', { name: 'Save 100' }).click();
+  await expect(score(page, 0)).toHaveText('401');
+  await expect(page.locator('.pad')).not.toHaveAttribute('inert');
+});

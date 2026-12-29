@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { type MouseEvent, type PointerEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 
 const SHAPES = {
   play: (
@@ -71,7 +71,7 @@ export function Choice<T extends string | number>({
   );
 }
 
-export function TopBar({ left, title, right }: { left: ReactNode; title?: string; right?: ReactNode }) {
+export function TopBar({ left, title, right }: { left: ReactNode; title?: ReactNode; right?: ReactNode }) {
   return (
     <div className="top">
       {left}
@@ -82,3 +82,52 @@ export function TopBar({ left, title, right }: { left: ReactNode; title?: string
 }
 
 export const sideClass = (side: 0 | 1) => (side === 0 ? 'side-a' : 'side-b');
+
+/** Whether there's room for things side by side. */
+export function useWide(): boolean {
+  const [wide, setWide] = useState(() => matchMedia(WIDE).matches);
+  useEffect(() => {
+    const query = matchMedia(WIDE);
+    const change = () => setWide(query.matches);
+    query.addEventListener('change', change);
+    return () => query.removeEventListener('change', change);
+  }, []);
+  return wide;
+}
+const WIDE = '(min-width: 820px)';
+
+/**
+ * True for a moment after `key` changes. Buttons that have just appeared under a finger wait for this,
+ * so the second half of a double tap doesn't press them. With `fresh`, it's true at first too.
+ */
+export function useSettling(key: unknown, fresh = false): boolean {
+  const [settled, setSettled] = useState(fresh ? undefined : key);
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(key), 400);
+    return () => clearTimeout(timer);
+  }, [key]);
+  return settled !== key;
+}
+
+/**
+ * For keys that are pressed quickly. They work as soon as they're touched, so a finger that slides a
+ * little still counts. A keyboard or screen reader only sends a click, which works too.
+ */
+export function useKeys(): (action: () => void) => {
+  onPointerDown: (event: PointerEvent) => void;
+  onClick: (event: MouseEvent) => void;
+} {
+  const pressed = useRef(false);
+  return (action) => ({
+    onPointerDown: (event) => {
+      if (event.button !== 0) return;
+      pressed.current = true;
+      action();
+    },
+    onClick: (event) => {
+      const done = pressed.current && event.detail > 0;
+      pressed.current = false;
+      if (!done) action();
+    },
+  });
+}

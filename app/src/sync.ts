@@ -9,7 +9,7 @@ const SILENCE = 45_000;
 /** What the match needs to travel with, so the server knows who everyone is. */
 const toSend = (match: MatchRecord, people: Person[]): SentMatch => {
   const players = new Set(match.setup.sides.flat());
-  const { id, type, setup, turns, stop, startedAt, revision } = match;
+  const { id, type, setup, turns, stop, startedAt, clock, revision } = match;
   return {
     id,
     ...(type && { type }),
@@ -17,6 +17,7 @@ const toSend = (match: MatchRecord, people: Person[]): SentMatch => {
     turns,
     ...(stop && { stop }),
     startedAt,
+    ...(clock && { clock }),
     revision,
     people: people.filter((person) => players.has(person.id)).map(({ id, name }) => ({ id, name })),
   };

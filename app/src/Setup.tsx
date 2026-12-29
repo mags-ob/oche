@@ -21,8 +21,13 @@ interface Props {
   me?: string;
   /** Who's signed in. */
   account?: ReactNode;
-  /** Set for a rematch, which goes straight to throwing for the bull. */
+  /** Set for a rematch, which keeps the players. */
   rematch?: { sides: [string[], string[]]; type: MatchType };
+  /** Left out while choosing players. */
+  step?: 'bull' | 'order';
+  /** Who won the bull. */
+  first?: Side;
+  onStep: (step: 'bull' | 'order', first?: Side) => void;
   /** The way back to a match that just finished, so its result can be undone. */
   onReopen?: () => void;
   frame: (page: ReactNode, action: ReactNode) => ReactNode;
@@ -48,6 +53,9 @@ export function Setup({
   me,
   account,
   rematch,
+  step,
+  first = 0,
+  onStep,
   onReopen,
   frame,
 }: Props) {
@@ -55,8 +63,6 @@ export function Setup({
   const [sides, setSides] = useState<[string[], string[]]>(rematch?.sides ?? [me ? [me] : [], []]);
   const [type, setType] = useState<MatchType>(season && rematch?.type === 'season' ? 'season' : 'casual');
   const [aim, setAim] = useState<Side>();
-  const [step, setStep] = useState<'players' | 'bull' | 'order'>(rematch ? 'bull' : 'players');
-  const [first, setFirst] = useState<Side>(0);
   const [find, setFind] = useState('');
   const [notice, setNotice] = useState('');
   const [showOptions, setShowOptions] = useState(false);
@@ -99,12 +105,13 @@ export function Setup({
 
   const start = (starter: Side, teams = sides) => onStart({ game, bestOf, sides: teams, first: starter }, type);
 
-  if (step === 'bull') {
+  // Going forward again after a match can lead to a step whose players are gone.
+  if (step === 'bull' && missing === 0) {
     return (
       <div className="column">
         <TopBar
           left={
-            <button onClick={() => setStep('players')}>
+            <button onClick={() => history.back()}>
               <Icon name="back" />
               Back
             </button>
@@ -116,11 +123,7 @@ export function Setup({
             <button
               key={side}
               className={sideClass(side)}
-              onClick={() => {
-                if (perSide === 1) return start(side);
-                setFirst(side);
-                setStep('order');
-              }}
+              onClick={() => (perSide === 1 ? start(side) : onStep('order', side))}
             >
               {teamName(nameOf, sides[side])}
             </button>
@@ -131,7 +134,7 @@ export function Setup({
     );
   }
 
-  if (step === 'order') {
+  if (step === 'order' && missing === 0 && perSide === 2) {
     const order = [0, 1, 2, 3].map((turn) => {
       const side = turn % 2 === 0 ? first : other(first);
       return { side, player: sides[side][turn >> 1]! };
@@ -140,7 +143,7 @@ export function Setup({
       <div className="column">
         <TopBar
           left={
-            <button onClick={() => setStep('bull')}>
+            <button onClick={() => history.back()}>
               <Icon name="back" />
               Back
             </button>
@@ -337,7 +340,7 @@ export function Setup({
         </button>
       )}
     </>,
-    <button className="primary" disabled={missing > 0} onClick={() => setStep('bull')}>
+    <button className="primary" disabled={missing > 0} onClick={() => onStep('bull')}>
       {missing === 0 ? 'Throw for the bull' : missing === 1 ? 'Pick 1 more player' : `Pick ${missing} more players`}
     </button>,
   );

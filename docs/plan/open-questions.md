@@ -17,6 +17,14 @@ None of these are decided. They come from how current darts apps score.
 5. Is a heatmap of where darts land worth adding later? It needs dart by dart
    entry, and exact positions need board taps or a camera.
 
+## Scorer notes to revisit
+
+- **Cricket numbers that are closed** look greyed out, as if they can't be
+  tapped, but people still need to record a dart that hits one. They work today.
+  They need to look closed and still look like something to tap.
+- **Getting back to a finished match:** the link to undo the last result is
+  useful, but shouldn't be the only way to a match's details.
+
 ## Needed before standings
 
 6. Are the tie-breakers and forfeit rules right? See [standings](standings.md).
