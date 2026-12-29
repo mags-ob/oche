@@ -15,6 +15,8 @@ All proposed. A feature gets a folder in `features/` when work on it starts.
     match setup prototype. The background, keys and buttons stay a neutral
     charcoal, and only the thrower's scoring area fills with their color.
     (Decided)
+  - Board, Total, Darts and cricket all use one scoring layout, adjusted for a
+    phone. Only the area for entering a turn differs. (Decided)
   - When a score can be finished, the scorer offers several ways to do it. On the
     board, the chosen one lights up. (Decided)
   - A player saves a primary and a secondary color. Everyone plays in their
