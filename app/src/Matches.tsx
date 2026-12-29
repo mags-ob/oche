@@ -1,4 +1,5 @@
-import type { MatchRecord } from '@oche/rules';
+import type { MatchRecord, Me } from '@oche/rules';
+import { useState } from 'react';
 import { MatchRow, namesIn } from './MatchRow.tsx';
 import { type NameOf, stateOf } from './store.ts';
 import type { Sync } from './sync.ts';
@@ -9,11 +10,18 @@ interface Props {
   /** Scored on this device. */
   matches: MatchRecord[];
   nameOf: NameOf;
+  me: Me | null;
   sync: Sync;
   onResume: (id: string) => void;
+  /** Carries on scoring another device's match here. Returns what went wrong, if anything did. */
+  onTakeOver: (id: string) => Promise<string | undefined>;
 }
 
-export function Matches({ matches, nameOf, sync, onResume }: Props) {
+export function Matches({ matches, nameOf, me, sync, onResume, onTakeOver }: Props) {
+  const [taking, setTaking] = useState<string>();
+  const [problem, setProblem] = useState<string>();
+  const canTake = (match: MatchRecord) =>
+    me?.kind === 'tablet' || (me && (me.manager || match.setup.sides.flat().includes(me.id)));
   const all = [
     ...matches.map((match) => ({ match, mine: true, quiet: false, names: nameOf })),
     ...sync.others.map((match) => ({
@@ -50,6 +58,27 @@ export function Matches({ matches, nameOf, sync, onResume }: Props) {
           </span>
         )}
         {mine && !state.ending && <button onClick={() => onResume(match.id)}>Resume</button>}
+        {!mine && !state.ending && canTake(match) && taking !== match.id && (
+          <button
+            onClick={() => {
+              setProblem(undefined);
+              setTaking(match.id);
+            }}
+          >
+            Score here
+          </button>
+        )}
+        {!mine && !state.ending && taking === match.id && (
+          <div className="taking">
+            <p>
+              {problem ?? "Only do this if the other device can't carry on. Turns it hasn't sent yet will be lost."}
+            </p>
+            <span className="pair">
+              <button onClick={() => setTaking(undefined)}>Leave it there</button>
+              <button onClick={async () => setProblem(await onTakeOver(match.id))}>Move it to this device</button>
+            </span>
+          </div>
+        )}
       </MatchRow>
     );
   };

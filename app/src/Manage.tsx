@@ -1,11 +1,16 @@
 import type { Season } from '@oche/rules';
 import { type FormEvent, useState } from 'react';
 import { MatchRow, namesIn } from './MatchRow.tsx';
-import { type Answer, ask } from './server.ts';
-import { stateOf } from './store.ts';
+import { type Answer, ask, useFetched } from './server.ts';
+import { stateOf, thisDevice } from './store.ts';
 import type { Sync } from './sync.ts';
 
 const day = (time: string) => new Date(time).toLocaleDateString(undefined, { dateStyle: 'medium' });
+
+interface Access {
+  devices: { id: string; name: string; tablet: 0 | 1; lastSeen: string }[];
+  managers: { id: string; name: string }[];
+}
 
 export function Manage({ seasons, sync }: { seasons: Season[]; sync: Sync }) {
   const [answer, setAnswer] = useState<Answer>();
@@ -29,6 +34,8 @@ export function Manage({ seasons, sync }: { seasons: Season[]; sync: Sync }) {
     if (!busy && (await send(fields))) form.reset();
   };
 
+  const { data: access } = useFetched<Access>('/api/access', sync.version);
+  const players = (sync.players ?? []).filter((person) => !person.guest);
   const running = seasons.find((season) => !season.endedAt);
   const guests = (sync.players ?? []).filter((person) => person.guest);
   const finished = sync.shared.map((match) => ({ match, state: stateOf(match) })).filter(({ state }) => state.ending);
@@ -37,7 +44,6 @@ export function Manage({ seasons, sync }: { seasons: Season[]; sync: Sync }) {
   return (
     <>
       <h1>Manage</h1>
-      <p className="muted spaced">Until sign-in is added, anyone who can open Oche can change these.</p>
       <p className={`notice said ${answer?.done ? '' : 'problem'}`} role="status">
         {answer?.message ?? (sync.online === false ? "Can't reach the server, so nothing here can be changed." : '')}
       </p>
@@ -162,6 +168,104 @@ export function Manage({ seasons, sync }: { seasons: Season[]; sync: Sync }) {
           Show older matches
         </button>
       )}
+
+      <h2>Shared tablets</h2>
+      <p className="muted">A shared tablet can start and score matches for anyone, but it can't manage.</p>
+      <form className="fields" onSubmit={submit(({ name }) => run('POST', '/api/tablets', { name }))}>
+        <label>
+          Tablet name, such as Board 1
+          <input name="name" required maxLength={30} pattern=".*\S.*" autoComplete="off" />
+        </label>
+        <button disabled={busy}>Get a tablet code</button>
+      </form>
+
+      <h2>Signed-in devices</h2>
+      {access?.devices.map((device) => (
+        <div className="row" key={device.id}>
+          <span>
+            {device.name}
+            <span className="small muted">
+              {device.id === thisDevice().id
+                ? 'This device'
+                : `${device.tablet ? 'Shared tablet. ' : ''}Last connected ${day(device.lastSeen)}`}
+            </span>
+          </span>
+          {device.id !== thisDevice().id && (
+            <button
+              className="link"
+              disabled={busy}
+              aria-label={`Sign out ${device.name}`}
+              onClick={() => void run('POST', `/api/devices/${device.id}/sign-out`)}
+            >
+              Sign out
+            </button>
+          )}
+        </div>
+      ))}
+
+      <h2>Managers</h2>
+      {access?.managers.map(({ id, name }) => (
+        <div className="row" key={id}>
+          <span>{name}</span>
+          {access.managers.length > 1 && (
+            <button
+              className="link"
+              disabled={busy}
+              aria-label={`Remove ${name} as a manager`}
+              onClick={() => void run('PUT', `/api/players/${id}/manager`, { manager: false })}
+            >
+              Remove
+            </button>
+          )}
+        </div>
+      ))}
+      <form
+        className="fields"
+        onSubmit={submit(({ player }) => run('PUT', `/api/players/${player}/manager`, { manager: true }))}
+      >
+        <label>
+          New manager
+          <select name="player" required defaultValue="">
+            <option value="" disabled>
+              Choose a player
+            </option>
+            {players
+              .filter(({ id }) => !access?.managers.some((manager) => manager.id === id))
+              .map(({ id, name }) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+          </select>
+        </label>
+        <button disabled={busy}>Make manager</button>
+      </form>
+
+      <h2>Change an email address</h2>
+      <p className="muted">The player is signed out everywhere, and signs in again with the new address.</p>
+      <form
+        className="fields"
+        onSubmit={submit(({ player, email }) => run('PUT', `/api/players/${player}/new-email`, { email }))}
+      >
+        <label>
+          Player
+          <select name="player" required defaultValue="">
+            <option value="" disabled>
+              Choose a player
+            </option>
+            {players.map(({ id, name }) => (
+              <option key={id} value={id}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          New email address
+          <input name="email" type="email" required maxLength={254} autoComplete="off" />
+        </label>
+        <button disabled={busy}>Change address</button>
+      </form>
     </>
   );
 }

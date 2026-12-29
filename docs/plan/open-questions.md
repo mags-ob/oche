@@ -26,13 +26,12 @@ None of these are decided. They come from how current darts apps score.
 7. Is it one email after each match, or one summary after each night? Proposed:
    one summary, and any member can opt out.
 
-## Needed before sign-in
+## Needed before going live
 
-Sign-in is on hold until these are answered. Until then, any device that can
-open Oche can score matches and use Manage.
-
-8. Who can join: only people a manager adds, or anyone with an email address?
-9. Which service sends the sign-in emails?
+8. Which service sends the sign-in emails? Until then, codes only show in the
+   server's log.
+9. Should people be able to sign up by themselves? For now, only someone a
+   manager has added can sign in.
 
 ## Can wait
 

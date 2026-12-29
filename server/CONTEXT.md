@@ -8,6 +8,7 @@ Runs the API, keeps the SQLite database and serves the built app.
 | `src/server.ts`  | Puts the API and the app together                           |
 | `src/api.ts`     | The API routes, and what they accept                        |
 | `src/matches.ts` | Saves and reads matches                                     |
+| `src/access.ts`  | Signing in, shared tablets, managers and moving a match     |
 | `src/people.ts`  | Players, guests and merging two records of one person       |
 | `src/seasons.ts` | Seasons, standings, player stats and what a match counts as |
 | `src/refused.ts` | The error for something that isn't allowed                  |
@@ -28,7 +29,7 @@ Scoring rules never live here. They come from [rules](../rules/CONTEXT.md).
 - A device sends the whole match each time, with a revision that only goes up.
   Sending twice changes nothing, and an older copy is ignored.
 - The server plays the match through the rules before saving it.
-- Only the device that started a match can change it.
+- Only one device can change a match: the one that started it, or took it over.
 - Undone turns and corrected values are kept.
 
 ## Seasons and people
@@ -42,5 +43,11 @@ Scoring rules never live here. They come from [rules](../rules/CONTEXT.md).
   Devices that still use the old ID keep working.
 - Email addresses are never sent out.
 
-There's no sign-in yet. Anyone who can open the app can see everything and use
-Manage, so don't put it on the internet until step 5.
+## Who can do what
+
+- Every route needs a signed-in device unless it says `anyone`, and a manager's
+  jobs say `managers`. So a new route is closed until someone opens it.
+- A device is signed in as a player or as a shared tablet. Any of them can start
+  casual and season matches.
+- Someone in a match, a manager or a shared tablet can move it to their device.
+- `tell` in `src/index.ts` shows codes in the log. An email service replaces it.

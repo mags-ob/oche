@@ -8,6 +8,7 @@ interface Props {
   nameOf: NameOf;
   /** Whether the server has it. */
   sent: boolean;
+  signedOut: boolean;
   /** Why the server wouldn't take it. */
   refused?: string;
   onUndo: () => void;
@@ -15,7 +16,7 @@ interface Props {
   onNew: () => void;
 }
 
-export function Result({ match, type, nameOf, sent, refused, onUndo, onRematch, onNew }: Props) {
+export function Result({ match, type, nameOf, sent, signedOut, refused, onUndo, onRematch, onNew }: Props) {
   const state = stateOf(match);
   const cricket = match.setup.game === 'cricket';
   return (
@@ -30,7 +31,9 @@ export function Result({ match, type, nameOf, sent, refused, onUndo, onRematch, 
               ? `Saved on this device only. ${refused}`
               : sent
                 ? 'Saved.'
-                : "Saved on this device. It'll be sent when the connection is back."}
+                : signedOut
+                  ? "Saved on this device. It'll be sent when you sign in again."
+                  : "Saved on this device. It'll be sent when the connection is back."}
           </p>
         </div>
       </div>

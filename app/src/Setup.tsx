@@ -17,6 +17,10 @@ interface Props {
   /** Adds someone and returns their ID. */
   onAddPerson: (name: string) => string;
   onStart: (setup: MatchSetup, type: MatchType) => void;
+  /** The player whose phone this is. They start in the first slot. */
+  me?: string;
+  /** Who's signed in. */
+  account?: ReactNode;
   /** Set for a rematch, which goes straight to throwing for the bull. */
   rematch?: { sides: [string[], string[]]; type: MatchType };
   /** The way back to a match that just finished, so its result can be undone. */
@@ -41,12 +45,14 @@ export function Setup({
   onPreferences,
   onAddPerson,
   onStart,
+  me,
+  account,
   rematch,
   onReopen,
   frame,
 }: Props) {
   const { game, perSide, bestOf } = preferences;
-  const [sides, setSides] = useState<[string[], string[]]>(rematch?.sides ?? [[], []]);
+  const [sides, setSides] = useState<[string[], string[]]>(rematch?.sides ?? [me ? [me] : [], []]);
   const [type, setType] = useState<MatchType>(season && rematch?.type === 'season' ? 'season' : 'casual');
   const [aim, setAim] = useState<Side>();
   const [step, setStep] = useState<'players' | 'bull' | 'order'>(rematch ? 'bull' : 'players');
@@ -208,6 +214,7 @@ export function Setup({
     <>
       <div className="page-head">
         <h1>New match</h1>
+        {account}
       </div>
       <div className="columns">
         <div>

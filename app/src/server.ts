@@ -1,3 +1,4 @@
+import type { Me } from '@oche/rules';
 import { useEffect, useState } from 'react';
 import { thisDevice } from './store.ts';
 
@@ -9,8 +10,20 @@ export const authorization = () => {
   return { authorization: `Device ${id}.${secret}` };
 };
 
-export async function getJson<T>(url: string, headers?: HeadersInit): Promise<T> {
-  const response = await fetch(url, { headers, signal: patience() });
+/** The server says this device isn't signed in. */
+export class SignedOut extends Error {}
+
+/** What the server says about this device. */
+export interface Whoami {
+  me: Me | null;
+  /** Whether there's a manager yet. */
+  isSetUp: boolean;
+  sendsEmail: boolean;
+}
+
+export async function getJson<T>(url: string): Promise<T> {
+  const response = await fetch(url, { headers: authorization(), signal: patience() });
+  if (response.status === 401) throw new SignedOut();
   if (!response.ok) throw new Error(`${url} answered ${response.status}`);
   return (await response.json()) as T;
 }
@@ -21,7 +34,11 @@ export interface Answer {
 }
 
 /** Asks the server to change something. The message says what happened, or why it didn't. */
-export async function ask(method: 'POST' | 'PUT', url: string, body?: object): Promise<Answer> {
+export async function ask<T = object>(
+  method: 'POST' | 'PUT',
+  url: string,
+  body?: object,
+): Promise<Answer & Partial<T>> {
   try {
     const response = await fetch(url, {
       method,
@@ -29,10 +46,14 @@ export async function ask(method: 'POST' | 'PUT', url: string, body?: object): P
       ...(body && { body: JSON.stringify(body) }),
       signal: patience(),
     });
-    const { message, error } = (await response.json()) as { message?: string; error?: string };
-    return { done: response.ok, message: message ?? error ?? 'Something went wrong on the server.' };
+    const answer = (await response.json()) as Partial<T> & { message?: string; error?: string };
+    const message = answer.message ?? answer.error ?? (response.ok ? '' : 'Something went wrong on the server.');
+    return { ...answer, done: response.ok, message };
   } catch {
-    return { done: false, message: "Can't reach the server, so nothing was changed. Try again when it's back." };
+    return {
+      done: false,
+      message: "Can't reach the server, so nothing was changed. Try again when it's back.",
+    } as Answer & Partial<T>;
   }
 }
 

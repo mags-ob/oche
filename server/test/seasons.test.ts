@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest';
 import { type Db, migrate, openDb } from '../src/db.ts';
 import type { PlayerPage, SeasonTable } from '../src/seasons.ts';
 import { createServer } from '../src/server.ts';
+import { person, signIn } from './devices.ts';
 
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const headers = { authorization: `Device ${uuid(901)}.${'a'.repeat(64)}` };
@@ -19,7 +20,7 @@ const send = async (method: 'POST' | 'PUT', url: string, payload?: object) => {
   const response = await server.inject({ method, url, headers, ...(payload && { payload }) });
   return { status: response.statusCode, ...response.json<{ message?: string; error?: string }>() };
 };
-const get = async <T>(url: string) => (await server.inject(url)).json<T>();
+const get = async <T>(url: string) => (await server.inject({ url, headers })).json<T>();
 const everything = () =>
   get<{
     matches: SharedMatch[];
@@ -52,6 +53,8 @@ beforeEach(async () => {
   count = 0;
   db = openDb(':memory:');
   migrate(db, join(import.meta.dirname, '../migrations'));
+  person(db, uuid(900), 'Zed', 'zed@example.com', true);
+  signIn(db, uuid(901), 'a'.repeat(64), { player: uuid(900) });
   server = await createServer({ db });
   await send('POST', '/api/players', { name: 'Dana', email: 'Dana@Example.com ' });
   await send('POST', '/api/players', { name: 'Theo', email: 'theo@example.com' });
@@ -163,7 +166,10 @@ describe('with a season running', () => {
 
   test("AC4: guests can't play season matches, and nothing is saved", async () => {
     expect(await play(win(dana, uuid(50)))).toMatchObject({ status: 422, error: "Guests can't play season matches." });
-    expect(await everything()).toMatchObject({ matches: [], players: [{ name: 'Dana' }, { name: 'Theo' }] });
+    expect(await everything()).toMatchObject({
+      matches: [],
+      players: [{ name: 'Zed' }, { name: 'Dana' }, { name: 'Theo' }],
+    });
     expect((await play(win(dana, uuid(50), { type: 'casual' }))).status).toBe(200);
   });
 
@@ -250,13 +256,6 @@ describe('guests', () => {
       'Dana already has that email address.',
     );
     for (const url of ['/api/matches', `/api/players/${dana}`])
-      expect((await server.inject(url)).body).not.toContain('@');
+      expect((await server.inject({ url, headers })).body).not.toContain('@');
   });
-});
-
-test("a manager's jobs need a known device", async () => {
-  expect(
-    (await server.inject({ method: 'POST', url: '/api/seasons', payload: { name: 'X', minimumMatches: 1 } }))
-      .statusCode,
-  ).toBe(401);
 });

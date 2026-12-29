@@ -1,8 +1,24 @@
-import { RuleError, type SentMatch } from '@oche/rules';
+import { type Me, RuleError, type SentMatch } from '@oche/rules';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
+import {
+  allAccess,
+  changeEmail,
+  codeFor,
+  codeForTablet,
+  hasManager,
+  knowDevice,
+  longCode,
+  setManager,
+  setUp,
+  signOut,
+  signedInAs,
+  takeOver,
+  useCode,
+  useTabletCode,
+} from './access.ts';
 import type { Db } from './db.ts';
 import { Live } from './live.ts';
-import { recentMatches, recogniseDevice, revisionsFor, saveMatch, seasonFor } from './matches.ts';
+import { findMatch, recentMatches, revisionsFor, saveMatch, seasonFor } from './matches.ts';
 import { addPlayer, allPlayers, giveEmail, mergedPlayers } from './people.ts';
 import { Refused } from './refused.ts';
 import { allSeasons, changeType, endSeason, playerPage, seasonTable, startSeason } from './seasons.ts';
@@ -53,7 +69,25 @@ const sentMatch = object(
 const name = { type: 'string', pattern: '\\S', maxLength: 30 };
 const email = { type: 'string', maxLength: 254 };
 
-export async function matchApi(server: FastifyInstance, { db }: { db: Db }): Promise<void> {
+const code = { type: 'string', maxLength: 20 };
+
+declare module 'fastify' {
+  interface FastifyRequest {
+    device: string;
+    me: Me;
+  }
+  interface FastifyContextConfig {
+    /** Who can use it. Any signed-in device, unless it says otherwise. */
+    for?: 'anyone' | 'managers';
+  }
+}
+
+interface Options {
+  db: Db;
+  tell: (text: string) => void;
+}
+
+export async function matchApi(server: FastifyInstance, { db, tell }: Options): Promise<void> {
   const live = new Live();
   server.addHook('preClose', async () => live.close());
 
@@ -65,14 +99,91 @@ export async function matchApi(server: FastifyInstance, { db }: { db: Db }): Pro
     return reply.code(500).send({ error: 'Something went wrong on the server.' });
   });
 
-  /** Reads "Device <id>.<secret>" and returns the device's ID. */
-  function device(request: FastifyRequest): string {
+  /** Reads "Device <id>.<secret>". */
+  function credentials(request: FastifyRequest): [id: string, secret: string] {
     const [, deviceId, secret] =
       /^Device ([0-9a-f-]{36})\.([0-9a-f]{64})$/.exec(request.headers.authorization ?? '') ?? [];
     if (!deviceId || !secret) throw new Refused(401, "This device isn't recognised.");
-    recogniseDevice(db, deviceId, secret);
-    return deviceId;
+    return [deviceId, secret];
   }
+
+  server.addHook('onRequest', async (request) => {
+    const allowed = request.routeOptions.config.for;
+    const [deviceId, secret] = credentials(request);
+    const known = knowDevice(db, deviceId, secret, allowed === 'anyone' && request.method !== 'GET');
+    request.device = deviceId;
+    const me = known ? signedInAs(db, deviceId) : undefined;
+    if (me) request.me = me;
+    if (allowed === 'anyone') return;
+    if (!me) throw new Refused(401, "This device isn't signed in.");
+    if (allowed === 'managers' && !(me.kind === 'player' && me.manager)) {
+      throw new Refused(403, 'Only a manager can do that.');
+    }
+  });
+  const anyone = { config: { for: 'anyone' } } as const;
+  const managers = { for: 'managers' } as const;
+
+  // Signing in
+
+  const setupCode = longCode();
+  if (!hasManager(db)) tell(`Oche isn't set up yet. Open it in a browser and enter this setup code: ${setupCode}`);
+
+  const whoami = (request: FastifyRequest) => ({
+    me: signedInAs(db, request.device) ?? null,
+    isSetUp: hasManager(db),
+    // There's no email service yet, so codes are only shown in the server's log.
+    sendsEmail: false,
+  });
+  server.get('/api/me', anyone, whoami);
+
+  server.post<{ Body: { code: string; name: string; email: string } }>(
+    '/api/setup',
+    { ...anyone, schema: { body: object({ code, name, email }) } },
+    (request) => {
+      setUp(db, request.device, setupCode, request.body);
+      live.send('news', 0);
+      return whoami(request);
+    },
+  );
+
+  server.post<{ Body: { email: string } }>(
+    '/api/sign-in',
+    { ...anyone, schema: { body: object({ email }) } },
+    (request) => {
+      const made = codeFor(db, request.device, request.body.email);
+      if (made) tell(`Sign-in code for ${made.email}: ${made.code}`);
+      return { message: 'If a player has that address, a code is on its way. It works for 10 minutes.' };
+    },
+  );
+
+  server.post<{ Body: { code: string } }>(
+    '/api/sign-in/code',
+    { ...anyone, schema: { body: object({ code }) } },
+    (request) => {
+      useCode(db, request.device, request.body.code);
+      return whoami(request);
+    },
+  );
+
+  server.post<{ Body: { code: string } }>(
+    '/api/sign-in/tablet',
+    { ...anyone, schema: { body: object({ code }) } },
+    (request) => {
+      useTabletCode(db, request.device, request.body.code);
+      return whoami(request);
+    },
+  );
+
+  function leave(deviceId: string) {
+    signOut(db, deviceId);
+    live.drop(deviceId);
+  }
+  server.post('/api/sign-out', (request) => {
+    leave(request.device);
+    return { message: 'Signed out.' };
+  });
+
+  // Matches and results
 
   server.get('/api/matches', () => ({
     matches: recentMatches(db),
@@ -81,11 +192,11 @@ export async function matchApi(server: FastifyInstance, { db }: { db: Db }): Pro
     seasons: allSeasons(db),
   }));
 
-  server.get('/api/matches/mine', (request) => revisionsFor(db, device(request)));
+  server.get('/api/matches/mine', (request) => revisionsFor(db, request.device));
 
-  server.get('/api/live', (_request, reply) => {
+  server.get('/api/live', (request, reply) => {
     reply.hijack();
-    live.add(reply.raw);
+    live.add(reply.raw, request.device);
   });
 
   server.put<{ Params: { id: string }; Body: SentMatch }>(
@@ -93,7 +204,7 @@ export async function matchApi(server: FastifyInstance, { db }: { db: Db }): Pro
     { schema: { body: sentMatch } },
     (request) => {
       if (request.params.id !== request.body.id) throw new Refused(400, "The server couldn't read that match.");
-      const changed = saveMatch(db, device(request), request.body);
+      const changed = saveMatch(db, request.device, request.body);
       if (changed) live.send('match', changed);
       return { ok: true };
     },
@@ -110,7 +221,14 @@ export async function matchApi(server: FastifyInstance, { db }: { db: Db }): Pro
     (request) => playerPage(db, request.params.id, request.query.type),
   );
 
-  // Until there's sign-in, any device can do a manager's jobs. See docs/plan/open-questions.md.
+  server.put<{ Params: { id: string } }>('/api/matches/:id/scorer', (request) => {
+    takeOver(db, request.device, request.me, request.params.id);
+    const match = findMatch(db, request.params.id)!;
+    live.send('match', match);
+    return { match };
+  });
+
+  // A manager's jobs
 
   /** Does something that other screens need to hear about, and answers with what happened. */
   const manage = (action: () => string) => {
@@ -121,44 +239,76 @@ export async function matchApi(server: FastifyInstance, { db }: { db: Db }): Pro
 
   server.post<{ Body: { name: string; email: string } }>(
     '/api/players',
-    { schema: { body: object({ name, email }) } },
+    { config: managers, schema: { body: object({ name, email }) } },
     (request) => {
-      device(request);
       return manage(() => addPlayer(db, request.body.name, request.body.email));
     },
   );
 
   server.put<{ Params: { id: string }; Body: { email: string } }>(
     '/api/players/:id/email',
-    { schema: { body: object({ email }) } },
+    { config: managers, schema: { body: object({ email }) } },
     (request) => {
-      const by = device(request);
-      return manage(() => giveEmail(db, by, request.params.id, request.body.email));
+      return manage(() => giveEmail(db, request.device, request.params.id, request.body.email));
     },
   );
 
   server.post<{ Body: { name: string; minimumMatches: number } }>(
     '/api/seasons',
-    { schema: { body: object({ name, minimumMatches: { type: 'integer', minimum: 1, maximum: 100 } }) } },
+    {
+      config: managers,
+      schema: { body: object({ name, minimumMatches: { type: 'integer', minimum: 1, maximum: 100 } }) },
+    },
     (request) => {
-      device(request);
       return manage(() => startSeason(db, request.body.name, request.body.minimumMatches));
     },
   );
 
-  server.post<{ Params: { id: string } }>('/api/seasons/:id/end', (request) => {
-    device(request);
+  server.post<{ Params: { id: string } }>('/api/seasons/:id/end', { config: managers }, (request) => {
     return manage(() => endSeason(db, request.params.id));
   });
 
   server.put<{ Params: { id: string }; Body: { type: 'casual' | 'season' } }>(
     '/api/matches/:id/type',
-    { schema: { body: object({ type: { enum: ['casual', 'season'] } }) } },
+    { config: managers, schema: { body: object({ type: { enum: ['casual', 'season'] } }) } },
     (request) => {
-      const by = device(request);
       return manage(() =>
-        changeType(db, by, request.params.id, request.body.type, (startedAt) => seasonFor(db, startedAt)),
+        changeType(db, request.device, request.params.id, request.body.type, (startedAt) => seasonFor(db, startedAt)),
       );
     },
+  );
+
+  server.get('/api/access', { config: managers }, () => allAccess(db));
+
+  server.post<{ Body: { name: string } }>(
+    '/api/tablets',
+    { config: managers, schema: { body: object({ name }) } },
+    (request) => ({
+      message: `On the tablet, tap "This is a shared tablet" and enter ${codeForTablet(db, request.body.name)}. It works once, for 10 minutes.`,
+    }),
+  );
+
+  server.post<{ Params: { id: string } }>('/api/devices/:id/sign-out', { config: managers }, (request) =>
+    manage(() => {
+      leave(request.params.id);
+      return "That device is signed out. Matches on it that weren't sent stay there until it signs in again.";
+    }),
+  );
+
+  server.put<{ Params: { id: string }; Body: { manager: boolean } }>(
+    '/api/players/:id/manager',
+    { config: managers, schema: { body: object({ manager: { type: 'boolean' } }) } },
+    (request) => manage(() => setManager(db, request.params.id, request.body.manager)),
+  );
+
+  server.put<{ Params: { id: string }; Body: { email: string } }>(
+    '/api/players/:id/new-email',
+    { config: managers, schema: { body: object({ email }) } },
+    (request) =>
+      manage(() => {
+        const { message, devices } = changeEmail(db, request.params.id, request.body.email);
+        devices.forEach((item) => live.drop(item));
+        return message;
+      }),
   );
 }

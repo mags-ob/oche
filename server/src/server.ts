@@ -9,9 +9,16 @@ export interface ServerOptions {
   /** The built app. Left out in development, where Vite serves it. */
   appFolder?: string;
   logger?: boolean;
+  /** Shows something to whoever runs the server, such as the setup code. */
+  tell?: (text: string) => void;
 }
 
-export async function createServer({ db, appFolder, logger = false }: ServerOptions): Promise<FastifyInstance> {
+export async function createServer({
+  db,
+  appFolder,
+  logger = false,
+  tell = () => {},
+}: ServerOptions): Promise<FastifyInstance> {
   const server = Fastify({
     logger,
     ajv: { customOptions: { coerceTypes: false, removeAdditional: false } },
@@ -22,7 +29,7 @@ export async function createServer({ db, appFolder, logger = false }: ServerOpti
     return { ok: true };
   });
 
-  await server.register(matchApi, { db });
+  await server.register(matchApi, { db, tell });
 
   const hasApp = appFolder !== undefined && existsSync(appFolder);
   if (hasApp) await server.register(fastifyStatic, { root: appFolder });

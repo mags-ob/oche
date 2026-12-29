@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test';
-import { add, begin, button, expect, row, secondDevice, tap, test, total } from './helpers.ts';
+import { add, button, expect, row, secondDevice, tap, test, total } from './helpers.ts';
+
+test.use({ as: 'Dana' });
 
 const addPlayer = async (page: Page, name: string, email: string) => {
   await page.getByLabel('Name', { exact: true }).fill(name);
@@ -8,11 +10,10 @@ const addPlayer = async (page: Page, name: string, email: string) => {
   await expect(page.getByRole('status')).toHaveText(`${name} is now a player.`);
 };
 
-/** A season with Dana and Theo in it, left on the Play screen. */
+/** A season Dana and Theo can play in, left on the Play screen of Dana's phone, where she's already picked. */
 async function season(page: Page) {
   await page.goto('/');
   await tap(page, 'Manage');
-  await addPlayer(page, 'Dana', 'dana@example.com');
   await addPlayer(page, 'Theo', 'theo@example.com');
   await page.getByLabel('Season name').fill('Winter');
   await page.getByLabel('Matches before someone is ranked').fill('1');
@@ -46,7 +47,7 @@ test('AC7, AC8: a season match goes from setup to standings and stats, on every 
   await expect(other.getByText('No singles matches finished this season.')).toBeVisible();
 
   await countAs(page, 'Season');
-  await tap(page, 'Dana', 'Theo', '301', 'Throw for the bull', 'Dana');
+  await tap(page, 'Theo', '301', 'Throw for the bull', 'Dana');
   await expect(page.getByText('301, 1 leg, season')).toBeVisible();
   await win301(page);
   await expect(page.getByText('Counts for the season.')).toBeVisible();
@@ -73,7 +74,6 @@ test('AC7, AC8: a season match goes from setup to standings and stats, on every 
 test("AC4: guests can't play season matches, but can play casual ones", async ({ page }) => {
   await season(page);
   await countAs(page, 'Season');
-  await tap(page, 'Dana');
   await add(page, 'Jo');
   const notice = page.getByRole('status');
   await expect(notice).toHaveText(
@@ -91,26 +91,28 @@ test("AC4: guests can't play season matches, but can play casual ones", async ({
 
 test('AC3: a guest becomes a player and keeps their match', async ({ page }) => {
   await page.goto('/');
-  await begin(page, '301');
+  await add(page, 'Jo');
+  await tap(page, '301', 'Throw for the bull', 'Jo');
   await win301(page);
   await expect(page.getByText('Saved.', { exact: true })).toBeVisible();
   await tap(page, 'New match', 'Manage');
   await expect(page.getByText('Guest played, stays casual')).toBeVisible();
-  await page.getByLabel('Email address for Dana').fill('dana@example.com');
-  await tap(page, 'Make Dana a player');
-  await expect(page.getByRole('status')).toContainText('Dana is now a player.');
-  await expect(page.getByLabel('Email address for Dana')).toHaveCount(0);
+  await page.getByLabel('Email address for Jo').fill('jo@example.com');
+  await tap(page, 'Make Jo a player');
+  await expect(page.getByRole('status')).toContainText('Jo is now a player.');
+  await expect(page.getByLabel('Email address for Jo')).toHaveCount(0);
 
   await tap(page, 'Players');
-  await page.getByLabel('Player', { exact: true }).selectOption('Dana');
+  await page.getByLabel('Player', { exact: true }).selectOption('Jo');
   await expect(statistic(page, 'Won')).toHaveText('1');
   await tap(page, 'Play');
-  await expect(button(page, 'Dana')).toBeVisible();
+  await expect(button(page, 'Jo')).toBeVisible();
 });
 
 test('a guest who was already a player is merged, even in the middle of a match', async ({ page }) => {
   await season(page);
-  await begin(page, '301', 'Jo', 'Jo');
+  await add(page, 'Jo');
+  await tap(page, '301', 'Throw for the bull', 'Jo');
   await total(page, 180);
   await tap(page, 'Leave the match running and see other screens', 'Manage');
   await page.getByLabel('Email address for Jo').fill('theo@example.com');
@@ -127,7 +129,7 @@ test('a guest who was already a player is merged, even in the middle of a match'
 
 test('a manager corrects what a match counts as, then ends the season', async ({ page }) => {
   await season(page);
-  await tap(page, 'Dana', 'Theo', '301', 'Throw for the bull', 'Dana');
+  await tap(page, 'Theo', '301', 'Throw for the bull', 'Dana');
   await win301(page);
   await tap(page, 'New match', 'Manage', 'Count for season');
   await expect(page.getByRole('status')).toHaveText('That match now counts for the season.');
@@ -150,7 +152,7 @@ test('a manager corrects what a match counts as, then ends the season', async ({
 test('no screen scrolls sideways', async ({ page }, info) => {
   await season(page);
   await countAs(page, 'Season');
-  await tap(page, 'Dana', 'Theo', '301', 'Throw for the bull', 'Dana');
+  await tap(page, 'Theo', '301', 'Throw for the bull', 'Dana');
   await win301(page);
   await tap(page, 'New match');
   for (const tab of ['Play', 'Matches', 'Standings', 'Players', 'Manage']) {

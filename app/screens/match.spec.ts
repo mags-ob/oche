@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test';
 import { add, begin, button, expect, score, tap, test, total } from './helpers.ts';
 
 const options = async (page: Page, ...names: string[]) => {
+  await expect(page.getByRole('heading', { name: 'New match' })).toBeVisible();
   const summary = page.locator('.summary');
   if (await summary.isVisible()) await summary.click();
   await tap(page, ...names);
