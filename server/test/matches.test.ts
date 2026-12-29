@@ -42,10 +42,14 @@ afterEach(async () => {
   db.close();
 });
 
-test('the database change can be undone', () => {
-  expect(rollback(db, folder)).toBe('0001_matches');
+test('every database change can be undone, with data in it', async () => {
+  await put(match(1, { turns: turns(1, 60) }));
+  rollback(db, folder);
+  migrate(db, folder);
+  expect((await server.inject('/api/matches')).json().matches).toHaveLength(1);
+  while (rollback(db, folder));
   expect(db.prepare("SELECT count(*) FROM sqlite_master WHERE name NOT LIKE '%migrations%'").pluck().get()).toBe(0);
-  expect(migrate(db, folder)).toEqual(['0001_matches']);
+  expect(migrate(db, folder)).toHaveLength(2);
 });
 
 test('a match comes back exactly as it was sent', async () => {
@@ -65,7 +69,16 @@ test('a match comes back exactly as it was sent', async () => {
   });
   expect((await put(sent)).statusCode).toBe(200);
   const { matches, players } = await list();
-  expect(matches).toEqual([{ ...sent, device: uuid(901), updatedAt: expect.any(String) }]);
+  expect(matches).toEqual([
+    {
+      ...sent,
+      people: sent.people,
+      type: 'casual',
+      guestPlayed: true,
+      device: uuid(901),
+      updatedAt: expect.any(String),
+    },
+  ]);
   expect(players.map((player) => player.name)).toEqual(['Dana 1', 'Theo 1']);
 });
 
@@ -137,7 +150,7 @@ test('a match that breaks the rules is refused, and nothing is saved', async () 
     400,
   );
   expect((await put({ ...match(1), extra: true } as SentMatch)).statusCode).toBe(400);
-  expect(await list()).toEqual({ matches: [], players: [] });
+  expect(await list()).toMatchObject({ matches: [], players: [] });
 });
 
 test("the players can't change once a match has started", async () => {

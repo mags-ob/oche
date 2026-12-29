@@ -1253,3 +1253,88 @@ td.name {
   display: block;
   color: var(--sisal);
 }
+.spaced {
+  margin-top: 12px;
+}
+.row .link {
+  margin-top: 0;
+}
+select {
+  width: 100%;
+  max-width: 360px;
+  display: block;
+  margin: 16px 0 12px;
+}
+h1 + .segments {
+  margin-top: 16px;
+}
+.standings {
+  margin-top: 12px;
+}
+.standings .name {
+  overflow-wrap: anywhere;
+}
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0 32px;
+  margin: 16px 0 0;
+}
+.stats div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.stats dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.stats dd {
+  margin: 0;
+  font-weight: 600;
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  align-items: end;
+  margin-top: 8px;
+}
+.fields label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+.fields input {
+  color: var(--ink);
+}
+.row .find {
+  margin: 0;
+  flex: 1 1 280px;
+}
+.pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.spaced + .segments {
+  margin-top: 12px;
+}
+/* Stays in view, because the button that caused it may be far down the page. */
+.said {
+  position: sticky;
+  top: -20px;
+  z-index: 1;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--control);
+}
+.problem {
+  color: #ff9aa1;
+}

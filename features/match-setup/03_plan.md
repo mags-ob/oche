@@ -25,7 +25,9 @@ One TypeScript web app that installs to a phone or tablet's home screen.
 
 ## Build order
 
-Each step ends with something that can be tried. Steps 1 to 4 are built.
+Each step ends with something that can be tried. Steps 1 to 4 and 6 are
+built. Step 5 is on hold until its [open questions](../../docs/plan/open-questions.md)
+are answered, so Manage is open to every device for now.
 
 1. **Base:** the app starts with one command, and tests run on every push
 2. **Rules:** 01, cricket, throwing order, legs, undo and match endings

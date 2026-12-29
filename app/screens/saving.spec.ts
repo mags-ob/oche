@@ -1,14 +1,5 @@
-import type { Browser, Page } from '@playwright/test';
-import { type Oche, begin, button, expect, score, tap, test, total } from './helpers.ts';
+import { begin, button, expect, row, score, secondDevice, tap, test, total } from './helpers.ts';
 
-/** A second phone or tablet, with nothing shared but the server. */
-async function secondDevice(browser: Browser, oche: Oche): Promise<Page> {
-  const page = await (await browser.newContext({ baseURL: oche.url })).newPage();
-  await page.goto('/');
-  return page;
-}
-
-const row = (page: Page, text: string) => page.locator('.row', { hasText: text });
 /** Losing the connection logs errors in the browser. That's expected in these tests. */
 const expectLostConnection = (problems: string[]) => {
   expect(
@@ -57,10 +48,10 @@ test('names added on one device show up on the other, once', async ({ page, brow
   await page.goto('/');
   const other = await secondDevice(browser, oche);
   await begin(page, '501');
-  await expect(button(other, 'Dana')).toBeVisible();
+  await expect(button(other, /^Dana ?guest$/)).toBeVisible();
   await begin(other, '501');
   await tap(page, 'Stop', 'No contest, counts for nobody', 'New match');
-  await expect(button(page, 'Dana')).toHaveCount(1);
+  await expect(button(page, /^Dana ?guest$/)).toHaveCount(1);
 });
 
 test('a match scored without a connection is sent when it comes back', async ({

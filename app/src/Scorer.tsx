@@ -2,6 +2,7 @@ import {
   type Dart,
   type Leg,
   type MatchRecord,
+  type MatchType,
   type Side,
   type TurnInput,
   type TurnRecord,
@@ -46,6 +47,7 @@ function attempt(action: () => void): string {
 
 interface Props {
   match: MatchRecord;
+  type: MatchType;
   nameOf: NameOf;
   mode: EntryMode;
   /** Darts to start with, after undoing the turn that finished a match. */
@@ -57,7 +59,7 @@ interface Props {
   offline: boolean;
 }
 
-export function Scorer({ match, nameOf, mode, restored, onMode, onChange, onLeave, offline }: Props) {
+export function Scorer({ match, type, nameOf, mode, restored, onMode, onChange, onLeave, offline }: Props) {
   const { setup, turns } = match;
   const state = stateOf(match);
   const leg = state.legs.at(-1)!;
@@ -572,7 +574,7 @@ export function Scorer({ match, nameOf, mode, restored, onMode, onChange, onLeav
             <Icon name="back" />
           </button>
         }
-        title={`${gameName(setup.game)}, ${lengthName(setup.bestOf).toLowerCase()}${offline ? '. Offline, saved here' : ''}`}
+        title={`${gameName(setup.game)}, ${lengthName(setup.bestOf).toLowerCase()}, ${type}${offline ? '. Offline, saved here' : ''}`}
         right={
           <button
             onClick={() => {

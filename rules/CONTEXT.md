@@ -6,6 +6,7 @@ screens, no network and no database.
 | File             | Job                                                                        |
 | ---------------- | -------------------------------------------------------------------------- |
 | `src/match.ts`   | Works out a whole match from its turns: who's next, legs, winner and stats |
+| `src/results.ts` | Standings and player stats, from finished matches                          |
 | `src/x01.ts`     | 501 and 301: busts, finishes and checkout hints                            |
 | `src/cricket.ts` | Cricket: marks, points and winning                                         |
 | `src/darts.ts`   | One dart, and typed totals such as 20 × 3 + 50                             |

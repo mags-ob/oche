@@ -1,4 +1,4 @@
-import { type Game, type MatchRecord, type MatchState, type Person, playMatch } from '@oche/rules';
+import { type Game, type MatchRecord, type MatchState, type Person, type Season, playMatch } from '@oche/rules';
 
 export type { Person };
 
@@ -13,6 +13,8 @@ export interface Preferences {
 
 export interface Saved {
   people: Person[];
+  /** Newest first, as the server last told us. */
+  seasons: Season[];
   /** Newest first. */
   matches: MatchRecord[];
   /** The match open on the Play screen. */
@@ -21,13 +23,21 @@ export interface Saved {
 }
 
 const KEY = 'oche.v1';
-const empty: Saved = { people: [], matches: [], preferences: { game: '501', perSide: 1, bestOf: 1, entry: 'total' } };
+const empty: Saved = {
+  people: [],
+  seasons: [],
+  matches: [],
+  preferences: { game: '501', perSide: 1, bestOf: 1, entry: 'total' },
+};
 
 export function load(): Saved {
   try {
     const text = localStorage.getItem(KEY);
     if (!text) return empty;
-    const saved = { ...empty, ...(JSON.parse(text) as Saved) };
+    const old = JSON.parse(text) as Partial<Saved>;
+    const saved = { ...empty, ...old };
+    // Before there were seasons, everyone was a guest and nothing said so.
+    if (!old.seasons) saved.people = saved.people.map((person) => ({ ...person, guest: true }));
     // Matches from before they could be sent to the server have no revision.
     return { ...saved, matches: saved.matches.map((match) => ({ ...match, revision: match.revision ?? 1 })) };
   } catch {
@@ -43,6 +53,39 @@ export function save(saved: Saved): boolean {
   } catch {
     return false;
   }
+}
+
+/** What the server knows about people and seasons. */
+export interface News {
+  players: Person[];
+  /** Old IDs, and who they are now. */
+  merged?: Record<string, string>;
+  seasons?: Season[];
+}
+
+/** Brings what's saved here in line with the server. Returns the same object if nothing changed. */
+export function takeIn(saved: Saved, { players, merged = {}, seasons = saved.seasons }: News): Saved {
+  const heard = new Map(players.map((person) => [person.id, person]));
+  const known = new Set(saved.people.map((person) => person.id));
+  const people = [
+    ...saved.people.filter((person) => !merged[person.id]).map((person) => heard.get(person.id) ?? person),
+    ...players.filter((person) => !known.has(person.id)),
+  ];
+  const matches = saved.matches.map((match) => {
+    const ids = match.setup.sides.flat();
+    const now = ids.map((id) => merged[id] ?? id);
+    // Two people in one match can't become the same person, so leave that match alone.
+    if (now.every((id, index) => id === ids[index]) || new Set(now).size < now.length) return match;
+    const half = match.setup.sides[0].length;
+    const sides: [string[], string[]] = [now.slice(0, half), now.slice(half)];
+    return { ...match, setup: { ...match.setup, sides } };
+  });
+  // A match that was left alone still needs the name of the person who was merged.
+  const playing = new Set(matches.flatMap((match) => match.setup.sides.flat()));
+  people.push(...saved.people.filter((person) => merged[person.id] && playing.has(person.id)));
+
+  const next = { ...saved, people, seasons, matches };
+  return JSON.stringify(next) === JSON.stringify(saved) ? saved : next;
 }
 
 export interface Device {

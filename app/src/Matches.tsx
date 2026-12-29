@@ -1,5 +1,6 @@
-import type { MatchRecord, SharedMatch } from '@oche/rules';
-import { type NameOf, gameName, lengthName, resultText, stateOf } from './store.ts';
+import type { MatchRecord } from '@oche/rules';
+import { MatchRow, namesIn } from './MatchRow.tsx';
+import { type NameOf, stateOf } from './store.ts';
 import type { Sync } from './sync.ts';
 
 const HOUR = 60 * 60 * 1000;
@@ -13,17 +14,13 @@ interface Props {
 }
 
 export function Matches({ matches, nameOf, sync, onResume }: Props) {
-  const nameIn =
-    (match: SharedMatch): NameOf =>
-    (id) =>
-      match.people.find((person) => person.id === id)?.name ?? 'Unknown';
   const all = [
     ...matches.map((match) => ({ match, mine: true, quiet: false, names: nameOf })),
     ...sync.others.map((match) => ({
       match,
       mine: false,
       quiet: Date.now() - Date.parse(match.updatedAt) > 6 * HOUR,
-      names: nameIn(match),
+      names: namesIn(match),
     })),
   ]
     .map((item) => ({ ...item, state: stateOf(item.match) }))
@@ -34,16 +31,18 @@ export function Matches({ matches, nameOf, sync, onResume }: Props) {
     const score = match.setup.game === 'cricket' ? leg.cricket.points : leg.left;
     const refused = mine ? sync.refusal(match) : undefined;
     return (
-      <div className="row" key={match.id}>
-        <span>
-          {resultText(match, state, names)}
-          <span className="small muted">
-            {gameName(match.setup.game)}, {lengthName(match.setup.bestOf).toLowerCase()}.{' '}
-            {new Date(match.startedAt).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })}
-            {!state.ending && (mine ? '. On this device' : '. On another device')}
-          </span>
-          {refused && <span className="small refused">The server wouldn't take this one. {refused}</span>}
-        </span>
+      <MatchRow
+        key={match.id}
+        match={mine ? { ...match, type: sync.typeOf(match) } : match}
+        state={state}
+        nameOf={names}
+        note={
+          <>
+            {!state.ending && <span className="small muted">{mine ? 'On this device' : 'On another device'}</span>}
+            {refused && <span className="small refused">The server wouldn't take this one. {refused}</span>}
+          </>
+        }
+      >
         {!state.ending && (
           <span className="live-score">
             {match.setup.bestOf > 1 && <span className="small muted">Legs {state.legsWon.join('–')}</span>}
@@ -51,7 +50,7 @@ export function Matches({ matches, nameOf, sync, onResume }: Props) {
           </span>
         )}
         {mine && !state.ending && <button onClick={() => onResume(match.id)}>Resume</button>}
-      </div>
+      </MatchRow>
     );
   };
 

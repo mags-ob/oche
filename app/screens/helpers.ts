@@ -1,4 +1,4 @@
-import { type Page, test as base, expect } from '@playwright/test';
+import { type Browser, type Page, test as base, expect } from '@playwright/test';
 import type { FastifyInstance } from 'fastify';
 import { join } from 'node:path';
 import { type Db, migrate, openDb } from '../../server/src/db.ts';
@@ -81,3 +81,12 @@ export const begin = async (page: Page, game: string, first = 'Dana', second = '
   await add(page, 'Dana', second);
   await tap(page, game, 'Throw for the bull', first);
 };
+
+/** A second phone or tablet, with nothing shared but the server. */
+export async function secondDevice(browser: Browser, oche: Oche): Promise<Page> {
+  const page = await (await browser.newContext({ baseURL: oche.url })).newPage();
+  await page.goto('/');
+  return page;
+}
+
+export const row = (page: Page, text: string | RegExp) => page.locator('.row', { hasText: text });

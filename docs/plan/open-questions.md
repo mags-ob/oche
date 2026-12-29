@@ -26,14 +26,22 @@ None of these are decided. They come from how current darts apps score.
 7. Is it one email after each match, or one summary after each night? Proposed:
    one summary, and any member can opt out.
 
+## Needed before sign-in
+
+Sign-in is on hold until these are answered. Until then, any device that can
+open Oche can score matches and use Manage.
+
+8. Who can join: only people a manager adds, or anyone with an email address?
+9. Which service sends the sign-in emails?
+
 ## Can wait
 
-8. Which license, if the repository ever becomes public
-9. Which provider hosts the server, and which sends email
-10. What to do about players under 18 on a public page
+10. Which license, if the repository ever becomes public
+11. Which provider hosts the server
+12. What to do about players under 18 on a public page
 
 ## Ask managers after they've used it
 
-11. Is marking who's there workable as people come and go, or should players
+13. Is marking who's there workable as people come and go, or should players
    check in?
-12. Which should be selected first for generated matches: casual or season?
+14. Which should be selected first for generated matches: casual or season?

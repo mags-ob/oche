@@ -1,9 +1,10 @@
-import { type MatchRecord, marksPerRound, threeDartAverage } from '@oche/rules';
+import { type MatchRecord, type MatchType, marksPerRound, threeDartAverage } from '@oche/rules';
 import { type NameOf, resultText, stateOf } from './store.ts';
 import { sideClass } from './ui.tsx';
 
 interface Props {
   match: MatchRecord;
+  type: MatchType;
   nameOf: NameOf;
   /** Whether the server has it. */
   sent: boolean;
@@ -14,7 +15,7 @@ interface Props {
   onNew: () => void;
 }
 
-export function Result({ match, nameOf, sent, refused, onUndo, onRematch, onNew }: Props) {
+export function Result({ match, type, nameOf, sent, refused, onUndo, onRematch, onNew }: Props) {
   const state = stateOf(match);
   const cricket = match.setup.game === 'cricket';
   return (
@@ -23,6 +24,7 @@ export function Result({ match, nameOf, sent, refused, onUndo, onRematch, onNew 
         <div className="inner narrow">
           <h1>{resultText(match, state, nameOf)}</h1>
           {state.ending === 'no contest' && <p>It counts for nobody.</p>}
+          {state.ending !== 'no contest' && <p>{type === 'casual' ? 'Casual match.' : 'Counts for the season.'}</p>}
           <p>
             {refused
               ? `Saved on this device only. ${refused}`
