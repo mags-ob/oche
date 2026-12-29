@@ -1,0 +1,31 @@
+{
+  "name": "oche",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "workspaces": [
+    "rules",
+    "server",
+    "app"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n server,app \"npm run dev -w server\" \"npm run dev -w app\"",
+    "build": "npm run build -w app",
+    "start": "npm run start -w server",
+    "typecheck": "tsc --noEmit -p rules && tsc --noEmit -p server && tsc --noEmit -p app",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm test && npm run build",
+    "test:screens": "npm run build && playwright test",
+    "dev:lan": "concurrently -k -n server,app \"npm run dev -w server\" \"npm run dev -w app -- --host\""
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
+    "concurrently": "^10.1.0",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

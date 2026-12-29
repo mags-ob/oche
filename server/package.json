@@ -1,0 +1,19 @@
+{
+  "name": "@oche/server",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/index.ts",
+    "start": "node src/index.ts"
+  },
+  "dependencies": {
+    "@fastify/static": "^11.0.0",
+    "@oche/rules": "^0.0.0",
+    "better-sqlite3": "^13.2.0",
+    "fastify": "^5.12.10"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0"
+  }
+}

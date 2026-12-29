@@ -1,6 +1,6 @@
 # Match setup: build plan
 
-Proposed. Nothing gets built until the maintainer sets `status: build`.
+Approved on 28 December 2026, with SQLite in place of Postgres.
 
 ## Approach
 
@@ -15,17 +15,17 @@ One TypeScript web app that installs to a phone or tablet's home screen.
 - **The prototype sets the look and behavior.** Its code isn't reused as is. The
   scoring rules are rewritten with tests.
 
-| Part | Proposed |
+| Part | Choice |
 | --- | --- |
 | Screens | React with Vite, installable, works offline |
 | Server | Node with Fastify |
-| Database | Postgres, with migrations |
+| Database | SQLite, one file, with migrations |
 | Tests | Vitest for rules, Playwright for screens |
-| Running it | Docker Compose: app, database and Caddy |
+| Running it | Docker Compose. Caddy joins when it goes live |
 
 ## Build order
 
-Each step ends with something that can be tried.
+Each step ends with something that can be tried. Steps 1 to 3 are built.
 
 1. **Base:** the app starts with one command, and tests run on every push
 2. **Rules:** 01, cricket, throwing order, legs, undo and match endings

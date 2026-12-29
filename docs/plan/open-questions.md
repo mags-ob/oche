@@ -26,19 +26,14 @@ None of these are decided. They come from how current darts apps score.
 7. Is it one email after each match, or one summary after each night? Proposed:
    one summary, and any member can opt out.
 
-## Needed before building
-
-8. Postgres or SQLite? The rest of the stack is agreed. See
-   [system design](system-design.md#parts).
-
 ## Can wait
 
-9. Public or private repository, and which license
-10. Which provider hosts the server, and which sends email
-11. What to do about players under 18 on a public page
+8. Which license, if the repository ever becomes public
+9. Which provider hosts the server, and which sends email
+10. What to do about players under 18 on a public page
 
 ## Ask managers after they've used it
 
-12. Is marking who's there workable as people come and go, or should players
+11. Is marking who's there workable as people come and go, or should players
    check in?
-13. Which should be selected first for generated matches: casual or season?
+12. Which should be selected first for generated matches: casual or season?
