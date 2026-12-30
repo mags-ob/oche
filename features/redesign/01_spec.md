@@ -40,7 +40,8 @@ people can do today stays. (D) It adds a choice of finishes and player colors
   The waiting side's area is neutral, with its color behind the name.
 - The line above the keys keeps the thrower's color when it has something to
   say, such as a bust. This keeps an earlier decision.
-- **D** Undo, Miss and Turns each have their own color.
+- **D** Undo, Miss and Turns each have their own color. So does Delete on the keypad,
+  which also says what it is.
 - **D** Each dart being entered shows a dart behind its number.
 - Color is never the only sign of anything. The thrower's area is also bigger,
   and closed cricket numbers also have a mark.
@@ -52,9 +53,10 @@ people can do today stays. (D) It adds a choice of finishes and player colors
   stacked on the left. On the right are the choice of Total, Darts or Board, the
   entry area, and one row of buttons at the bottom.
 - On a portrait tablet the history moves beside the scores, and the entry area
-  goes below them.
+  goes below them. On a shorter one, the waiting side sits above the history, so
+  the board stays big.
 - On a phone the two scores sit side by side, then the finishes, the entry area and
-  the buttons. The history is behind Turns.
+  the buttons. The history is behind Turns. A short phone leaves out the stats.
 - The bottom row is Undo, the three darts, Miss and Turns. With Total, a Score
   button takes the place of the darts and Miss. On a phone the darts get their own
   row.
@@ -66,6 +68,7 @@ people can do today stays. (D) It adds a choice of finishes and player colors
   settle question 3 in the [open questions](../../docs/plan/open-questions.md).
 - **D** The score history shows both sides together, with old scores struck
   through and the current ones not. It scrolls by itself.
+- **D** Before anyone has thrown, it's a blank scoresheet with numbered rows.
 - **D** A match opens on Board on a tablet and on Total on a phone. Once someone
   picks another way, that device keeps using it.
 - A tablet is a screen at least 600 pixels across its shorter side. Turning it
@@ -98,8 +101,7 @@ people can do today stays. (D) It adds a choice of finishes and player colors
   can never match a secondary.
 - **D** Two similar primaries, such as Plum and Navy, can meet. Names, sides and size
   also tell them apart.
-- **D** The final shades are chosen with the prototype on a real tablet, because Claret
-  and Rust are close to Undo, and Plum is close to Turns.
+- **D** The shades are the ones in the approved prototype.
 - "Picked first" means the first side in New match. Who won the bull, or who
   throws first in a pair, doesn't change anyone's color.
 - **D** A player changes their own colors when signed in on their own device. A manager
