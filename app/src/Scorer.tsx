@@ -120,6 +120,8 @@ export function Scorer({
   const won = (x01 ?? board!).won;
   /** Buttons swap places when a turn is ready to confirm, and when a total finishes the leg. */
   const settling = useSettling(`${ready} ${finishing}`);
+  /** The whole pad waits when it has just appeared, or a double tap on Resume would throw a dart. */
+  const opening = useSettling(`${paused} ${correcting}`, true);
   const swapped = (action: () => void) => ({ 'aria-disabled': settling, onClick: () => settling || action() });
   const nextPlayer = nameOf(thrower(setup, leg.first, leg.turns.length + 1).player);
   const lastTurn = state.legs.flatMap((item) => item.turns).at(-1);
@@ -282,7 +284,7 @@ export function Scorer({
   );
   // A phone shows the ways to finish on this line, unless there's something to say.
   const strip = (
-    <div className={`strip ${status && telling ? 'telling' : ''} ${status ? 'saying' : ''}`}>
+    <div className={`strip ${status && telling ? 'telling' : ''}`}>
       <p role="status" className={phone && chips && !status ? 'unseen' : ''}>
         {status || (
           <span className="muted">
@@ -468,7 +470,7 @@ export function Scorer({
     const number = leg.turns.filter((turn) => turn.side === fixing.side).findIndex((turn) => turn.id === fixing.id) + 1;
     pad = (
       <>
-        <div className={`strip saying ${notice ? 'telling' : ''}`}>
+        <div className={`strip ${notice ? 'telling' : ''}`}>
           <p role="status">
             {status || `${nameOf(fixing.player)}, turn ${number}. It was ${fixing.bust ? 'a bust' : fixing.scored}.`}
           </p>
@@ -803,7 +805,7 @@ export function Scorer({
           {card(side === 0 ? 1 : 0)}
           {!phone && <History setup={setup} leg={leg} nameOf={nameOf} sheet />}
         </div>
-        <div className="pad">
+        <div className="pad" style={{ pointerEvents: opening ? 'none' : undefined }}>
           {device === 'landscape' && top}
           {!headed && (
             <h1 className="unseen">

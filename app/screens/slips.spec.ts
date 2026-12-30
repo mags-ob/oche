@@ -2,11 +2,10 @@ import type { Locator, Page } from '@playwright/test';
 import { add, begin, button, expect, row, score, slips, tap, test, total } from './helpers.ts';
 
 /** Two taps on the same spot, as a hurried finger does. The second lands on whatever is there by then. */
-const doubleTap = async (page: Page, target: Locator) => {
-  await expect(target).toHaveAttribute('aria-disabled', 'false');
+const doubleTap = async (page: Page, target: Locator, across = 0.5) => {
   const box = (await target.boundingBox())!;
-  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
-  await page.mouse.click(x, y);
+  const [x, y] = [box.x + box.width * across, box.y + box.height / 2];
+  await target.click({ position: { x: box.width * across, y: box.height / 2 } });
   await page.waitForTimeout(120);
   await page.mouse.click(x, y);
 };
@@ -41,6 +40,29 @@ for (const mode of ['Darts', 'Board', 'Cricket']) {
     await expect(page.locator('.throwing')).toContainText('Theo');
     await expect(page.locator('.filled')).toHaveCount(0);
     await expect(page.getByRole('heading')).toHaveText(/, Dana v Theo$/);
+  });
+}
+
+for (const mode of ['Total', 'Darts', 'Board']) {
+  test(`a double tap that opens scoring changes nothing, ${mode}`, async ({ page }) => {
+    const unchanged = async (...scores: [string, string]) => {
+      await page.waitForTimeout(500);
+      await expect(score(page, 0)).toHaveText(scores[0]);
+      await expect(score(page, 1)).toHaveText(scores[1]);
+      await expect(page.locator('.filled')).toHaveCount(0);
+    };
+    await begin(page, '501');
+    await total(page, 60, 45);
+    await tap(page, mode, 'Pause');
+    await doubleTap(page, button(page, 'Resume'));
+    await unchanged('441', '456');
+    await tap(page, 'Turns');
+    // Undo is under the left end.
+    await doubleTap(page, button(page, 'Back to scoring'), 0.05);
+    await unchanged('441', '456');
+    await tap(page, 'Pause', 'No contest, counts for nobody', 'Rematch');
+    await doubleTap(page, button(page, 'Theo'));
+    await unchanged('501', '501');
   });
 }
 

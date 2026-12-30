@@ -206,23 +206,25 @@ test('pausing stops the timer and scoring, and survives a reload', async ({ page
   await page.goto('/');
   await begin(page, '501');
   const time = page.getByRole('timer');
+  // The clock runs while the test taps, so it can be a second or two ahead.
   await page.clock.runFor(65_000);
-  await expect(time).toHaveText('1:05');
+  await expect(time).toHaveText(/^1:0[5-7]$/);
   await total(page, 60);
   await tap(page, 'Pause');
   await expect(page.getByRole('heading', { name: 'Paused' })).toBeVisible();
+  const stopped = (await time.textContent())!;
   await expect(page.locator('.calc')).toHaveCount(0);
   await page.keyboard.type('100');
   await page.keyboard.press('Enter');
   await page.clock.runFor(600_000);
   await page.reload();
-  await expect(time).toHaveText('1:05');
+  await expect(time).toHaveText(stopped);
   await expect(score(page, 1)).toHaveText('501');
   await tap(page, 'Leave the match running and see other screens');
   await expect(page.getByText('On this device, paused')).toBeVisible();
   await tap(page, 'Resume', 'Resume');
   await page.clock.runFor(55_000);
-  await expect(time).toHaveText('2:00');
+  await expect(time).toHaveText(/^2:0[0-4]$/);
   await tap(page, 'Pause', 'Theo forfeits');
   await expect(page.getByText('It took 2 minutes.')).toBeVisible();
   await tap(page, 'Undo stopping');
@@ -254,7 +256,10 @@ test('on the board, the bed under the finger is named, and sliding off cancels',
 test('a key counts when the finger slides off it, and only once', async ({ page }) => {
   await page.goto('/');
   await begin(page, '501');
-  const six = (await page.locator('.calc').getByRole('button', { name: '6', exact: true }).boundingBox())!;
+  const key = page.locator('.calc').getByRole('button', { name: '6', exact: true });
+  // Waits until scoring takes taps.
+  await key.click({ trial: true });
+  const six = (await key.boundingBox())!;
   await page.mouse.move(six.x + 10, six.y + 10);
   await page.mouse.down();
   await page.mouse.move(six.x + 10, six.y - 60);
