@@ -119,7 +119,12 @@ test('cricket shows each dart, waits for a confirm and finishes', async ({ page 
   await tap(page, /^Dart 3/, 'Triple 18', 'Confirm, Theo next');
   await tap(page, 'Single 20', 'Miss rest', 'Confirm, Dana next');
   await tap(page, 'Triple 17', 'Triple 16', 'Triple 15', 'Confirm, Theo next', 'Miss all', 'Confirm, Dana next');
-  await tap(page, 'Double bull', 'Single bull', 'Confirm and finish leg');
+  await tap(page, 'Double bull');
+  await expect(button(page, 'Dart 1, DBull, tap to change')).toHaveText('DBull');
+  await expect(button(page, 'Undo DBull')).toBeVisible();
+  await tap(page, 'Single bull');
+  await expect(button(page, 'Dart 2, Bull, tap to change')).toHaveText('Bull');
+  await tap(page, 'Confirm and finish leg');
   await expect(page.getByRole('heading')).toHaveText('Dana beat Theo 1–0');
   await expect(page.getByRole('row', { name: /Dana/ })).toContainText('7.00');
 });

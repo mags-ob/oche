@@ -38,7 +38,7 @@ const RINGS = [
   [3, 'Triple'],
 ] as const;
 const average = (points: number, darts: number) => threeDartAverage({ points, darts })?.toFixed(1) ?? '–';
-const shortName = (dart: Dart) => (dart.number === 25 ? (dart.ring === 2 ? 'DBull' : 'Bull') : dartName(dart));
+const cricketName = (dart: Dart) => (dart.number === 25 ? (dart.ring === 2 ? 'DBull' : 'Bull') : dartName(dart));
 
 const first = (name: string) => name.split(' ')[0]!;
 const add = (list: number[]) => list.reduce((total, value) => total + value, 0);
@@ -97,6 +97,7 @@ export function Scorer({
   const leg = state.legs.at(-1)!;
   const { side, player } = state.next!;
   const cricket = setup.game === 'cricket';
+  const named = cricket ? cricketName : dartName;
 
   const [text, setText] = useState('');
   const [changing, setChanging] = useState<number>();
@@ -312,14 +313,14 @@ export function Scorer({
             key={index}
             className={current ? 'current' : dart ? 'filled' : ''}
             disabled={!darts[index]}
-            aria-label={`Dart ${index + 1}${dart ? `, ${dartName(dart)}, tap to change` : current ? ', next' : ''}`}
+            aria-label={`Dart ${index + 1}${dart ? `, ${named(dart)}, tap to change` : current ? ', next' : ''}`}
             onClick={() => {
               setNotice('');
               setChanging(index);
             }}
           >
             <DartShape />
-            <span>{dart ? (cricket ? shortName(dart) : dartName(dart)) : index + 1}</span>
+            <span>{dart ? named(dart) : index + 1}</span>
           </button>
         );
       })}
@@ -348,7 +349,7 @@ export function Scorer({
       className="undo"
       aria-label={
         darts.length
-          ? `Undo ${dartName(darts.at(-1)!)}`
+          ? `Undo ${named(darts.at(-1)!)}`
           : lastTurn && !cricket
             ? `Undo ${lastTurn.bust ? 'bust' : lastTurn.scored}`
             : 'Undo'
