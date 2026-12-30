@@ -1,5 +1,5 @@
 import Database from 'better-sqlite3';
-import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, renameSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 export type Db = Database.Database;
@@ -11,6 +11,22 @@ export function openDb(file: string): Db {
   db.pragma('foreign_keys = ON');
   db.pragma('busy_timeout = 5000');
   return db;
+}
+
+const KEEP = 14;
+
+/** Copies the database into a folder, once a day, and keeps the newest copies. Safe while it's being used. */
+export async function backUp(db: Db, folder: string, day = new Date().toISOString().slice(0, 10)): Promise<void> {
+  mkdirSync(folder, { recursive: true });
+  const copies = () => readdirSync(folder).filter((file) => /^oche-\d{4}-\d\d-\d\d\.db$/.test(file));
+  const name = `oche-${day}.db`;
+  if (copies().includes(name)) return;
+  // Named last, so a copy that was cut short never looks finished.
+  const part = join(folder, 'unfinished');
+  rmSync(part, { force: true });
+  await db.backup(part);
+  renameSync(part, join(folder, name));
+  for (const old of copies().sort().slice(0, -KEEP)) rmSync(join(folder, old));
 }
 
 /** Names of the changes in a folder, in order. Each needs a way back. */

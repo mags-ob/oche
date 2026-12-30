@@ -23,7 +23,7 @@ The first manager uses a setup code from the server's log.
   tablet and server can then share the same scoring rules.
 - **Database:** SQLite, a single file inside the app. (Decided)
 - **Web server:** Caddy, for HTTPS
-- **Backups:** nightly, stored away from the server
+- **Backups:** daily, into a folder that the NAS copies to another device
 
 It runs on the home NAS (decided), using Docker Compose (decided). Each release is
 a ready-made image on GitHub; see [Put it on a NAS](../../README.md#put-it-on-a-nas).
@@ -63,4 +63,4 @@ Starting server: 2 CPU cores and 4 GB of memory.
 | A device dies | Anyone in the match, or a manager, takes over on another (decided for now). So can a shared tablet. Only unsynced turns are lost |
 | Two devices open one match | One controls it, and the other can only watch |
 | The public page gets busy | It's cached, so scoring isn't slowed |
-| The server is lost | Restore the last nightly backup; devices resend what they still hold |
+| The server is lost | Restore the last daily backup; devices resend what they still hold |

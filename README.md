@@ -43,8 +43,25 @@ It needs Docker with Compose. Keep it on your home network for now.
 2. Copy [compose.nas.yml](compose.nas.yml) to a folder on the NAS as `compose.yml`,
    with the version you want from
    [Releases](https://github.com/mags-ob/oche/releases).
-3. In that folder, run `docker compose up -d`, then open `http://<your NAS>:8080`.
-4. `docker compose logs oche` shows the setup code, and sign-in codes after that.
+3. In that folder, run `mkdir backups && sudo chown 1000 backups`, so Oche can save
+   its daily backups there.
+4. Run `docker compose up -d`, then open `http://<your NAS>:8080`.
+5. `docker compose logs oche` shows the setup code, and sign-in codes after that.
+
+### Back it up
+
+Oche copies its database into `backups` once a day and keeps the last 14 copies.
+Have the NAS copy that folder to another device too, because a copy on the same
+disk is lost with it. If a copy fails, the log says "Today's backup failed".
+
+To go back to one, run this with its date. Everything since then is lost, except
+matches that devices still hold:
+
+```
+docker compose down
+docker compose run --rm --no-deps -u root oche sh -c "rm -f /data/oche.db* && cp /data/backups/oche-DATE.db /data/oche.db && chown node:node /data/oche.db"
+docker compose up -d
+```
 
 ### Update it
 

@@ -6,9 +6,11 @@ services:
     restart: unless-stopped
     ports:
       # If something on the NAS already uses 8080, change the first number.
-      - "8080:8080"
+      - '8080:8080'
     volumes:
       - oche-data:/data
+      # A copy of the database for each day. Have the NAS copy this folder somewhere else too.
+      - ./backups:/data/backups
 
 volumes:
   oche-data:

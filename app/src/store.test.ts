@@ -1,6 +1,6 @@
-import type { MatchRecord } from '@oche/rules';
+import type { MatchRecord, SharedMatch } from '@oche/rules';
 import { expect, test, vi } from 'vitest';
-import { type Person, type Saved, asPicked, load, recentFirst, takeIn } from './store.ts';
+import { type Person, type Saved, asPicked, load, recentFirst, takeIn, thisDevice } from './store.ts';
 
 const match = (a: string, b: string): MatchRecord => ({
   id: `${a}${b}`,
@@ -39,6 +39,26 @@ test("a match between two people who were merged is left alone, so it doesn't br
   const next = takeIn(both, { players: [{ id: 'theo', name: 'Theo' }], merged: { guest: 'theo' } });
   expect(next.matches[0]!.setup.sides).toEqual([['guest'], ['theo']]);
   expect(next.people.some((person) => person.id === 'guest')).toBe(true);
+});
+
+test("a match this device lost part of comes back from the server, and nobody else's does", () => {
+  const people = [{ id: 'dana', name: 'Dana' }];
+  const from = (record: MatchRecord, revision: number, device = thisDevice().id): SharedMatch => ({
+    ...{ ...record, revision, turns: [{ id: `turn ${revision}`, total: 60 }] },
+    ...{ type: 'casual', device, updatedAt: record.startedAt, people },
+  });
+  const [mine, lost, theirs] = [match('guest', 'dana'), match('lost', 'dana'), match('theirs', 'dana')];
+  const now = { ...saved, entering: { [mine.id]: [], other: [] } };
+  const next = takeIn(now, { players: [], matches: [from(mine, 5), from(lost, 1), from(theirs, 9, 'another')] });
+  expect(next.matches.map(({ id, revision }) => [id, revision])).toEqual([
+    [mine.id, 5],
+    [lost.id, 1],
+  ]);
+  expect(next.matches[0]).not.toHaveProperty('device');
+  expect(next.entering).toEqual({ other: [] });
+  // The same or older changes nothing, so turns that haven't been sent are safe.
+  expect(takeIn(saved, { players: [], matches: [from(mine, 3)] })).toBe(saved);
+  expect(takeIn(saved, { players: [], matches: [from(mine, 2)] })).toBe(saved);
 });
 
 test('whoever played lately is offered first, then everyone else by name', () => {
