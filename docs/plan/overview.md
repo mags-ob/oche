@@ -38,7 +38,7 @@ Anything that can be filled in later must not block a game.
 3. Score on a signed-in phone or shared tablet at the board. The device creates
    the match.
 4. Offer public APIs that can feed a public page with stats and events.
-5. Be self-hostable, starting on a small cloud server and not on the home NAS.
+5. Be self-hostable, starting on the home NAS.
 
 Proposed:
 

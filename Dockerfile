@@ -1,4 +1,5 @@
-FROM node:24-slim AS build
+# Builds on the runner's own chip: nothing here is compiled for one, and SQLite comes with a copy for each.
+FROM --platform=$BUILDPLATFORM node:24-slim AS build
 WORKDIR /oche
 COPY package.json package-lock.json .npmrc ./
 COPY rules/package.json rules/
@@ -9,6 +10,7 @@ COPY . .
 RUN npm run build && npm prune --omit=dev
 
 FROM node:24-slim
+LABEL org.opencontainers.image.source=https://github.com/mags-ob/oche
 WORKDIR /oche
 ENV NODE_ENV=production HOST=0.0.0.0 OCHE_DB=/data/oche.db
 COPY --from=build /oche/package.json ./
