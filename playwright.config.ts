@@ -9,6 +9,7 @@ export default defineConfig({
   },
   projects: [
     { name: 'phone', use: { viewport: { width: 390, height: 780 } } },
+    { name: 'portrait', use: { viewport: { width: 820, height: 1180 } } },
     { name: 'tablet', use: { viewport: { width: 1180, height: 780 } } },
   ],
 });

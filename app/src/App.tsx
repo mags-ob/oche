@@ -12,7 +12,7 @@ import { Standings } from './Standings.tsx';
 import { type News, load, loadMe, newId, recentFirst, save, saveMe, stateOf, takeIn } from './store.ts';
 import { ask } from './server.ts';
 import { useSync } from './sync.ts';
-import { Icon } from './ui.tsx';
+import { Icon, useDevice } from './ui.tsx';
 import { useView } from './view.ts';
 
 const TABS = [
@@ -24,6 +24,7 @@ const TABS = [
 ] as const;
 
 export function App() {
+  useDevice();
   const [saved, setSaved] = useState(load);
   const [me, setMe] = useState(loadMe);
   const [stored, setStored] = useState(true);

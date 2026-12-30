@@ -1,4 +1,12 @@
-import { type MouseEvent, type PointerEvent, type ReactNode, useEffect, useRef, useState } from 'react';
+import {
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 
 const SHAPES = {
   play: (
@@ -82,6 +90,32 @@ export function TopBar({ left, title, right }: { left: ReactNode; title?: ReactN
 }
 
 export const sideClass = (side: 0 | 1) => (side === 0 ? 'side-a' : 'side-b');
+
+export type Device = 'phone' | 'portrait' | 'landscape';
+
+/** A phone is less than 600 pixels across its shorter side. Turning a tablet doesn't make it one. */
+export const deviceFor = (width: number, height: number): Device =>
+  Math.min(width, height) < 600 ? 'phone' : width > height ? 'landscape' : 'portrait';
+
+/** What the app is being used on. The page has it as a class too, for the styles. */
+export function useDevice(): Device {
+  const [device, setDevice] = useState(() => deviceFor(innerWidth, innerHeight));
+  useLayoutEffect(() => {
+    document.documentElement.className = device === 'phone' ? device : `${device} tablet`;
+  }, [device]);
+  useEffect(() => {
+    let width = innerWidth;
+    const change = () => {
+      // The keyboard on a tablet only takes height away, and that doesn't turn it into a phone.
+      if (innerWidth === width) return;
+      width = innerWidth;
+      setDevice(deviceFor(innerWidth, innerHeight));
+    };
+    addEventListener('resize', change);
+    return () => removeEventListener('resize', change);
+  }, []);
+  return device;
+}
 
 /** Whether there's room for things side by side. */
 export function useWide(): boolean {
