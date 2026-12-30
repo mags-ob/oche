@@ -172,14 +172,6 @@ svg.icon {
   font-weight: 600;
   padding: 0 4px;
 }
-.side-a {
-  background: #2f5d73;
-  color: #fbf8f0;
-}
-.side-b {
-  background: #ecd6a0;
-  color: #211c26;
-}
 
 #root {
   display: flex;
@@ -623,7 +615,6 @@ td.name {
   }
 }
 
-/* Additions for the real app */
 .narrow {
   max-width: 640px;
 }
@@ -647,14 +638,6 @@ td.name {
 .page .link {
   margin-top: 16px;
 }
-.live-score {
-  display: grid;
-  justify-items: end;
-  gap: 4px;
-}
-.live-score .num {
-  font-size: 2rem;
-}
 .row .refused {
   display: block;
   color: var(--on);
@@ -662,11 +645,7 @@ td.name {
 .spaced {
   margin-top: 12px;
 }
-.row .link {
-  margin-top: 0;
-}
-select {
-  width: 100%;
+.page select {
   max-width: 360px;
   display: block;
   margin: 16px 0 12px;
@@ -674,35 +653,8 @@ select {
 h1 + .segments {
   margin-top: 16px;
 }
-.standings {
-  margin-top: 12px;
-}
 .standings .name {
   overflow-wrap: anywhere;
-}
-.stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 0 32px;
-  margin: 16px 0 0;
-}
-.stats div {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line);
-}
-.stats dt {
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-.stats dd {
-  margin: 0;
-  font-weight: 600;
-  font-size: 1.25rem;
-  font-variant-numeric: tabular-nums;
 }
 .fields {
   display: grid;
@@ -711,11 +663,12 @@ h1 + .segments {
   align-items: end;
   margin-top: 8px;
 }
-.fields label {
+.fields label,
+.sign-in label {
   display: grid;
-  gap: 4px;
-  font-size: 0.875rem;
-  color: var(--muted);
+  gap: 6px;
+  font-size: 1rem;
+  font-weight: 600;
 }
 .fields input {
   color: var(--ink);
@@ -733,40 +686,8 @@ h1 + .segments {
   margin-top: 12px;
 }
 /* Stays in view, because the button that caused it may be far down the page. */
-.said {
-  position: sticky;
-  top: -20px;
-  z-index: 1;
-  padding: 12px;
-  border-radius: 12px;
-  background: var(--key);
-}
 .problem {
   color: #ffb8a8;
-}
-.sign-in-page {
-  max-width: 420px;
-  padding-top: 24px;
-}
-.sign-in {
-  display: grid;
-  gap: 16px;
-  margin-top: 12px;
-}
-.sign-in label {
-  display: grid;
-  gap: 4px;
-  color: var(--muted);
-}
-.sign-in input {
-  color: var(--ink);
-  font-size: 1.125rem;
-  min-height: 56px;
-}
-.fields select {
-  margin: 0;
-  max-width: none;
-  color: var(--ink);
 }
 .page .account {
   margin: 0;
@@ -785,20 +706,310 @@ h1 + .segments {
   border-radius: 12px;
   background: var(--card);
 }
-/* The row under the board keeps one height, so nothing above it moves when the turn is ready to confirm. */
-/* Short phones have a thinner line here, so the checkout has to fit inside it. */
+.page .fields select {
+  max-width: none;
+  margin: 0;
+}
+.sign-in-page {
+  max-width: 480px;
+  margin: auto;
+}
+.sign-in {
+  display: grid;
+  gap: 18px;
+  margin: 12px 0;
+}
+.sign-in .small {
+  font-weight: 400;
+  color: var(--muted);
+}
 
-/* Whose turn it is: a bigger, brighter card, and the line above the keys in the same color. */
+/* A list to pick from, beside what's picked. Only a landscape tablet has room for both. */
+.landscape .split {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 28px;
+  margin-top: 16px;
+}
+.list {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  margin-top: 16px;
+}
+.landscape .list {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  gap: 4px;
+  max-height: calc(100vh - 48px);
+  margin: 0;
+  overflow-y: auto;
+}
+.list button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 62px;
+  padding: 8px 14px;
+  text-align: left;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.landscape .list button {
+  min-height: 52px;
+  background: none;
+}
+.landscape .list [aria-current] {
+  background: var(--on);
+  color: var(--on-text);
+  font-weight: 800;
+}
+.list small {
+  display: block;
+  font-size: 1rem;
+  font-weight: 400;
+}
+.back {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 0 12px 0 0;
+  background: none;
+}
+/* The first heading lines up with the list beside it. */
+.landscape .split h2:first-child,
+.landscape .notice:empty + h2 {
+  margin-top: 0;
+}
+/* Stays in view, because the button that caused it may be far down the page. */
+.said {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--key);
+}
+.ask {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--card);
+}
+.ask strong {
+  font-size: 1.25rem;
+}
+.ask .pair {
+  margin-top: 10px;
+}
+.ask button,
+.taking button,
+.account-panel button,
+.live-about button {
+  background: var(--key);
+}
+.ask .danger {
+  background: var(--undo);
+}
+.row > .num {
+  font-size: 34px;
+  line-height: 1;
+}
 
-/* Bigger choices for 501 and 301. */
+/* Matches on now, with both scores in their colors */
+.live {
+  display: grid;
+  gap: 14px;
+}
+.landscape .live {
+  grid-template-columns: 1fr 1fr;
+}
+.live-match {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px 16px;
+  border-radius: 20px;
+  background: var(--card);
+}
+.live-about {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.live-about button {
+  flex: none;
+}
+.live-match .taking {
+  padding: 0;
+}
+.versus {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.versus > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 11px 13px 15px;
+  border-radius: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.versus .num {
+  font-size: 84px;
+}
+.phone .versus .num {
+  font-size: 60px;
+}
 
-/* The board: what's being aimed at stands out from everything else. */
+/* Who's ahead in the season */
+.leader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin: 16px 0;
+  padding: 18px 24px;
+  border-radius: 20px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.leader h2 {
+  margin: 0;
+  font-size: 2.375rem;
+}
+.leader > :last-child {
+  flex: none;
+  text-align: right;
+}
+.leader .num {
+  margin-top: 12px;
+  font-size: 84px;
+}
+.phone .leader {
+  padding: 14px 16px;
+}
+.phone .leader h2 {
+  font-size: 1.5625rem;
+}
+.phone .leader .num {
+  font-size: 58px;
+}
 
-/* An earlier turn is being fixed on the left, so scoring waits. */
+/* A player, in their color */
+.person {
+  margin-bottom: 14px;
+  padding: 18px 24px 22px;
+  border-radius: 20px;
+}
+.person-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.person h2 {
+  margin: 0;
+  font-size: 2.375rem;
+}
+.person button {
+  background: none;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.3fr;
+  gap: 14px;
+  margin-top: 16px;
+}
+.stats div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.stats dt {
+  font-weight: 600;
+  line-height: 1.25;
+}
+.stats dd {
+  font-size: 3rem;
+  font-weight: 800;
+  font-stretch: 80%;
+  line-height: 1.05;
+}
+.phone .person {
+  padding: 16px;
+}
+.phone .person h2 {
+  font-size: 1.6875rem;
+}
+.phone .stats {
+  grid-template-columns: 1fr 1fr;
+}
+.phone .stats dd {
+  font-size: 2.25rem;
+}
 
-/* Undo stays in the left third, whether the rest of the row is Confirm or not. */
-
-/* The whole cricket board fits on a short phone, so the bull is never under the bottom row. */
+/* Choosing colors */
+.color-choices {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+}
+.landscape .color-choices,
+.phone .color-choices {
+  grid-template-columns: repeat(3, 1fr);
+}
+.color-choices button {
+  display: grid;
+  gap: 6px;
+  padding: 0 0 4px;
+  background: none;
+  font-weight: 600;
+}
+.color-choices i {
+  display: grid;
+  place-items: center;
+  height: 58px;
+  border-radius: 12px;
+}
+.color-choices [aria-pressed='true'] {
+  font-weight: 800;
+}
+.color-choices [aria-pressed='true'] i {
+  box-shadow:
+    0 0 0 3px var(--ground),
+    0 0 0 6px var(--on);
+}
+.color-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 24px;
+}
+.color-actions button {
+  flex: 1;
+  min-height: 58px;
+}
+.color-actions .primary {
+  flex: 2;
+}
+.examples p {
+  margin: 14px 0 8px;
+  font-weight: 600;
+}
 
 /* The bar over a match, and over the steps before one */
 .top {

@@ -1,14 +1,16 @@
-import type { MatchRecord, Me } from '@oche/rules';
+import type { MatchRecord, Me, Person } from '@oche/rules';
 import { useState } from 'react';
 import { MatchRow, namesIn } from './MatchRow.tsx';
-import { type NameOf, stateOf } from './store.ts';
+import { type NameOf, colorsOf, gameName, lengthName, resultText, stateOf, teamName } from './store.ts';
 import type { Sync } from './sync.ts';
+import { Versus } from './ui.tsx';
 
 const HOUR = 60 * 60 * 1000;
 
 interface Props {
   /** Scored on this device. */
   matches: MatchRecord[];
+  people: Person[];
   nameOf: NameOf;
   me: Me | null;
   sync: Sync;
@@ -18,7 +20,7 @@ interface Props {
   onTakeOver: (id: string) => Promise<string | undefined>;
 }
 
-export function Matches({ matches, nameOf, me, sync, onNew, onResume, onTakeOver }: Props) {
+export function Matches({ matches, people, nameOf, me, sync, onNew, onResume, onTakeOver }: Props) {
   const [taking, setTaking] = useState<string>();
   const [problem, setProblem] = useState<string>();
   const canTake = (match: MatchRecord) =>
@@ -35,46 +37,29 @@ export function Matches({ matches, nameOf, me, sync, onNew, onResume, onTakeOver
     .map((item) => ({ ...item, state: stateOf(item.match) }))
     .sort((a, b) => b.match.startedAt.localeCompare(a.match.startedAt));
 
-  const row = ({ match, mine, names, state }: (typeof all)[number]) => {
+  const typed = ({ match, mine }: (typeof all)[number]) => (mine ? { ...match, type: sync.typeOf(match) } : match);
+  const refusal = ({ match, mine }: (typeof all)[number]) => {
+    const refused = mine && sync.refusal(match);
+    return refused && <span className="small refused">The server wouldn't take this one. {refused}</span>;
+  };
+
+  const card = (item: (typeof all)[number]) => {
+    const { match, mine, names, state } = item;
     const leg = state.legs.at(-1)!;
     const score = match.setup.game === 'cricket' ? leg.cricket.points : leg.left;
-    const refused = mine ? sync.refusal(match) : undefined;
+    const colors = colorsOf(match, people);
+    const { game, bestOf, sides } = match.setup;
     return (
-      <MatchRow
-        key={match.id}
-        match={mine ? { ...match, type: sync.typeOf(match) } : match}
-        state={state}
-        nameOf={names}
-        note={
-          <>
-            {!state.ending && (
-              <span className="small muted">
-                {mine ? 'On this device' : 'On another device'}
-                {match.clock?.pausedAt && ', paused'}
-              </span>
-            )}
-            {refused && <span className="small refused">The server wouldn't take this one. {refused}</span>}
-          </>
-        }
-      >
-        {!state.ending && (
-          <span className="live-score">
-            {match.setup.bestOf > 1 && <span className="small muted">Legs {state.legsWon.join('–')}</span>}
-            <span className="num">{score.join(' – ')}</span>
-          </span>
-        )}
-        {mine && !state.ending && <button onClick={() => onResume(match.id)}>Resume</button>}
-        {!mine && !state.ending && canTake(match) && taking !== match.id && (
-          <button
-            onClick={() => {
-              setProblem(undefined);
-              setTaking(match.id);
-            }}
-          >
-            Score here
-          </button>
-        )}
-        {!mine && !state.ending && taking === match.id && (
+      <section className="live-match" key={match.id}>
+        <h3 className="unseen">{resultText(match, state, names)}</h3>
+        <Versus
+          sides={sides.map((team, side) => ({
+            name: teamName(names, team),
+            color: colors[side as 0 | 1],
+            score: score[side as 0 | 1],
+          }))}
+        />
+        {taking === match.id ? (
           <div className="taking">
             <p>
               {problem ?? "Only do this if the other device can't carry on. Turns it hasn't sent yet will be lost."}
@@ -84,8 +69,30 @@ export function Matches({ matches, nameOf, me, sync, onNew, onResume, onTakeOver
               <button onClick={async () => setProblem(await onTakeOver(match.id))}>Move it to this device</button>
             </span>
           </div>
+        ) : (
+          <div className="live-about">
+            <p className="small muted">
+              {gameName(game)}, {lengthName(bestOf).toLowerCase()}, {typed(item).type ?? 'casual'}.
+              {bestOf > 1 && ` Legs ${state.legsWon.join('–')}.`}
+              <br />
+              {mine ? 'On this device' : 'On another device'}
+              {match.clock?.pausedAt && ', paused'}
+              {refusal(item)}
+            </p>
+            {mine && <button onClick={() => onResume(match.id)}>Resume</button>}
+            {!mine && canTake(match) && (
+              <button
+                onClick={() => {
+                  setProblem(undefined);
+                  setTaking(match.id);
+                }}
+              >
+                Score here
+              </button>
+            )}
+          </div>
         )}
-      </MatchRow>
+      </section>
     );
   };
 
@@ -108,15 +115,31 @@ export function Matches({ matches, nameOf, me, sync, onNew, onResume, onTakeOver
         </p>
       )}
       <h2>On now</h2>
-      {live.length ? live.map(row) : <p className="muted">No match right now. Start one from Play.</p>}
+      {live.length ? (
+        <div className="live">{live.map(card)}</div>
+      ) : (
+        <p className="muted">No match right now. Start one from Play.</p>
+      )}
       {quiet.length > 0 && (
         <>
           <h2>Left unfinished</h2>
-          {quiet.map(row)}
+          <div className="live">{quiet.map(card)}</div>
         </>
       )}
       <h2>Finished</h2>
-      {done.length ? done.map(row) : <p className="muted">Finished matches appear here.</p>}
+      {done.length ? (
+        done.map((item) => (
+          <MatchRow
+            key={item.match.id}
+            match={typed(item)}
+            state={item.state}
+            nameOf={item.names}
+            note={refusal(item)}
+          />
+        ))
+      ) : (
+        <p className="muted">Finished matches appear here.</p>
+      )}
     </>
   );
 }

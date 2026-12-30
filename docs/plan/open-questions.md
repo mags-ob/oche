@@ -10,43 +10,38 @@ None of these are decided. They come from how current darts apps score.
    that worth the extra tapping? It would allow stats on doubles and triples.
 2. Can anyone at the device fix an earlier turn in the current leg, or only undo
    the last one?
-3. Which numbers belong beside the score: darts thrown, last turn, leg average,
-   match average?
-4. Is a heatmap of where darts land worth adding later? It needs dart by dart
+3. Is a heatmap of where darts land worth adding later? It needs dart by dart
    entry, and exact positions need board taps or a camera.
 
 ## Scorer notes to revisit
 
-- **Cricket numbers that are closed** look greyed out, as if they can't be
-  tapped, but people still need to record a dart that hits one. They work today.
-  They need to look closed and still look like something to tap.
 - **Getting back to a finished match:** the link to undo the last result is
   useful, but shouldn't be the only way to a match's details.
 
 ## Needed before standings
 
-5. Are the tie-breakers and forfeit rules right? See [standings](standings.md).
+4. Are the tie-breakers and forfeit rules right? See [standings](standings.md).
 
 ## Needed before results emails
 
-6. Is it one email after each match, or one summary after each night? Proposed:
+5. Is it one email after each match, or one summary after each night? Proposed:
    one summary, and any member can opt out.
 
 ## Needed before going live
 
-7. Which service sends the sign-in emails? Until then, codes only show in the
+6. Which service sends the sign-in emails? Until then, codes only show in the
    server's log.
-8. Should people be able to sign up by themselves? For now, only someone a
+7. Should people be able to sign up by themselves? For now, only someone a
    manager has added can sign in.
 
 ## Can wait
 
-9. Which license, if the repository ever becomes public
-10. Which provider hosts the server
-11. What to do about players under 18 on a public page
+8. Which license, if the repository ever becomes public
+9. Which provider hosts the server
+10. What to do about players under 18 on a public page
 
 ## Ask managers after they've used it
 
-12. Is marking who's there workable as people come and go, or should players
+11. Is marking who's there workable as people come and go, or should players
    check in?
-13. Which should be selected first for generated matches: casual or season?
+12. Which should be selected first for generated matches: casual or season?

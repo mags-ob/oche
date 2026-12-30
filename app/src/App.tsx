@@ -137,6 +137,7 @@ export function App() {
     return shell(
       <Matches
         matches={mine}
+        people={saved.people}
         me={me}
         sync={sync}
         nameOf={nameOf}
@@ -177,9 +178,10 @@ export function App() {
   }
 
   if (tab === 'standings') return shell(<Standings seasons={saved.seasons} sync={sync} />);
-  if (tab === 'players') return shell(<Players sync={sync} player={player} onPlayer={setPlayer} />);
+  if (tab === 'players')
+    return shell(<Players me={me} device={device} sync={sync} player={player} onPlayer={setPlayer} />);
   if (tab === 'manage' && me?.kind === 'player' && me.manager)
-    return shell(<Manage seasons={saved.seasons} sync={sync} />);
+    return shell(<Manage device={device} seasons={saved.seasons} sync={sync} />);
 
   if (open && !view.another && sync.isTaken(open)) {
     return (

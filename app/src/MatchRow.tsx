@@ -23,13 +23,14 @@ export function MatchRow({ match, nameOf, state = stateOf(match), note, children
   return (
     <div className="row">
       <span>
-        {resultText(match, state, nameOf)} {legScore(state)}
+        {resultText(match, state, nameOf)}
         <span className="small muted">
           {gameName(match.setup.game)}, {lengthName(match.setup.bestOf).toLowerCase()}, {match.type ?? 'casual'}. {when}
           {lengthOf(match) && `, ${lengthOf(match)}`}
         </span>
         {note}
       </span>
+      {legScore(state) && <span className="num">{legScore(state)}</span>}
       {children}
     </div>
   );

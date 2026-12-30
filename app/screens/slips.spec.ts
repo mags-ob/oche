@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test';
-import { add, begin, button, expect, row, score, slips, tap, test, total } from './helpers.ts';
+import { add, begin, button, expect, score, slips, tap, test, total, live } from './helpers.ts';
 
 /** Two taps on the same spot, as a hurried finger does. The second lands on whatever is there by then. */
 const doubleTap = async (page: Page, target: Locator, across = 0.5) => {
@@ -168,8 +168,8 @@ test('another match can start while one is running, and both carry on', async ({
   await begin(page, '301', 'Jo', 'Jo');
   await total(page, 60);
   await tap(page, 'Leave the match running and see other screens');
-  await expect(row(page, 'Dana v Theo')).toContainText('401 – 501');
-  await row(page, 'Dana v Theo').getByRole('button', { name: 'Resume' }).click();
+  await expect(live(page, 'Dana v Theo')).toContainText('Dana 401Theo 501');
+  await live(page, 'Dana v Theo').getByRole('button', { name: 'Resume' }).click();
   await expect(page.getByRole('status')).toHaveText('Theo to throw');
 });
 

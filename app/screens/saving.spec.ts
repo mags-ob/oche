@@ -1,4 +1,4 @@
-import { type Oche, begin, button, expect, row, score, secondDevice, tap, test, total } from './helpers.ts';
+import { type Oche, begin, button, expect, row, score, secondDevice, tap, test, total, live } from './helpers.ts';
 
 const turnsSaved = (oche: Oche) => oche.db().prepare('SELECT count(*) FROM turns').pluck().get();
 /** Losing the connection logs errors in the browser. That's expected in these tests. */
@@ -19,12 +19,12 @@ test('another device sees the match as it happens, and only the first can score 
   const other = await secondDevice(browser, oche);
   await tap(other, 'Matches');
   await begin(page, '501');
-  await expect(row(other, 'Dana v Theo')).toContainText('501 – 501');
+  await expect(live(other, 'Dana v Theo')).toContainText('Dana 501Theo 501');
   await total(page, 100);
-  await expect(row(other, 'Dana v Theo')).toContainText('401 – 501');
+  await expect(live(other, 'Dana v Theo')).toContainText('Dana 401Theo 501');
   await tap(page, 'Undo 100');
-  await expect(row(other, 'Dana v Theo')).toContainText('501 – 501');
-  await expect(row(other, 'Dana v Theo')).toContainText('On another device');
+  await expect(live(other, 'Dana v Theo')).toContainText('Dana 501Theo 501');
+  await expect(live(other, 'Dana v Theo')).toContainText('On another device');
   await expect(button(other, 'Resume')).toHaveCount(0);
 
   await tap(page, 'Pause', 'Theo forfeits');
@@ -41,8 +41,8 @@ test('AC6: two devices score at the same time without mixing', async ({ page, br
   await tap(other, 'Triple 20', 'Miss rest', 'Confirm, Priya next');
   await total(page, 100);
   await tap(page, 'Leave the match running and see other screens');
-  await expect(row(page, 'Dana v Theo')).toContainText('341 – 456');
-  await expect(row(page, 'Dana v Priya')).toContainText('0 – 0');
+  await expect(live(page, 'Dana v Theo')).toContainText('Dana 341Theo 456');
+  await expect(live(page, 'Dana v Priya')).toContainText('Dana 0Priya 0');
 });
 
 test('names added on one device show up on the other, once', async ({ page, browser, oche }) => {
@@ -67,7 +67,7 @@ test('a match scored without a connection is sent when it comes back', async ({
   await tap(other, 'Matches');
   await begin(page, '301');
   await total(page, 180);
-  await expect(row(other, 'Dana v Theo')).toContainText('121 – 301');
+  await expect(live(other, 'Dana v Theo')).toContainText('Dana 121Theo 301');
 
   await context.setOffline(true);
   await total(page, 0, 81, 0);
@@ -77,11 +77,11 @@ test('a match scored without a connection is sent when it comes back', async ({
   await total(page, 40);
   await tap(page, '1');
   await expect(page.getByText("Saved on this device. It'll be sent when the connection is back.")).toBeVisible();
-  await expect(row(other, 'Dana v Theo')).toContainText('121 – 301');
+  await expect(live(other, 'Dana v Theo')).toContainText('Dana 121Theo 301');
 
   await context.setOffline(false);
   await expect(page.getByText('Saved.', { exact: true })).toBeVisible({ timeout: 10_000 });
-  await expect(row(other, 'Dana beat Theo 1–0')).toBeVisible();
+  await expect(row(other, /Dana beat Theo.*1–0/)).toBeVisible();
   expectLostConnection(problems);
 });
 

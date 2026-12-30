@@ -140,6 +140,29 @@ export async function secondDevice(browser: Browser, oche: Oche, who: Who = 'tab
 
 export const row = (page: Page, text: string | RegExp) => page.locator('.row', { hasText: text });
 
+/** A match that's on now, in the list of matches. */
+export const live = (page: Page, text: string) => page.locator('.live-match', { hasText: text });
+
+/** Opens a section of Manage, from anywhere with the main tabs. */
+export const manage = async (page: Page, section: string) => {
+  await tap(page, 'Manage');
+  const back = button(page, 'All sections');
+  if (await back.isVisible()) await back.click();
+  await page
+    .getByRole('group', { name: 'Sections' })
+    .getByRole('button', { name: new RegExp(`^${section} `) })
+    .click();
+};
+
+/** Opens someone's page, from Players. A landscape tablet lists everyone, and the rest have a menu. */
+export const openPlayer = async (page: Page, name: string) => {
+  await expect(page.getByRole('heading', { name: 'Players', exact: true })).toBeVisible();
+  const menu = page.getByRole('combobox', { name: 'Player', exact: true });
+  if (await menu.isVisible()) await menu.selectOption(name);
+  else
+    await page.getByRole('group', { name: 'Player', exact: true }).getByRole('button', { name, exact: true }).click();
+};
+
 /** Things cut off at the side, buttons too small to tap, and anything that makes the page scroll. */
 export const slips = (page: Page) =>
   page.evaluate(() => {

@@ -1,5 +1,17 @@
 import type { Page } from '@playwright/test';
-import { type Oche, add, button, expect, looksRight, tap, test, total } from './helpers.ts';
+import {
+  type Oche,
+  add,
+  button,
+  expect,
+  looksRight,
+  tap,
+  test,
+  total,
+  manage,
+  openPlayer,
+  secondDevice,
+} from './helpers.ts';
 
 /** Two players who both picked Claret, and one with other colors. */
 const players = (oche: Oche) => {
@@ -100,4 +112,126 @@ test('a cricket result shows marks and points, and stopping a match has no score
   await looksRight(page, 'cricket result');
   await page.screenshot({ path: info.outputPath('cricket.png') });
   await expect(button(page, 'Undo stopping')).toBeVisible();
+});
+
+test('AC2, AC3 and AC4: every other screen can be read and tapped', async ({ page, browser, oche }, info) => {
+  players(oche);
+  const shot = (name: string) => page.screenshot({ path: info.outputPath(`${name}.png`) });
+  const dana = await secondDevice(browser, oche, 'Dana');
+  await dana.setViewportSize(page.viewportSize()!);
+  page = dana;
+  await looksRight(page, 'play');
+  await manage(page, 'Season');
+  await looksRight(page, 'no season');
+  await page.getByLabel('Season name').fill('Winter');
+  await page.getByLabel('Matches before someone is ranked').fill('1');
+  await tap(page, 'Start season', 'Play');
+  await tap(page, 'Ann');
+  await options(page, 'Best of 3', 'Season');
+  await tap(page, '301', 'Throw for the bull', 'Dana');
+  await total(page, 180, 0, 81, 0, 40);
+  await tap(page, '1');
+  await total(page, 0, 180, 0, 81, 0, 40);
+  await tap(page, '1');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dana beat Ann 2–0');
+  await tap(page, 'New match', 'Cat Featherstonehaugh-Smythe');
+  await options(page, 'Best of 3');
+  await tap(page, '501', 'Throw for the bull', 'Dana');
+  await total(page, 100, 60);
+  await tap(page, 'Leave the match running and see other screens');
+  await looksRight(page, 'matches');
+  await shot('matches');
+  await tap(page, 'Standings');
+  await expect(page.locator('.leader')).toContainText('Leading');
+  await looksRight(page, 'standings');
+  await shot('standings');
+  await tap(page, 'Players');
+  for (const name of ['Dana', 'Cat Featherstonehaugh-Smythe']) {
+    await openPlayer(page, name);
+    await expect(page.locator('.stats')).toBeVisible();
+    await looksRight(page, name);
+    await shot(name);
+  }
+  await tap(page, 'Change colors');
+  await looksRight(page, 'colors');
+  await shot('colors');
+  await tap(page, 'Cancel');
+  for (const section of ['Season', 'Players', 'Guests', 'Matches', 'Devices', 'Managers']) {
+    await manage(page, section);
+    await looksRight(page, section);
+    await shot(`manage-${section}`);
+  }
+});
+
+test.describe('as a manager', () => {
+  test.use({ as: 'Dana' });
+
+  test('AC18 and AC20: new colors are for the next match, and a pair wears its first pick', async ({ page, oche }) => {
+    players(oche);
+    await page.goto('/');
+    await tap(page, 'Ann', '501', 'Throw for the bull', 'Dana');
+    const slate = await color(page, '.throwing');
+    await tap(page, 'Leave the match running and see other screens', 'Players');
+    await openPlayer(page, 'Dana');
+    await tap(page, 'Change colors', 'Claret', 'Sky', 'Save colors');
+    await expect(page.getByRole('status')).toHaveText('Colors saved. They start with the next match.');
+    await expect(page.locator('.person')).toHaveCSS('background-color', CLARET);
+    await tap(page, 'Matches', 'Resume');
+    expect(await color(page, '.throwing')).toBe(slate);
+
+    await tap(page, 'Leave the match running and see other screens', 'New match', 'Remove Dana');
+    await options(page, 'Doubles');
+    // Ann and Cat, then Dana and Bea. Ann and Dana both have Claret, and Dana's side was picked second.
+    await tap(page, 'Ann', 'Cat Featherstonehaugh-Smythe', 'Dana', 'Bea', 'Throw for the bull', 'Dana and Bea', 'Bea');
+    await tap(page, 'Start scoring');
+    await expect(page.locator('.throwing .name')).toHaveText(/^Bea/);
+    expect(await color(page, '.throwing')).toBe(SKY);
+  });
+
+  test('AC23 and AC24: Manage shows one section, and asks before what is hard to take back', async ({ page, oche }) => {
+    players(oche);
+    oche.db().prepare("UPDATE players SET manager = 1 WHERE name = 'Bea'").run();
+    await oche.signIn(await page.context().browser()!.newContext(), 'tablet');
+    await page.goto('/');
+    await manage(page, 'Devices');
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Signed-in devices', 'Shared tablets']);
+    const devices = () => oche.db().prepare('SELECT count(*) AS n FROM devices').get() as { n: number };
+    const before = devices();
+    await tap(page, 'Sign out Board 1');
+    await expect(page.getByRole('group', { name: 'Sign out Board 1?' })).toBeVisible();
+    await looksRight(page, 'asking');
+    await tap(page, 'Keep it signed in');
+    await expect(page.getByRole('group', { name: 'Sign out Board 1?' })).toHaveCount(0);
+    expect(devices()).toEqual(before);
+    await tap(page, 'Sign out Board 1', 'Sign it out');
+    await expect(button(page, 'Sign out Board 1')).toHaveCount(0);
+
+    await manage(page, 'Managers');
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText(['Managers', 'Add a manager']);
+    await tap(page, 'Remove Bea as a manager', 'Keep as manager');
+    const isManager = () => oche.db().prepare("SELECT manager FROM players WHERE name = 'Bea'").pluck().get();
+    expect(isManager()).toBe(1);
+    await tap(page, 'Remove Bea as a manager', 'Remove manager');
+    await expect(button(page, 'Remove Bea as a manager')).toHaveCount(0);
+    expect(isManager()).toBe(0);
+  });
+});
+
+test('AC21: only a player or a manager can change colors', async ({ page, browser, oche }) => {
+  players(oche);
+  await page.goto('/');
+  await tap(page, 'Players');
+  await openPlayer(page, 'Ann');
+  await expect(page.locator('.stats')).toBeVisible();
+  await expect(button(page, 'Change colors')).toHaveCount(0);
+
+  const dana = await secondDevice(browser, oche, 'Dana');
+  oche.db().prepare('UPDATE players SET manager = 0').run();
+  await dana.reload();
+  await tap(dana, 'Players');
+  await openPlayer(dana, 'Ann');
+  await expect(dana.locator('.stats')).toBeVisible();
+  await expect(button(dana, 'Change colors')).toHaveCount(0);
+  await openPlayer(dana, 'Dana');
+  await expect(button(dana, 'Change colors')).toBeVisible();
 });

@@ -15,8 +15,9 @@ Scoring rules never live here. They come from [rules](../rules/CONTEXT.md).
 | `src/Board.tsx`                        | The dartboard you can tap, which lights up a way to finish               |
 | `src/Result.tsx`, `src/Matches.tsx`    | A finished match, and the list of matches                                |
 | `src/Standings.tsx`, `src/Players.tsx` | Season standings, and a player's stats and matches                       |
+| `src/Colors.tsx`                       | Choosing a player's colors                                               |
 | `src/SignIn.tsx`, `src/Account.tsx`    | Setting up, signing in and signing out                                   |
-| `src/Manage.tsx`                       | Seasons, adding players, turning guests into players, correcting matches |
+| `src/Manage.tsx`                       | Seasons, players, guests, matches, devices and managers, one at a time   |
 | `src/MatchRow.tsx`                     | One match in a list                                                      |
 | `src/server.ts`                        | Asking the server for things                                             |
 | `src/entry.ts`                         | Typing totals and changing turns, without any screens                    |

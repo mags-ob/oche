@@ -41,6 +41,7 @@ const SHAPES = {
       <path d="m9 9 6 6M15 9l-6 6" />
     </>
   ),
+  check: <path d="m5 12 5 5 9-11" />,
   back: <path d="m15 5-7 7 7 7" />,
   mark1: <path d="M17 5 7 19" />,
   mark2: <path d="M17 5 7 19M7 5l10 14" />,
@@ -125,7 +126,16 @@ export const Swatch = ({ color }: { color: Color }) => (
   <i className="swatch" style={{ background: shade(color).fill }} />
 );
 
-export const sideClass = (side: 0 | 1) => (side === 0 ? 'side-a' : 'side-b');
+/** Both sides' scores, large and in their colors. */
+export const Versus = ({ sides }: { sides: { name: string; color: Color; score: number }[] }) => (
+  <div className="versus">
+    {sides.map(({ name, color, score }, side) => (
+      <div key={side} style={paint(color)}>
+        <span>{name}</span> <span className="num">{score}</span>
+      </div>
+    ))}
+  </div>
+);
 
 export type Device = 'phone' | 'portrait' | 'landscape';
 
