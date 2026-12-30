@@ -26,7 +26,7 @@ manager. Sign-in codes show up in the terminal too, until there's an email servi
 
 | Command | Does |
 | --- | --- |
-| `npm run check` | Everything that runs on each pull request: types, tests and a build |
+| `npm run check` | Types, tests and a build, which also run on each merge to `main` |
 | `npm test` | Just the quick tests |
 | `npm run test:screens` | Plays matches in a real browser. Run `npx playwright install chromium` once first |
 | `npm run dev:lan` | Like `npm run dev`, but tablets and phones on your Wi-Fi can open it too |
