@@ -396,55 +396,6 @@ svg.icon {
   .columns > div + div {
     margin-top: 12px;
   }
-  .cricket .strip {
-    min-height: 26px;
-  }
-  .cricket .card .num {
-    font-size: 3rem;
-  }
-  .cricket .card {
-    padding: 7px 12px;
-  }
-  .cricket .card dl {
-    margin: 0;
-  }
-  .cricket .card dl div {
-    display: flex;
-    gap: 8px;
-    align-items: baseline;
-  }
-  .cricket .pad {
-    gap: 5px;
-    padding: 6px 12px 4px;
-  }
-  .cricket .darts3 button {
-    min-height: 54px;
-    padding: 4px;
-  }
-  .cricket .darts3 .num {
-    font-size: 1.5rem;
-  }
-  .cricket .keys button {
-    min-height: 48px;
-  }
-}
-.top {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 8px;
-  flex: none;
-}
-.top button {
-  background: none;
-  padding: 0 10px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-.top p {
-  flex: 1;
-  text-align: center;
 }
 .bull {
   flex: 1;
@@ -531,522 +482,6 @@ svg.icon {
 .leads [aria-pressed='false'] {
   background: var(--card);
 }
-.scorer {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-rows: max-content minmax(max-content, 1fr);
-  overflow-y: auto;
-}
-.side-history {
-  display: none;
-}
-.cards {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  padding: 0 12px;
-}
-.card {
-  padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-  border-radius: 12px;
-  overflow: hidden;
-}
-.card.side-a {
-  background: var(--card);
-  color: var(--ink);
-}
-.card.side-b {
-  background: var(--card);
-  color: var(--ink);
-}
-.card.throwing.side-a {
-  background: #2f5d73;
-  color: #fff;
-}
-.card.throwing.side-b {
-  background: #ecd6a0;
-  color: #211c26;
-}
-.card-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  align-items: flex-start;
-}
-.card b {
-  font-weight: 600;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
-}
-.tag {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  min-height: 20px;
-  line-height: 20px;
-}
-.legs {
-  display: flex;
-  gap: 4px;
-  padding-top: 4px;
-}
-.legs i {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  border: 2px solid currentColor;
-}
-.legs .won {
-  background: currentColor;
-}
-.card .num {
-  font-size: 4.5rem;
-  margin: 2px 0 6px;
-}
-.card dl {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  margin: 6px 0 0;
-}
-.card dl div:last-child:not(:first-child) {
-  text-align: right;
-}
-.card dt {
-  font-size: 0.8125rem;
-  line-height: 1.2;
-}
-.card dd {
-  margin: 0;
-  font-weight: 600;
-  font-size: 1.125rem;
-}
-.card.flash {
-  animation: from-right 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-}
-@keyframes from-right {
-  from {
-    clip-path: inset(0 0 0 100%);
-  }
-}
-.card.side-a.flash {
-  animation-name: from-left;
-}
-@keyframes from-left {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-}
-.checkout {
-  display: flex;
-  gap: 4px;
-}
-.checkout span {
-  background: var(--key);
-  border-radius: 6px;
-  padding: 4px 9px;
-  font-weight: 600;
-}
-.strip {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  min-height: 32px;
-  font-weight: 600;
-}
-.strip.hot p {
-  color: var(--on);
-}
-.slots {
-  display: grid;
-  grid-template-columns: repeat(3, 46px);
-  gap: 4px;
-}
-.slots button {
-  min-height: 44px;
-  padding: 0;
-  border-radius: 6px;
-  border: 1px dashed var(--line);
-  background: none;
-  color: var(--muted);
-  font-size: 0.9375rem;
-}
-.slots .filled {
-  border: 0;
-  background: var(--on);
-  color: var(--on-text);
-}
-.slots .current {
-  border: 2px solid var(--on);
-  color: var(--on);
-}
-.foot {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  gap: 8px;
-}
-.foot button {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  background: var(--card);
-}
-.history {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  min-height: 0;
-}
-.history table {
-  border-collapse: separate;
-  border-spacing: 0;
-}
-.history th {
-  position: sticky;
-  top: 0;
-  background: var(--ground);
-  z-index: 1;
-  padding: 4px 8px 8px;
-}
-.history th,
-.history td {
-  text-align: center;
-  width: 23%;
-}
-.history td {
-  padding: 9px 8px;
-  font-size: 1.125rem;
-}
-.history .turn-number {
-  width: 8%;
-  color: var(--muted);
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-.history .scored,
-.history .scored {
-  font-weight: 600;
-  font-size: 1.25rem;
-}
-.history .remaining {
-  color: var(--muted);
-}
-.history .busted {
-  color: #ffb8a8;
-}
-.history .ton {
-  color: var(--on);
-}
-.history tbody tr:first-child td {
-  background: var(--card);
-}
-.history button {
-  width: 100%;
-  min-height: 44px;
-  padding: 0;
-  background: var(--key);
-  color: inherit;
-}
-.history td:has(button) {
-  padding: 4px;
-}
-.versus {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  text-align: center;
-}
-.scorer.fixing {
-  grid-template-rows: max-content minmax(0, 1fr);
-  overflow: hidden;
-}
-.fixing .history {
-  flex: 1;
-}
-.darts3 {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-.darts3 button {
-  min-height: 62px;
-  padding: 6px;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 3px;
-  border: 2px dashed var(--line);
-  background: none;
-  color: var(--muted);
-}
-.darts3 small {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  line-height: 1;
-}
-.darts3 .num {
-  font-size: 1.75rem;
-}
-.darts3 .filled {
-  border: 2px solid #fff;
-  background: var(--on);
-  color: var(--on-text);
-}
-.darts3 .current {
-  border: 3px solid var(--on);
-  color: var(--on);
-  background: var(--card);
-}
-.hint {
-  font-weight: 600;
-  font-size: 0.9375rem;
-  text-align: center;
-}
-.targets.off button,
-.five.off button,
-.extras.off button,
-.board-wrap.off {
-  opacity: 0.4;
-}
-.span2 {
-  grid-column: span 2;
-}
-.keys.calc {
-  grid-template-columns: repeat(4, 1fr);
-}
-.calc .operator {
-  background: var(--card);
-}
-.calc .span3 {
-  grid-column: span 3;
-}
-.confirm {
-  position: sticky;
-  bottom: 0;
-  background: var(--ground);
-  padding: 4px 0;
-}
-.board-wrap {
-  min-height: 264px;
-  position: relative;
-}
-.board {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.board [data-dart] {
-  cursor: pointer;
-}
-.board path {
-  stroke: #8a8f8c;
-  stroke-width: 0.6;
-}
-.board [data-dart]:active {
-  filter: brightness(1.5);
-}
-.pad {
-  padding: 2px 12px 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-height: 0;
-}
-.pad > button {
-  flex: none;
-}
-.pad .fill {
-  flex: 1;
-  grid-auto-rows: minmax(44px, 1fr);
-}
-.pad .fill button {
-  min-height: 44px;
-}
-.pad .fill + .keys button {
-  min-height: 48px;
-}
-.five {
-  grid-template-columns: repeat(5, 1fr) !important;
-  gap: 6px !important;
-}
-.pad .board-wrap {
-  flex: 1;
-}
-.keys {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-.keys button {
-  font-size: 1.625rem;
-  min-height: 58px;
-  display: grid;
-  place-items: center;
-}
-.keys .quick {
-  font-size: 1rem;
-  min-height: 44px;
-  background: var(--card);
-  padding: 0;
-}
-.six {
-  grid-template-columns: repeat(6, 1fr);
-  gap: 6px;
-}
-.keys .go {
-  background: var(--on);
-  color: var(--on-text);
-  font-size: 1.25rem;
-}
-.keys .word {
-  font-size: 1rem;
-}
-.entry {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  min-height: 50px;
-}
-.entry .segments {
-  flex: 1;
-  max-width: 250px;
-}
-.entry .num {
-  font-size: 3rem;
-}
-.entry p {
-  font-weight: 600;
-}
-.targets {
-  display: grid;
-  gap: 6px;
-  flex: 1;
-  grid-auto-rows: minmax(46px, 1fr);
-}
-.target {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 46px 60px 46px minmax(0, 1fr);
-  gap: 5px;
-  align-items: stretch;
-}
-.targets button {
-  min-height: 46px;
-  padding: 0;
-  font-size: 1.25rem;
-  background: var(--card);
-  color: var(--ink);
-}
-.targets .num {
-  font-size: 1.625rem;
-  background: var(--key);
-  color: var(--ink);
-}
-.marks {
-  container-type: size;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  transition: background 0.15s;
-}
-.targets svg {
-  width: min(80cqh, 80cqw);
-  height: min(80cqh, 80cqw);
-  stroke-width: 2.75;
-}
-.target.dead button {
-  opacity: 0.4;
-}
-.marks-a {
-  background: var(--card);
-  color: #ffb8a8;
-}
-.marks-b {
-  background: var(--card);
-  color: var(--on);
-}
-.marks-a.mine {
-  background: var(--key);
-  color: var(--ink);
-}
-.marks-b.mine {
-  background: var(--key);
-  color: var(--ink);
-}
-.marks-a.closed {
-  background: #2f5d73;
-  color: #fff;
-}
-.marks-b.closed {
-  background: #ecd6a0;
-  color: #211c26;
-}
-@media (min-width: 820px) {
-  .scorer {
-    grid-template: minmax(0, 1fr) / minmax(0, 1.3fr) minmax(380px, 1fr);
-  }
-  .scores {
-    display: flex;
-    flex-direction: column;
-    padding-bottom: 16px;
-    min-height: 0;
-  }
-  .cards {
-    padding: 0 0 0 16px;
-    gap: 12px;
-  }
-  .card {
-    padding: 18px 20px;
-  }
-  .card b {
-    font-size: 1.375rem;
-  }
-  .tag {
-    font-size: 1rem;
-    min-height: 24px;
-  }
-  .card .num {
-    font-size: clamp(7rem, 14vw, 11rem);
-    margin: 12px 0;
-  }
-  .card dt,
-  .card .small {
-    font-size: 1rem;
-  }
-  .card dd {
-    font-size: 1.5rem;
-  }
-  .side-history {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-height: 0;
-    padding: 16px 0 0 16px;
-  }
-  .side-history .history {
-    flex: 1;
-  }
-  .fixing .pad {
-    padding-top: 8px;
-  }
-  .darts3 button {
-    min-height: 84px;
-  }
-  .darts3 .num {
-    font-size: 2.5rem;
-  }
-  .pad {
-    padding: 0 20px 16px;
-    min-height: 0;
-  }
-  .board-wrap {
-    min-height: 0;
-  }
-}
 .result {
   padding: 32px 16px;
 }
@@ -1093,103 +528,6 @@ td.name {
 .row .muted {
   display: block;
 }
-
-@media (max-width: 819px) and (max-height: 760px) {
-  .card .num {
-    font-size: 3.25rem;
-  }
-  .card > .small,
-  .scorer .card dl {
-    display: none;
-  }
-  .card {
-    padding: 7px 12px;
-  }
-  .pad {
-    gap: 6px;
-  }
-  .strip {
-    min-height: 30px;
-  }
-  .board-wrap {
-    min-height: 230px;
-  }
-  .keys {
-    gap: 6px;
-  }
-}
-@media (max-width: 819px) and (max-height: 690px) {
-  .top button {
-    min-height: 44px;
-  }
-  .strip {
-    min-height: 26px;
-  }
-}
-@media (min-width: 820px) {
-  .cricket .scorer {
-    grid-template: max-content minmax(max-content, 1fr) / minmax(0, 1fr);
-  }
-  .cricket .scores {
-    padding: 0;
-  }
-  .cricket .cards {
-    padding: 0 20px;
-    gap: 12px;
-  }
-  .cricket .card {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    padding: 12px 20px;
-  }
-  .cricket .card .num {
-    font-size: 5.5rem;
-    margin: 0;
-    grid-column: 2;
-    grid-row: 1/4;
-  }
-  .cricket .card .card-head {
-    grid-row: 1;
-    justify-content: flex-start;
-    gap: 16px;
-  }
-  .cricket .card .tag {
-    grid-row: 2;
-  }
-  .cricket .card dl {
-    grid-row: 3;
-    margin: 0;
-  }
-  .cricket .card dl div {
-    display: flex;
-    gap: 10px;
-    align-items: baseline;
-  }
-  .cricket .pad {
-    padding: 10px 20px 12px;
-  }
-  .cricket .darts3 button {
-    min-height: 64px;
-    padding: 4px;
-  }
-  .cricket .darts3 .num {
-    font-size: 2rem;
-  }
-  .cricket .target {
-    grid-template-columns: minmax(0, 1fr) 72px 96px 72px minmax(0, 1fr);
-    gap: 8px;
-  }
-  .cricket .targets .num {
-    font-size: 2.25rem;
-  }
-  .cricket .confirm {
-    grid-template-columns: repeat(3, 1fr);
-  }
-  .cricket .confirm button {
-    min-height: 56px;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;
@@ -1198,23 +536,12 @@ td.name {
 }
 
 /* Additions for the real app */
-.top-space {
-  width: 44px;
-}
 .narrow {
   max-width: 640px;
 }
 .bull-title {
   text-align: center;
   padding: 0 16px 14px;
-}
-.board text {
-  fill: #fff;
-  font-size: 12px;
-  font-weight: 600;
-  text-anchor: middle;
-  dominant-baseline: central;
-  pointer-events: none;
 }
 .no-winner {
   background: var(--key);
@@ -1227,16 +554,8 @@ td.name {
 .actions button {
   min-height: 56px;
 }
-.history-empty {
-  padding: 12px;
-  text-align: center;
-}
 .page .link {
   margin-top: 16px;
-}
-.foot button {
-  padding: 0 8px;
-  white-space: nowrap;
 }
 .live-score {
   display: grid;
@@ -1377,312 +696,1021 @@ h1 + .segments {
   background: var(--card);
 }
 /* The row under the board keeps one height, so nothing above it moves when the turn is ready to confirm. */
-.steady {
-  height: 58px;
-  padding: 0;
-  flex: none;
-}
-.steady button {
-  min-height: 0;
-  height: 100%;
-}
 /* Short phones have a thinner line here, so the checkout has to fit inside it. */
-@media (max-width: 819px) and (max-height: 760px) {
-  .checkout span {
-    padding: 1px 9px;
-  }
+
+/* Whose turn it is: a bigger, brighter card, and the line above the keys in the same color. */
+
+/* Bigger choices for 501 and 301. */
+
+/* The board: what's being aimed at stands out from everything else. */
+
+/* An earlier turn is being fixed on the left, so scoring waits. */
+
+/* Undo stays in the left third, whether the rest of the row is Confirm or not. */
+
+/* The whole cricket board fits on a short phone, so the bull is never under the bottom row. */
+
+/* The bar over a match, and over the steps before one */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 48px;
+  flex: none;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+.top button {
+  background: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 48px;
+  padding: 0 10px;
+}
+.top-space {
+  width: 60px;
+}
+.phone .top {
+  height: 44px;
+  font-size: 0.9375rem;
 }
 
-.scorer {
+/* Scoring: one layout for every way of entering a turn. The scores and history go on the left of a
+   landscape tablet, on top of a portrait one, and a phone has no room for the history. */
+.scoring {
+  --gap: 8px;
+  overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+}
+.scorer {
+  flex: 1;
+  display: flex;
+  gap: 12px;
+}
+.scores {
+  flex: none;
+}
+.pad {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.landscape .scorer {
+  gap: 22px;
+  padding: 0 20px 16px;
+}
+.landscape .scores {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 404px;
+  padding-top: 14px;
+}
+.portrait .scorer {
+  flex-direction: column;
+  padding: 0 20px 16px;
+}
+.portrait .scores {
+  display: grid;
+  grid-template: auto auto / 424px 1fr;
+  gap: 12px;
+}
+.portrait .scores .history {
+  grid-area: 1 / 2 / 3 / 3;
+  height: 0;
+  min-height: 100%;
+}
+
+/* Whose turn it is: the only place the background fills with a player's color. */
+.card {
+  flex: none;
+  border-radius: 20px;
+  background: var(--card);
+}
+.card.throwing {
+  background: var(--now);
+  color: var(--now-text);
+}
+.card.passed {
+  animation: pass 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes pass {
+  from {
+    clip-path: inset(0 100% 0 0 round 20px);
+  }
+  to {
+    clip-path: inset(0 round 20px);
+  }
+}
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.legs {
+  flex: none;
+  font-size: 1rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.name {
+  overflow-wrap: anywhere;
+}
+.throwing .name {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.throwing .name.long {
+  font-size: 1.5rem;
+}
+.throwing .legs {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.partner {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.waiting .name {
+  background: var(--next);
+  color: var(--next-text);
+  border-radius: 8px;
+  padding: 1px 9px;
+  font-weight: 700;
+}
+.card .num {
+  display: block;
+}
+.card dl {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+.card dt {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.card dd {
+  font-size: 2.125rem;
+  font-weight: 800;
+  font-stretch: 80%;
+  line-height: 1.08;
+}
+.tablet .throwing {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  padding: 14px 20px 18px;
+}
+.tablet .throwing .card-head {
+  grid-column: span 2;
+  min-height: 62px;
+}
+.tablet .throwing .num {
+  font-size: 13.125rem;
+  margin-left: -6px;
+}
+.tablet .throwing .num.three {
+  font-size: 11.125rem;
+  line-height: 0.897;
+}
+.tablet .throwing dl {
+  display: grid;
+  gap: 10px;
+}
+.tablet .throwing dd {
+  font-size: 2.75rem;
+}
+.finish {
+  grid-column: span 2;
+  height: 74px;
+  margin-top: 14px;
+  font-weight: 600;
+}
+.finish p {
+  margin-bottom: 4px;
+  line-height: 1.3;
+}
+.tablet .waiting {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 6px 18px;
+  padding: 12px 20px;
+}
+.tablet .waiting .card-head {
+  justify-content: flex-start;
+  font-size: 1.25rem;
+}
+.tablet .waiting .num {
+  grid-area: 1 / 2 / 3 / 3;
+  font-size: 6.125rem;
+}
+.tablet .waiting dl {
+  justify-content: flex-start;
+  gap: 24px;
+}
+
+/* A shorter portrait tablet: the waiting side goes above the history, so the board stays big. */
+@media (max-height: 1099px) {
+  .portrait .scores {
+    grid-template: auto 1fr / 404px 1fr;
+  }
+  .portrait .throwing {
+    grid-row: 1 / 3;
+  }
+  .portrait .scores .history {
+    grid-area: 2 / 2;
+  }
+  .portrait .waiting {
+    padding: 10px 14px;
+  }
+  .portrait .waiting .num {
+    font-size: 4.75rem;
+  }
+  .portrait .waiting dl {
+    gap: 12px;
+  }
+  .portrait .waiting dt {
+    font-size: 0.875rem;
+  }
+  .portrait .waiting dd {
+    font-size: 1.625rem;
+  }
+  .portrait .typed {
+    font-size: 4.5rem;
+  }
+}
+/* A narrow one has no room for a wide left column. */
+@media (max-width: 767px) {
+  .portrait .scores {
+    grid-template-columns: 316px 1fr;
+  }
+  .portrait .throwing .num {
+    font-size: 9rem;
+  }
+  .portrait .throwing .num.three {
+    font-size: 8rem;
+  }
+  .portrait .throwing dd {
+    font-size: 2rem;
+  }
+  .portrait .calc .delete {
+    gap: 0;
+    font-size: 0.875rem;
+  }
+  .portrait .calc .delete svg {
+    width: 22px;
+    height: 22px;
+  }
+  .portrait .waiting {
+    grid-template-columns: 1fr;
+  }
+  .portrait .waiting .num {
+    grid-area: auto;
+  }
+}
+
+/* Ways to finish */
+.ways {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.ways button {
+  background: none;
+  box-shadow: inset 0 0 0 2px currentColor;
+  font-size: 1.375rem;
+  font-weight: 800;
+  font-stretch: 78%;
+  padding: 0 2px;
+  white-space: nowrap;
+}
+.ways .long {
+  font-size: 1.1875rem;
+  font-stretch: 66%;
+}
+.ways [aria-pressed='true'] {
+  background: var(--now-text);
+  color: var(--now);
+  box-shadow: none;
+}
+.pad .ways [aria-pressed='true'] {
+  background: var(--on);
+  color: var(--on-text);
+}
+
+/* The turns in a leg. History.tsx needs to know how tall a row and the headings are. */
+.history {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--card);
+  border-radius: 20px;
+}
+.history table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  text-align: center;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.history th,
+.history td {
+  text-align: center;
+  padding: 0;
+}
+.history th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 32px;
+  border: 0;
+  background: var(--a);
+  color: var(--a-text);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.history .turn-number ~ th {
+  background: var(--b);
+  color: var(--b-text);
+}
+.history td {
+  height: 38px;
+  border-bottom: 1px solid var(--line);
+}
+.history .turn-number {
+  width: 34px;
+  background: var(--ground);
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.history s {
+  color: #aeb6bb;
+  font-weight: 500;
+}
+.history .high {
+  font-weight: 900;
+}
+.history button {
+  width: calc(100% - 8px);
+  min-height: 44px;
+  padding: 0;
+  background: var(--key);
+}
+.history td:has(button) {
+  height: 52px;
+}
+
+/* What the turn needs to say */
+.strip {
+  flex: none;
+  display: grid;
+  align-items: center;
+  min-height: 34px;
+  border-radius: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.tablet .strip {
+  text-align: center;
+}
+.strip.telling {
+  background: var(--now);
+  color: var(--now-text);
+  padding: 0 12px;
+}
+.unseen {
+  position: absolute;
+  clip-path: inset(50%);
+}
+.entry {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.entry .segments {
+  flex: 1;
+}
+.tablet .modes {
+  flex: 0 1 380px;
+  margin: 0 auto;
+}
+.typed {
+  flex: none;
+  text-align: center;
+  font-size: 6rem;
+  padding: 10px 0 14px;
+}
+.typed.nothing {
+  color: #aeb6bb;
+}
+
+.keys {
+  display: grid;
+  gap: var(--gap);
 }
 .keys button,
 .targets button,
 .board-press {
   touch-action: none;
 }
-
-/* Whose turn it is: a bigger, brighter card, and the line above the keys in the same color. */
-.cards {
-  transition: grid-template-columns 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+.keys button {
+  background: var(--key);
+  font-stretch: 80%;
+  padding: 0;
+  min-height: 44px;
 }
-.cards.first {
-  grid-template-columns: 1.4fr 1fr;
+.calc,
+.numbers {
+  flex: 1;
+  grid-auto-rows: minmax(44px, 1fr);
 }
-.cards.second {
-  grid-template-columns: 1fr 1.4fr;
+.calc {
+  grid-template-columns: repeat(4, 1fr);
 }
-.card.throwing {
-  box-shadow: inset 0 0 0 4px #fff;
+.calc button {
+  font-size: 2.5rem;
 }
-.card.throwing .tag {
-  font-size: 1rem;
+.calc button:last-child {
+  grid-column: span 4;
 }
-.card:not(.throwing) b {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.calc .operator {
+  background: var(--card);
 }
-.card .num {
-  font-size: 5.25rem;
-}
-.card:not(.throwing) .num {
-  font-size: 3.5rem;
-}
-.strip.side-a,
-.strip.side-b,
-.hint.side-a,
-.hint.side-b {
-  padding: 0 12px;
-  border-radius: 8px;
-  min-height: 40px;
-  font-size: 1.0625rem;
-}
-.hint.side-a,
-.hint.side-b {
+/* Its own color, because Undo takes back a turn and this only takes back a digit. */
+.calc .delete {
+  background: var(--delete);
   display: grid;
   place-items: center;
+  align-content: center;
+  gap: 3px;
+  font-size: 1.0625rem;
+  font-stretch: 100%;
 }
-.strip.side-a .muted,
-.strip.side-b .muted {
-  color: inherit;
+.calc .delete svg {
+  width: 32px;
+  height: 32px;
 }
-.checkout span {
-  color: var(--ink);
-  font-size: 1rem;
+.quick {
+  flex: none;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
 }
-.time {
-  font-weight: 600;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-  margin-left: 6px;
+.quick button {
+  background: var(--card);
+  font-size: 1.1875rem;
+  font-stretch: 100%;
+  min-height: 48px;
+}
+.numbers {
+  grid-template-columns: repeat(10, 1fr);
+}
+.numbers button {
+  grid-column: span 2;
+  font-size: 2.25rem;
+}
+.numbers .wide {
+  grid-column: span 5;
+}
+.numbers.off button,
+.targets.off button {
+  opacity: 0.45;
 }
 
-/* Bigger choices for 501 and 301. */
-.rings button {
-  min-height: 52px;
-  font-size: 1.125rem;
+/* The bottom row stays where it is, whatever is above it. */
+.scoring .actions {
+  flex: none;
+  display: flex;
+  gap: 8px;
 }
-.five button {
-  font-size: 2rem;
-  padding: 0;
+.scoring .actions button {
+  min-height: 66px;
+  padding: 0 6px;
 }
-.extras button.word {
-  font-size: 1.25rem;
+.scoring .actions button:not(.go, .enter, .slots *) {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  width: 86px;
+  flex: none;
+  font-size: 1rem;
 }
-.calc button.num {
-  font-size: 2.125rem;
+.undo {
+  background: var(--undo);
 }
-.keys .quick {
+.miss {
+  background: var(--miss);
+}
+.turns {
+  background: var(--turns);
+}
+.go {
+  background: var(--on);
+  color: var(--on-text);
+  font-weight: 800;
+}
+.actions .enter {
+  flex: 1;
+  font-size: 1.5rem;
+}
+.enter[aria-disabled='true'] {
+  color: var(--muted);
+}
+.actions .confirm {
+  flex: none;
+  width: 180px;
   font-size: 1.25rem;
 }
 .slots {
-  grid-template-columns: repeat(3, 50px);
+  flex: 1;
+  display: flex;
+  gap: 8px;
 }
 .slots button {
-  min-height: 50px;
-  font-size: 1.125rem;
-  font-weight: 600;
+  flex: 1;
+  position: relative;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  opacity: 1;
+  font-size: 1.75rem;
+  font-weight: 800;
+  font-stretch: 80%;
 }
-.entry .segments button {
-  padding: 0 4px;
+.slots svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 82%;
+  height: 100%;
+  color: #485157;
+}
+.slots span {
+  position: relative;
+}
+.slots .filled {
+  background: var(--on);
+  color: var(--on-text);
+}
+.slots .filled svg {
+  color: #c9d3d2;
+}
+.slots .current {
+  background: var(--ground);
+  box-shadow: inset 0 0 0 3px var(--on);
+}
+.slots .current svg {
+  color: #59636a;
 }
 
 /* The board: what's being aimed at stands out from everything else. */
+.board-wrap {
+  flex: 1;
+  position: relative;
+}
 .board-press {
   position: absolute;
   inset: 0;
   cursor: pointer;
 }
-.board path,
-.board circle {
+.board {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.board text {
+  fill: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+.board [data-dart] {
   transition: opacity 0.1s;
 }
 .board .thrown {
-  fill: var(--thrown, #fff);
-  stroke: #fff;
-  stroke-width: 2;
+  fill: var(--on);
 }
 .aiming .board [data-dart]:not(.aimed) {
   opacity: 0.45;
 }
 .board .aimed {
   fill: #fff;
-  stroke: #fff;
-  stroke-width: 3;
 }
-.board [data-dart]:active {
-  filter: none;
+.way {
+  pointer-events: none;
+}
+.way path {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 2.5;
+}
+.way rect {
+  fill: #fff;
+}
+.way text {
+  fill: #1f2326;
+  font-size: 12px;
+}
+.board-wrap.off {
+  pointer-events: none;
+}
+.board-wrap.off .board [data-dart]:not(.thrown) {
+  opacity: 0.45;
 }
 .aim {
   position: absolute;
+  z-index: 2;
   translate: -50% 0;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: #fff;
+  color: #1f2326;
+  font-size: 2.75rem;
+  pointer-events: none;
+}
+
+/* Cricket: the marks are the biggest thing here, and the rows are the same at every size. */
+.targets {
+  flex: 1;
+  display: grid;
+  grid-auto-rows: minmax(44px, 1fr);
+  gap: var(--gap);
+}
+.target {
+  display: grid;
+  grid-template-columns: 1fr 84px 112px 84px 1fr;
+  gap: var(--gap);
+}
+.targets button {
+  padding: 0;
+  min-height: 44px;
+  font-size: 1.375rem;
+}
+.targets .number {
+  background: var(--key);
+  font-size: 2.375rem;
+  font-weight: 800;
+  font-stretch: 80%;
+}
+.target.dead .number {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--edge);
+  text-decoration: line-through 3px;
+}
+.marks {
+  position: relative;
+  border-radius: 12px;
+  background: var(--card);
+}
+.marks svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 80%;
+  height: 72%;
+  stroke-width: 2.5;
+  overflow: visible;
+}
+.marks-a.some {
+  background: #454c52;
+  background: color-mix(in srgb, var(--a) 45%, #2c3135);
+}
+.marks-b.some {
+  background: #454c52;
+  background: color-mix(in srgb, var(--b) 45%, #2c3135);
+}
+.marks-a.closed {
+  background: var(--a);
+  color: var(--a-text);
+}
+.marks-b.closed {
+  background: var(--b);
+  color: var(--b-text);
+}
+
+/* Paused, how many darts a finish took, and fixing a turn */
+.panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  padding: 20px 24px 0;
+}
+.panel h2 {
+  margin: auto 0 0;
+}
+.panel button {
+  flex: none;
+  min-height: 58px;
+}
+.panel > button:not(.primary) {
+  text-align: left;
+}
+.panel .primary {
+  min-height: 72px;
+  font-size: 1.5rem;
+}
+.finishing {
+  justify-content: center;
+}
+.finishing.panel > button {
+  text-align: center;
+}
+.counts {
+  display: flex;
+  gap: 10px;
+}
+.counts button {
+  flex: 1;
+  min-height: 120px;
   background: var(--on);
   color: var(--on-text);
-  font-size: 2.25rem;
-  line-height: 1;
-  padding: 8px 14px;
-  border-radius: 12px;
-  box-shadow: 0 4px 16px #0008;
-  pointer-events: none;
-  z-index: 2;
+  font-size: 3.5rem;
+  font-weight: 800;
 }
-.board-wrap.off {
-  opacity: 1;
+.pad-head {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 12px;
 }
-.board-wrap.off .board [data-dart]:not(.thrown) {
-  opacity: 0.4;
+.pad-head h1 {
+  font-size: 1.375rem;
+  letter-spacing: 0;
 }
 
-/* An earlier turn is being fixed on the left, so scoring waits. */
-.pad.waiting {
-  opacity: 0.3;
-  filter: grayscale(1);
+/* Scoring on a phone */
+.phone .scoring {
+  --gap: 6px;
 }
-.side-history > .entry,
-.side-history > .strip,
-.side-history > .foot,
-.side-history > .primary {
-  flex: none;
+.phone .scorer {
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 12px 10px;
+  overflow-y: auto;
 }
-.side-history {
+.phone .pad {
   gap: 8px;
 }
-
-@media (min-width: 820px) {
-  .scorer {
-    grid-template-columns: minmax(0, 1fr) minmax(380px, 1.15fr);
-  }
-  .card .num {
-    font-size: clamp(6.5rem, 13vw, 10.5rem);
-  }
-  .card:not(.throwing) .num {
-    font-size: clamp(4.25rem, 8.5vw, 7rem);
-  }
-  .card.throwing .tag {
-    font-size: 1.25rem;
-  }
-  .strip.side-a,
-  .strip.side-b,
-  .hint.side-a,
-  .hint.side-b {
-    min-height: 48px;
-    font-size: 1.25rem;
-  }
-  .rings button {
-    min-height: 60px;
-    font-size: 1.375rem;
-  }
-  .entry .segments {
-    max-width: none;
-  }
-  .entry .segments button {
-    min-height: 56px;
-    font-size: 1.125rem;
-  }
-  .slots {
-    grid-template-columns: repeat(3, 64px);
-  }
-  .slots button {
-    min-height: 62px;
-    font-size: 1.5rem;
-  }
-  .five button,
-  .calc button.num {
-    font-size: 2.75rem;
-  }
-  .cricket .cards.first,
-  .cricket .cards.second {
-    transition: none;
-  }
-  .cricket .card .num {
-    font-size: 6rem;
-  }
-  .cricket .card:not(.throwing) .num {
-    font-size: 4rem;
-  }
+.phone .scores {
+  display: flex;
+  gap: 8px;
 }
-@media (max-width: 819px) {
-  .cricket .card .num {
-    font-size: 3.5rem;
-  }
-  .cricket .card:not(.throwing) .num {
-    font-size: 2.5rem;
-  }
+.phone .card {
+  display: flex;
+  flex-direction: column;
+  padding: 9px 11px 10px;
+  border-radius: 16px;
 }
-@media (max-width: 819px) and (max-height: 760px) {
-  .card .num {
-    font-size: 3.75rem;
-  }
-  .card:not(.throwing) .num {
-    font-size: 2.75rem;
-  }
-  .strip.side-a,
-  .strip.side-b,
-  .hint.side-a,
-  .hint.side-b {
-    min-height: 34px;
-    padding: 0 10px;
-  }
-  .rings button {
-    min-height: 44px;
-  }
-  .slots button {
-    min-height: 44px;
-  }
+.phone .throwing {
+  flex: 1.35;
+  padding: 9px 13px 10px;
 }
-
-/* Undo stays in the left third, whether the rest of the row is Confirm or not. */
-.foot.steady {
-  grid: auto / repeat(3, 1fr);
+.phone .waiting {
+  flex: 1;
 }
-.foot.steady :nth-child(2):last-child {
-  grid-column: span 2;
+.phone .card-head {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 2px 8px;
 }
-.foot.steady button {
+.phone .throwing .name {
+  font-size: 1.1875rem;
+  line-height: 1.15;
+}
+.phone .throwing .name.long {
+  font-size: 1rem;
+}
+.phone .partner {
+  font-size: 0.875rem;
+  line-height: 1.2;
+}
+.phone .waiting .name {
+  font-size: 1rem;
+  line-height: 1.25;
+}
+.phone .legs {
+  display: flex;
   gap: 4px;
-  padding: 0 4px;
+  padding-top: 5px;
 }
-.calc .go[aria-disabled='true'] {
-  background: var(--card);
-  color: var(--muted);
-  cursor: default;
+.legs i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
 }
-.tag {
+.legs .won {
+  background: currentColor;
+}
+.phone .card .num {
+  font-size: 6.5rem;
+  margin: 12px 0 12px -2px;
+}
+.phone .waiting .num {
+  font-size: 4.5rem;
+  margin: 12px 0 auto;
+}
+.phone .card dl {
+  gap: 8px;
+}
+.phone .card dt {
+  font-size: 0.875rem;
+}
+.phone .card dd {
+  font-size: 1.5rem;
+}
+.phone .strip {
+  min-height: 48px;
+  font-size: 1rem;
+}
+.phone .cricket .strip {
+  min-height: 26px;
+}
+.phone .ways button {
+  min-height: 44px;
+}
+.phone .typed {
+  width: 74px;
+  padding: 0;
+  text-align: right;
+  font-size: 2.625rem;
+}
+.phone .quick button {
+  font-size: 1.0625rem;
+  min-height: 44px;
+}
+.phone .calc button,
+.phone .numbers button {
+  font-size: 1.6875rem;
+}
+.phone .calc .delete {
+  font-size: 0.9375rem;
+  gap: 1px;
+}
+.phone .calc .delete svg {
+  width: 26px;
+  height: 26px;
+}
+.phone .slots {
+  flex: none;
+}
+.phone .slots button {
+  min-height: 50px;
+  font-size: 1.5rem;
+}
+.phone .scoring .actions button {
+  min-height: 50px;
+}
+.phone .scoring .actions button:not(.go, .enter) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: 1;
+  width: auto;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
-
-/* The whole cricket board fits on a short phone, so the bull is never under the bottom row. */
-@media (max-width: 819px) and (max-height: 760px) {
-  .cricket .darts3 button {
-    min-height: 44px;
+.phone .actions .enter {
+  flex: 1.7;
+  font-size: 1.1875rem;
+}
+.phone .actions .confirm {
+  /* As wide as the two buttons it takes the place of. */
+  flex: 2 1 8px;
+  width: auto;
+  font-size: 1.1875rem;
+}
+.phone .target {
+  grid-template-columns: 1fr 50px 64px 50px 1fr;
+}
+.phone .targets .number {
+  font-size: 1.625rem;
+}
+.phone .targets button:not(.number) {
+  font-size: 1.125rem;
+}
+.phone .panel {
+  padding: 12px 4px 0;
+}
+@media (max-height: 790px) {
+  .phone .card .num {
+    font-size: 4.875rem;
+    margin: 9px 0 9px -2px;
   }
-  .cricket .targets {
-    gap: 3px;
-    grid-auto-rows: minmax(44px, 1fr);
+  .phone .waiting .num {
+    font-size: 3.625rem;
+    margin: 9px 0 auto;
   }
-  .cricket .targets button {
-    min-height: 44px;
+  .phone .scorer,
+  .phone .pad {
+    gap: 6px;
   }
-  .cricket .pad {
+  .phone .slots button,
+  .phone .scoring .actions button {
+    min-height: 46px;
+  }
+}
+/* Short phones: everything still fits without scrolling. */
+@media (max-height: 745px) {
+  .phone .card dl {
+    display: none;
+  }
+  .phone .pad {
+    flex: 1 0 auto;
     position: relative;
   }
-  /* The slots above already show which dart is next. */
-  .cricket .hint:not(.said-now) {
+  .phone .board-wrap {
+    min-height: 230px;
+  }
+  .phone .cricket {
+    --gap: 3px;
+  }
+  .phone .throwing .name {
+    font-size: 1.0625rem;
+  }
+  .phone .name,
+  .phone .throwing .name.long {
+    font-size: 0.9375rem;
+  }
+  .phone .numbers {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .phone .numbers button {
+    grid-column: auto;
+  }
+  .phone .numbers .wide {
+    grid-column: span 2;
+  }
+  .phone .strip {
+    min-height: 44px;
+  }
+  /* The boxes below already say which dart is next. */
+  .phone .cricket .strip:not(.telling) {
     position: absolute;
     clip-path: inset(50%);
     pointer-events: none;
   }
-  /* A won leg is announced over the slots, which are empty until the next dart. */
-  .cricket .hint.said-now {
+  /* A won leg is announced over those boxes, which are empty until the next dart. */
+  .phone .cricket .strip.telling {
     position: absolute;
-    inset: 6px 12px auto;
-    min-height: 52px;
-    line-height: 1.2;
+    inset: auto 0 52px;
+    z-index: 1;
+    min-height: 46px;
     pointer-events: none;
+  }
+}
+@media (max-width: 940px) {
+  .landscape .scores {
+    width: 340px;
+  }
+  .landscape .throwing .num {
+    font-size: 9rem;
+  }
+  .landscape .throwing .num.three {
+    font-size: 8rem;
+  }
+  .landscape .scoring .actions button:not(.go, .enter, .slots *) {
+    width: 66px;
+  }
+  .landscape .actions .confirm {
+    width: 140px;
+  }
+}
+@media (max-height: 700px) {
+  .landscape .scores {
+    overflow-y: auto;
+  }
+  .landscape .history {
+    min-height: 120px;
+  }
+  .landscape .throwing .num {
+    font-size: 9rem;
+  }
+  .landscape .throwing .num.three {
+    font-size: 8rem;
   }
 }

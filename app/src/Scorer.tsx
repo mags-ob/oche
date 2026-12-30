@@ -1,6 +1,6 @@
 import {
+  type Color,
   type Dart,
-  type Leg,
   type MatchRecord,
   type MatchType,
   type Side,
@@ -10,6 +10,7 @@ import {
   RuleError,
   TARGETS,
   checkout,
+  checkouts,
   dartName,
   dartScore,
   marksPerRound,
@@ -23,10 +24,11 @@ import {
 } from '@oche/rules';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Board } from './Board.tsx';
+import { History } from './History.tsx';
 import { endTurn, fixTurn, isSum, totalOf, typeKey, typeQuick } from './entry.ts';
 import { type EntryMode, type Ring, type NameOf, gameName, lengthName, newId, stateOf, teamName } from './store.ts';
 import { Time } from './Time.tsx';
-import { Choice, Icon, TopBar, sideClass, useKeys, useSettling, useWide } from './ui.tsx';
+import { Choice, type Device, Icon, TopBar, sideColors, useKeys, useSettling } from './ui.tsx';
 
 const SIDES = [0, 1] as const;
 const QUICK = [26, 41, 45, 60, 85, 100];
@@ -37,6 +39,10 @@ const RINGS = [
 ] as const;
 const average = (points: number, darts: number) => threeDartAverage({ points, darts })?.toFixed(1) ?? '–';
 const shortName = (dart: Dart) => (dart.number === 25 ? (dart.ring === 2 ? 'DBull' : 'Bull') : dartName(dart));
+
+const first = (name: string) => name.split(' ')[0]!;
+const add = (list: number[]) => list.reduce((total, value) => total + value, 0);
+const wayName = (way: Dart[]) => way.map(dartName).join(' ');
 
 /** Runs something that may break a rule. Returns the message if it does. */
 function attempt(action: () => void): string {
@@ -53,6 +59,9 @@ interface Props {
   match: MatchRecord;
   type: MatchType;
   nameOf: NameOf;
+  /** What each side plays in. */
+  colors: [Color, Color];
+  device: Device;
   mode: EntryMode;
   /** What a tapped number counts as when entering darts. It stays put until someone changes it. */
   ring: Ring;
@@ -71,6 +80,8 @@ export function Scorer({
   match,
   type,
   nameOf,
+  colors,
+  device,
   mode,
   ring,
   darts,
@@ -94,18 +105,21 @@ export function Scorer({
   const [fixing, setFixing] = useState<TurnRecord>();
   const [notice, setNotice] = useState('');
 
-  const wide = useWide();
+  /** The way to finish that's lit up, if someone picked one. */
+  const [picked, setPicked] = useState('');
+
+  const phone = device === 'phone';
   const key = useKeys();
   const paused = match.clock?.pausedAt !== undefined;
-  /** Fixing an earlier turn. With room for it, that happens beside the scoring keys, which wait. */
+  /** Fixing an earlier turn takes the place of the scoring keys. */
   const correcting = !paused && !cricket && (fixing !== undefined || panel === 'turns');
 
   const x01 = cricket ? undefined : scoreDarts(leg.left[side], darts);
   const board = cricket ? scoreCricket(leg.cricket, side, darts) : undefined;
   const ready = changing === undefined && (x01 ?? board!).complete;
   const won = (x01 ?? board!).won;
-  /** Beside Undo, the bottom row swaps between these buttons and Confirm. */
-  const settling = useSettling(ready);
+  /** Buttons swap places when a turn is ready to confirm, and when a total finishes the leg. */
+  const settling = useSettling(`${ready} ${finishing}`);
   const swapped = (action: () => void) => ({ 'aria-disabled': settling, onClick: () => settling || action() });
   const nextPlayer = nameOf(thrower(setup, leg.first, leg.turns.length + 1).player);
   const lastTurn = state.legs.flatMap((item) => item.turns).at(-1);
@@ -229,112 +243,239 @@ export function Scorer({
   }, []);
 
   const leftNow = x01?.left ?? 0;
-  const hint =
-    !cricket && !ready && changing === undefined && !finishing && !isSum(text) && !fixing
-      ? checkout(leftNow, 3 - darts.length)
-      : undefined;
-  let status: string;
+  const aiming = !cricket && !ready && !paused && !correcting && !finishing && changing === undefined;
+  const ways = aiming && !isSum(text) ? checkouts(leftNow, 3 - darts.length) : [];
+  const way = ways.find((item) => wayName(item) === picked) ?? ways[0] ?? [];
+  const doubles = setup.sides[0].length > 1;
+
+  let status = '';
   if (notice) status = notice;
   else if (isSum(text)) status = text.replace(/[+×]/g, ' $& ');
-  else if (finishing) status = 'Checkout! How many darts did it take?';
   else if (changing !== undefined) status = `Change dart ${changing + 1}: tap what it hit.`;
-  else if (x01?.complete)
+  else if (ready && cricket)
+    status = won
+      ? `${teamName(nameOf, setup.sides[side])} won the leg. Confirm to finish.`
+      : 'Check the three darts. Tap one to change it.';
+  else if (x01 && ready)
     status = x01.bust
       ? 'Bust, so this turn scores 0.'
       : won
         ? 'Checkout! Confirm to finish the leg.'
         : `${x01.scored} scored. Tap a dart to change it.`;
-  else status = `${nameOf(player)} to throw`;
+  /** Worth noticing, so the line takes the thrower's color. */
+  const telling = notice !== '' || won || x01?.bust;
 
+  const chips = ways.length > 0 && (
+    <div className="ways" role="group" aria-label="Ways to finish">
+      {ways.map((item) => (
+        <button
+          key={wayName(item)}
+          className={item.length > 2 ? 'long' : ''}
+          aria-label={`Finish with ${wayName(item)}`}
+          aria-pressed={item === way}
+          onClick={() => setPicked(wayName(item))}
+        >
+          {wayName(item)}
+        </button>
+      ))}
+    </div>
+  );
+  // A phone shows the ways to finish on this line, unless there's something to say.
   const strip = (
-    <div className={`strip ${fixing ? 'hot' : sideClass(side)}`}>
-      <p role="status">
-        {status}
-        {setup.sides[0].length > 1 && status.endsWith('to throw') && (
-          <span className="small muted">, then {nextPlayer}</span>
+    <div className={`strip ${status && telling ? 'telling' : ''} ${status ? 'saying' : ''}`}>
+      <p role="status" className={phone && chips && !status ? 'unseen' : ''}>
+        {status || (
+          <span className="muted">
+            {cricket ? (
+              `${nameOf(player)}, tap what dart ${darts.length + 1} hit.`
+            ) : (
+              <>
+                {nameOf(player)} to throw{doubles && `, then ${nextPlayer}`}
+              </>
+            )}
+          </span>
         )}
       </p>
-      {hint && (
-        <span className="checkout" aria-label="Checkout">
-          {hint.map((dart, index) => (
-            <span key={index}>{dartName(dart)}</span>
-          ))}
-        </span>
-      )}
+      {phone && !status && chips}
     </div>
   );
 
-  const slot = (index: number) => {
-    const dart = index === changing ? undefined : darts[index];
-    const current = changing !== undefined ? index === changing : !ready && index === darts.length;
-    return {
-      name: dart && (cricket ? shortName(dart) : dartName(dart)),
-      current,
-      props: {
-        className: current ? 'current' : dart ? 'filled' : '',
-        disabled: !darts[index],
-        'aria-label': `Dart ${index + 1}${dart ? `, ${dartName(dart)}, tap to change` : current ? ', next' : ''}`,
-        onClick: () => {
-          setChanging(index);
-        },
-      },
-    };
-  };
+  const slots = (
+    <div className="slots" role="group" aria-label={`${nameOf(player)}'s three darts`}>
+      {[0, 1, 2].map((index) => {
+        const dart = index === changing ? undefined : darts[index];
+        const current = changing !== undefined ? index === changing : !ready && index === darts.length;
+        return (
+          <button
+            key={index}
+            className={current ? 'current' : dart ? 'filled' : ''}
+            disabled={!darts[index]}
+            aria-label={`Dart ${index + 1}${dart ? `, ${dartName(dart)}, tap to change` : current ? ', next' : ''}`}
+            onClick={() => {
+              setNotice('');
+              setChanging(index);
+            }}
+          >
+            <DartShape />
+            <span>{dart ? (cricket ? shortName(dart) : dartName(dart)) : index + 1}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
 
-  const confirmText = won
-    ? 'Confirm and finish leg'
-    : x01?.bust
-      ? `Confirm bust, ${nextPlayer} next`
-      : cricket
-        ? `Confirm, ${nextPlayer} next`
-        : `Confirm ${x01!.scored}, ${nextPlayer} next`;
   const confirm = (
-    <button className="go word span2" {...swapped(() => addTurn({ id: newId(), darts }))}>
-      {confirmText}
+    <button
+      className="confirm go"
+      aria-label={
+        won
+          ? 'Confirm and finish leg'
+          : x01?.bust
+            ? `Confirm bust, ${nextPlayer} next`
+            : cricket
+              ? `Confirm, ${nextPlayer} next`
+              : `Confirm ${x01!.scored}, ${nextPlayer} next`
+      }
+      {...swapped(() => addTurn({ id: newId(), darts }))}
+    >
+      {won ? 'Finish leg' : x01?.bust ? 'Confirm bust' : cricket ? 'Confirm' : `Confirm ${x01!.scored}`}
     </button>
   );
-  const canUndo = turns.length > 0 || darts.length > 0;
-  const undoText = darts.length
-    ? `Undo ${dartName(darts.at(-1)!)}`
-    : lastTurn && !cricket
-      ? `Undo ${lastTurn.bust ? 'bust' : lastTurn.scored}`
-      : 'Undo';
+  const undoButton = (
+    <button
+      className="undo"
+      aria-label={
+        darts.length
+          ? `Undo ${dartName(darts.at(-1)!)}`
+          : lastTurn && !cricket
+            ? `Undo ${lastTurn.bust ? 'bust' : lastTurn.scored}`
+            : 'Undo'
+      }
+      disabled={!turns.length && !darts.length}
+      onClick={undo}
+    >
+      <Icon name="undo" />
+      Undo
+    </button>
+  );
+  const turnsButton = (
+    <button
+      className="turns"
+      disabled={leg.turns.length === 0}
+      {...swapped(() => {
+        setText('');
+        setChanging(undefined);
+        setNotice('');
+        setPanel('turns');
+      })}
+    >
+      <Icon name="matches" />
+      Turns
+    </button>
+  );
+  const missButton = (
+    <button className="miss" {...swapped(() => addDart(MISS))}>
+      <Icon name="miss" />
+      Miss
+    </button>
+  );
+  const missRest =
+    changing === undefined ? (
+      <button
+        className="miss"
+        {...swapped(() => {
+          setNotice('');
+          setDarts([...darts, MISS, MISS, MISS].slice(0, 3));
+        })}
+      >
+        <Icon name="miss" />
+        {darts.length ? 'Miss rest' : 'Miss all'}
+      </button>
+    ) : (
+      <button onClick={() => setChanging(undefined)}>Cancel</button>
+    );
+  const enter = (action: 'Score' | 'Save') => (
+    <button className={`enter ${text ? 'go' : ''}`} aria-disabled={!text} onClick={submit}>
+      {text ? `${action} ${totalOf(text)}` : 'Type a total'}
+    </button>
+  );
+  /** The bottom row. On a phone the darts sit above it. */
+  const dartActions = (
+    <>
+      {phone && slots}
+      <div className="actions">
+        {undoButton}
+        {!phone && slots}
+        {ready ? (
+          confirm
+        ) : (
+          <>
+            {missButton}
+            {cricket ? missRest : turnsButton}
+          </>
+        )}
+      </div>
+    </>
+  );
 
-  const keypad = (action: 'Score' | 'Save') => (
-    <div className="keys fill calc">
+  const keypad = (
+    <div className="keys calc">
       {['1', '2', '3', '×', '4', '5', '6', '+', '7', '8', '9', 'delete', '0'].map((name) => (
         <button
           key={name}
-          className={/\d/.test(name) ? 'num' : 'num operator'}
-          aria-label={{ '×': 'Times', '+': 'Plus', delete: 'Delete' }[name]}
+          className={/\d/.test(name) ? '' : name === 'delete' ? 'delete' : 'operator'}
+          aria-label={{ '×': 'Times', '+': 'Plus' }[name]}
           {...key(() => press(name))}
         >
-          {name === 'delete' ? <Icon name="delete" /> : name}
+          {name === 'delete' ? (
+            <>
+              <Icon name="delete" />
+              Delete
+            </>
+          ) : (
+            name
+          )}
         </button>
       ))}
-      <button className="go span3" aria-disabled={!text} onClick={submit}>
-        {text ? `${action} ${totalOf(text)}` : 'Type a total'}
-      </button>
     </div>
   );
-  const typed = <span className="num">{text ? totalOf(text) : <span className="muted">0</span>}</span>;
+  const typed = <p className={`num typed ${text ? '' : 'nothing'}`}>{text ? totalOf(text) : 0}</p>;
 
-  let fix: ReactNode;
   let pad: ReactNode;
-  if (correcting && fixing) {
+  if (paused) {
+    pad = (
+      <div className="panel">
+        <h1>Paused</h1>
+        <p>The timer has stopped. Nobody can score until you resume.</p>
+        <button className="primary" onClick={() => onChange(resume(match, new Date().toISOString()))}>
+          Resume
+        </button>
+        <h2>Or stop the match</h2>
+        <p className="muted">Every turn is kept either way.</p>
+        {SIDES.map((loser) => (
+          <button key={loser} onClick={() => onChange({ ...match, stop: { reason: 'forfeit', side: loser } })}>
+            {teamName(nameOf, setup.sides[loser])} {doubles ? 'forfeit' : 'forfeits'}
+          </button>
+        ))}
+        <button onClick={() => onChange({ ...match, stop: { reason: 'no contest' } })}>
+          No contest, counts for nobody
+        </button>
+      </div>
+    );
+  } else if (fixing && correcting) {
     const number = leg.turns.filter((turn) => turn.side === fixing.side).findIndex((turn) => turn.id === fixing.id) + 1;
-    fix = (
+    pad = (
       <>
-        {(notice || isSum(text)) && strip}
-        <div className="entry">
-          <p>
-            {nameOf(fixing.player)}, turn {number}. It was {fixing.bust ? 'a bust' : fixing.scored}.
+        <div className={`strip saying ${notice ? 'telling' : ''}`}>
+          <p role="status">
+            {status || `${nameOf(fixing.player)}, turn ${number}. It was ${fixing.bust ? 'a bust' : fixing.scored}.`}
           </p>
-          {typed}
         </div>
-        {keypad('Save')}
-        <div className="foot">
+        {typed}
+        {keypad}
+        <div className="actions">
           <button
+            className="cancel"
             onClick={() => {
               setFixing(undefined);
               setText('');
@@ -343,24 +484,20 @@ export function Scorer({
           >
             Cancel
           </button>
+          {enter('Save')}
         </div>
       </>
     );
   } else if (correcting) {
-    fix = (
+    pad = (
       <>
-        <div className="strip">
+        <div className="pad-head">
           <h1>Turns this leg</h1>
-          <span className="small muted">Tap a score to fix it</span>
+          <span className="muted">Tap a score to fix it</span>
         </div>
-        <div className="versus">
-          {SIDES.map((index) => (
-            <b key={index}>{teamName(nameOf, setup.sides[index])}</b>
-          ))}
-        </div>
-        <TurnTable
+        <History
+          setup={setup}
           leg={leg}
-          start={Number(setup.game)}
           nameOf={nameOf}
           onPick={(turn) => {
             setText('');
@@ -368,82 +505,43 @@ export function Scorer({
             setFixing(turn);
           }}
         />
-        <button className="primary" onClick={() => setPanel('score')}>
-          Back to scoring
-        </button>
-      </>
-    );
-  }
-  if (paused) {
-    pad = (
-      <>
-        <h1>Paused</h1>
-        <p className="muted">The timer has stopped. Nobody can score until you resume.</p>
-        <button className="primary" onClick={() => onChange(resume(match, new Date().toISOString()))}>
-          Resume
-        </button>
-        <h2>Or stop the match</h2>
-        <p className="muted">Every turn is kept either way.</p>
-        {SIDES.map((loser) => (
-          <button key={loser} onClick={() => onChange({ ...match, stop: { reason: 'forfeit', side: loser } })}>
-            {teamName(nameOf, setup.sides[loser])} {setup.sides[loser].length > 1 ? 'forfeit' : 'forfeits'}
+        <div className="actions">
+          <button className="enter go" onClick={() => setPanel('score')}>
+            Back to scoring
           </button>
-        ))}
-        <button onClick={() => onChange({ ...match, stop: { reason: 'no contest' } })}>
-          No contest, counts for nobody
-        </button>
+        </div>
       </>
     );
   } else if (finishing) {
-    const fewest = checkout(leg.left[side])!.length;
     pad = (
-      <>
-        {strip}
-        <div className="keys">
+      <div className="panel finishing">
+        <h1>Checkout! How many darts did it take?</h1>
+        <div className="counts">
           {[1, 2, 3]
-            .filter((count) => count >= fewest)
+            .filter((count) => count >= checkout(leg.left[side])!.length)
             .map((count) => (
-              <button key={count} onClick={() => addTurn({ id: newId(), total: leg.left[side], dartsUsed: count })}>
+              <button key={count} {...swapped(() => addTurn({ id: newId(), total: leg.left[side], dartsUsed: count }))}>
                 {count}
               </button>
             ))}
         </div>
         <button onClick={clear}>Cancel</button>
-      </>
+      </div>
     );
   } else if (cricket) {
-    const hint3 = ready
-      ? won
-        ? `${teamName(nameOf, setup.sides[side])} won the leg. Confirm to finish.`
-        : 'Check the three darts. Tap one to change it.'
-      : changing !== undefined
-        ? status
-        : `${nameOf(player)}, tap what dart ${darts.length + 1} hit.`;
+    const { marks } = board!.score;
     pad = (
       <>
-        <div className="darts3" role="group" aria-label={`${nameOf(player)}'s three darts`}>
-          {[0, 1, 2].map((index) => {
-            const { name, current, props } = slot(index);
-            return (
-              <button key={index} {...props}>
-                <small>Dart {index + 1}</small>
-                <span className="num">{name ?? (current ? '?' : '–')}</span>
-              </button>
-            );
-          })}
-        </div>
-        <p className={`hint ${sideClass(side)} ${notice ? 'said-now' : ''}`} role="status">
-          {notice || hint3}
-        </p>
+        {strip}
         <div className={`targets ${ready ? 'off' : ''}`}>
           {TARGETS.map((target) => {
-            const marks = board!.score.marks;
             const name = target === 25 ? 'bull' : target;
+            const dead = marks[0][target] === 3 && marks[1][target] === 3;
             const cell = (index: Side) => {
               const count = marks[index][target];
               return (
                 <span
-                  className={`marks ${index ? 'marks-b' : 'marks-a'} ${count === 3 ? 'closed' : ''} ${side === index ? 'mine' : ''}`}
+                  className={`marks ${index ? 'marks-b' : 'marks-a'} ${count === 3 ? 'closed' : count ? 'some' : ''}`}
                   role="img"
                   aria-label={`${teamName(nameOf, setup.sides[index])}: ${['no marks', '1 mark', '2 marks', 'closed'][count]}`}
                 >
@@ -453,7 +551,7 @@ export function Scorer({
             };
             const hit = (times: 1 | 2 | 3, label: string, spoken: string) => (
               <button
-                className={times === 1 ? 'num' : ''}
+                className={times === 1 ? 'number' : ''}
                 disabled={ready}
                 aria-label={`${spoken} ${name}`}
                 {...key(() => addDart({ number: target, ring: times }))}
@@ -462,7 +560,7 @@ export function Scorer({
               </button>
             );
             return (
-              <div key={target} className={`target ${marks[0][target] === 3 && marks[1][target] === 3 ? 'dead' : ''}`}>
+              <div key={target} className={`target ${dead ? 'dead' : ''}`}>
                 {cell(0)}
                 {hit(2, 'D', 'Double')}
                 {hit(1, target === 25 ? 'Bull' : String(target), 'Single')}
@@ -472,94 +570,45 @@ export function Scorer({
             );
           })}
         </div>
-        <div className="keys confirm">
-          <button className="word" aria-label="Undo" disabled={!canUndo} onClick={undo}>
-            <Icon name="undo" />
-          </button>
-          {ready ? (
-            confirm
-          ) : (
-            <>
-              <button className="word" {...swapped(() => addDart(MISS))}>
-                Miss
-              </button>
-              {changing === undefined ? (
-                <button
-                  className="word"
-                  {...swapped(() => {
-                    setNotice('');
-                    setDarts([...darts, MISS, MISS, MISS].slice(0, 3));
-                  })}
-                >
-                  {darts.length ? 'Miss rest' : 'Miss all'}
-                </button>
-              ) : (
-                <button className="word" onClick={() => setChanging(undefined)}>
-                  Cancel
-                </button>
-              )}
-            </>
-          )}
-        </div>
+        {dartActions}
       </>
     );
   } else {
+    const modes = (
+      <Choice<EntryMode>
+        className="segments modes"
+        label="Enter scores by"
+        value={mode}
+        options={[
+          ['total', 'Total'],
+          ['darts', 'Darts'],
+          ['board', 'Board'],
+        ]}
+        onChange={(value) => {
+          setChanging(undefined);
+          setNotice('');
+          // Darts can't be worked out from a total, but a total can from darts.
+          setText(value === 'total' && darts.length ? String(add(darts.map(dartScore))) : '');
+          if (value === 'total') setDarts([]);
+          onMode(value);
+        }}
+      />
+    );
     pad = (
       <>
-        {correcting ? (
-          <div className="strip">
-            <p>Scoring waits while you fix a turn.</p>
-          </div>
-        ) : (
-          strip
-        )}
+        {phone && strip}
         <div className="entry">
-          <Choice<EntryMode>
-            label="Enter scores by"
-            value={mode}
-            options={[
-              ['total', 'Total'],
-              ['darts', 'Darts'],
-              ['board', 'Board'],
-            ]}
-            onChange={(value) => {
-              setChanging(undefined);
-              setFinishing(false);
-              setNotice('');
-              // Darts can't be worked out from a total, but a total can from darts.
-              setText(
-                value === 'total' && darts.length ? String(darts.reduce((sum, dart) => sum + dartScore(dart), 0)) : '',
-              );
-              if (value === 'total') setDarts([]);
-              onMode(value);
-            }}
-          />
-          {mode === 'total' ? (
-            correcting ? (
-              <span className="num muted">0</span>
-            ) : (
-              typed
-            )
-          ) : (
-            <span className="slots" role="group" aria-label="Darts this turn">
-              {[0, 1, 2].map((index) => {
-                const { name, props } = slot(index);
-                return (
-                  <button key={index} {...props}>
-                    {name ?? index + 1}
-                  </button>
-                );
-              })}
-            </span>
-          )}
+          {modes}
+          {phone && mode === 'total' && typed}
         </div>
+        {!phone && strip}
         {mode === 'total' && (
           <>
-            <div className="keys six">
+            {!phone && typed}
+            <div className="keys quick">
               {QUICK.map((score) => (
                 <button
                   key={score}
-                  className="quick"
                   {...key(() => {
                     setNotice('');
                     setText((before) => typeQuick(before, score));
@@ -569,23 +618,31 @@ export function Scorer({
                 </button>
               ))}
             </div>
-            {keypad('Score')}
+            {keypad}
+            <div className="actions">
+              {undoButton}
+              {enter('Score')}
+              {turnsButton}
+            </div>
           </>
         )}
         {mode === 'darts' && (
           <>
             <Choice className="segments rings" label="Ring" value={ring} options={RINGS} onChange={onRing} />
-            <div className={`keys five fill ${ready ? 'off' : ''}`}>
+            <div className={`keys numbers ${ready ? 'off' : ''}`}>
               {Array.from({ length: 20 }, (_, index) => index + 1).map((number) => (
-                <button key={number} className="num" disabled={ready} {...key(() => addDart({ number, ring }))}>
+                <button key={number} disabled={ready} {...key(() => addDart({ number, ring }))}>
                   {dartName({ number, ring })}
                 </button>
               ))}
-            </div>
-            <div className={`keys extras ${ready ? 'off' : ''}`}>
-              {([{ number: 25, ring: 1 }, { number: 25, ring: 2 }, MISS] as Dart[]).map((dart) => (
-                <button key={dartName(dart)} className="word" disabled={ready} {...key(() => addDart(dart))}>
-                  {dartName(dart)}
+              {([1, 2] as const).map((times) => (
+                <button
+                  key={times}
+                  className="wide"
+                  disabled={ready}
+                  {...key(() => addDart({ number: 25, ring: times }))}
+                >
+                  {dartName({ number: 25, ring: times })}
                 </button>
               ))}
             </div>
@@ -595,157 +652,157 @@ export function Scorer({
           <div className={`board-wrap ${ready ? 'off' : ''}`}>
             <Board
               darts={changing === undefined ? darts : darts.filter((_, index) => index !== changing)}
+              route={way}
               disabled={ready}
               onDart={addDart}
             />
           </div>
         )}
-        {ready ? (
-          <div className="keys confirm steady">
-            <button className="word" aria-label={undoText} onClick={undo}>
-              <Icon name="undo" />
-            </button>
-            {confirm}
-          </div>
-        ) : (
-          <div className="foot steady">
-            <button disabled={!canUndo} onClick={undo}>
-              <Icon name="undo" />
-              {undoText}
-            </button>
-            {mode === 'board' && <button {...swapped(() => addDart(MISS))}>Miss</button>}
-            <button
-              disabled={leg.turns.length === 0}
-              {...swapped(() => {
-                setText('');
-                setChanging(undefined);
-                setNotice('');
-                setPanel('turns');
-              })}
-            >
-              Turns
-            </button>
-          </div>
-        )}
+        {mode !== 'total' && dartActions}
       </>
     );
   }
 
-  if (correcting && !wide) pad = fix;
-  const listing = correcting && !fixing && !wide;
-  const legsNeeded = (setup.bestOf + 1) / 2;
-  return (
-    <div className={`column ${cricket ? 'cricket' : ''}`}>
-      <TopBar
-        left={
-          <button aria-label="Leave the match running and see other screens" onClick={onLeave}>
-            <Icon name="back" />
-          </button>
-        }
-        title={
-          <>
-            {`${gameName(setup.game)}, ${lengthName(setup.bestOf).toLowerCase()}, ${type}${saving ? `. ${saving}` : ''}`}{' '}
-            <Time match={match} />
-          </>
-        }
-        right={
-          <button
-            onClick={() => {
-              setFixing(undefined);
-              setNotice('');
-              setPanel('score');
-              onChange(pause(match, new Date().toISOString()));
-            }}
-            disabled={paused}
-          >
-            Pause
-          </button>
-        }
-      />
-      <div className={`scorer ${listing ? 'fixing' : ''}`}>
-        <div className="scores">
-          <div className={`cards ${side === 0 ? 'first' : 'second'}`}>
-            {SIDES.map((index) => {
-              const throwing = index === side;
-              const mine = leg.turns.filter((turn) => turn.side === index);
-              const sum = (list: number[]) => list.reduce((total, value) => total + value, 0);
-              const totals = setup.sides[index].map((id) => state.totals[id]!);
-              const last = mine.at(-1);
-              return (
-                <div
-                  key={`${index}-${throwing}-${turns.length}`}
-                  className={`card ${sideClass(index)} ${throwing ? 'throwing' : ''} ${throwing && turns.length ? 'flash' : ''}`}
-                >
-                  <div className="card-head">
-                    <b>{teamName(nameOf, setup.sides[index])}</b>
-                    {setup.bestOf > 1 && (
-                      <span
-                        className="legs"
-                        role="img"
-                        aria-label={`${state.legsWon[index]} of ${legsNeeded} legs won`}
-                      >
-                        {Array.from({ length: legsNeeded }, (_, count) => (
-                          <i key={count} className={count < state.legsWon[index] ? 'won' : ''} />
-                        ))}
-                      </span>
-                    )}
-                  </div>
-                  <span className="tag">
-                    {throwing &&
-                      (paused
-                        ? 'Paused'
-                        : setup.sides[side].length > 1
-                          ? `${nameOf(player)} throwing`
-                          : 'Throwing now')}
-                  </span>
-                  <span className="num" data-testid={`score-${index}`}>
-                    {cricket ? board!.score.points[index] : throwing ? leftNow : leg.left[index]}
-                  </span>
-                  {cricket ? (
-                    <dl>
-                      <div>
-                        <dt>Marks per round</dt>
-                        <dd>
-                          {marksPerRound({
-                            marks: sum(totals.map((item) => item.marks)) + (throwing ? board!.marks : 0),
-                            rounds: sum(totals.map((item) => item.rounds)) + (throwing && darts.length ? 1 : 0),
-                          })?.toFixed(2) ?? '–'}
-                        </dd>
-                      </div>
-                    </dl>
-                  ) : (
-                    <>
-                      <span className="small">
-                        {sum(mine.map((turn) => turn.dartsUsed))} darts
-                        {last && `, last ${last.bust ? 'bust' : last.scored}`}
-                      </span>
-                      <dl>
-                        <div>
-                          <dt>Leg avg</dt>
-                          <dd>
-                            {average(sum(mine.map((turn) => turn.scored)), sum(mine.map((turn) => turn.dartsUsed)))}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt>Match avg</dt>
-                          <dd>
-                            {average(sum(totals.map((item) => item.points)), sum(totals.map((item) => item.darts)))}
-                          </dd>
-                        </div>
-                      </dl>
-                    </>
-                  )}
-                </div>
-              );
-            })}
+  const top = (
+    <TopBar
+      left={
+        <button aria-label="Leave the match running and see other screens" onClick={onLeave}>
+          <Icon name="back" />
+        </button>
+      }
+      title={
+        <>
+          {gameName(setup.game)}, {setup.bestOf > 1 && `leg ${state.legs.length}, `}
+          {lengthName(setup.bestOf).toLowerCase()}, {type}.{saving && ` ${saving}.`} <Time match={match} />
+        </>
+      }
+      right={
+        <button
+          onClick={() => {
+            setFixing(undefined);
+            setNotice('');
+            setPanel('score');
+            onChange(pause(match, new Date().toISOString()));
+          }}
+          disabled={paused}
+        >
+          Pause
+        </button>
+      }
+    />
+  );
+
+  const card = (index: Side) => {
+    const throwing = index === side;
+    const team = setup.sides[index];
+    const mine = leg.turns.filter((turn) => turn.side === index);
+    const totals = team.map((id) => state.totals[id]!);
+    const last = mine.at(-1);
+    const left = cricket ? board!.score.points[index] : throwing ? leftNow : leg.left[index];
+    const thrown = add(mine.map((turn) => turn.dartsUsed)) + (throwing ? darts.length : 0);
+    const legAverage = average(add(mine.map((turn) => turn.scored)), add(mine.map((turn) => turn.dartsUsed)));
+    const stats: [label: string, value: string | number][] = cricket
+      ? [
+          [
+            'Marks per round',
+            marksPerRound({
+              marks: add(totals.map((item) => item.marks)) + (throwing ? board!.marks : 0),
+              rounds: add(totals.map((item) => item.rounds)) + (throwing && darts.length ? 1 : 0),
+            })?.toFixed(2) ?? '–',
+          ],
+          ...(phone ? [] : [['Darts', thrown] as [string, number]]),
+        ]
+      : phone
+        ? [
+            ['Leg avg', legAverage],
+            ['Last', last ? (last.bust ? 'Bust' : last.scored) : '–'],
+            ...(throwing ? [['Darts', thrown] as [string, number]] : []),
+          ]
+        : [
+            ['Leg avg', legAverage],
+            ['Match avg', average(add(totals.map((item) => item.points)), add(totals.map((item) => item.darts)))],
+          ];
+    const won = state.legsWon[index];
+    const needed = (setup.bestOf + 1) / 2;
+    const legs = setup.bestOf > 1 && (
+      <span className="legs" role="img" aria-label={`${won} of ${needed} legs won`}>
+        {phone
+          ? Array.from({ length: needed }, (_, count) => <i key={count} className={count < won ? 'won' : ''} />)
+          : `${won} ${won === 1 ? 'leg' : 'legs'}`}
+      </span>
+    );
+    const number = (
+      <span className={`num ${left > 99 ? 'three' : ''}`} data-testid={`score-${index}`}>
+        {left}
+      </span>
+    );
+    const list = (
+      <dl>
+        {stats.map(([label, value]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>{value}</dd>
           </div>
-          {!cricket && (
-            <div className="side-history">
-              {correcting && wide ? fix : <TurnTable leg={leg} start={Number(setup.game)} nameOf={nameOf} />}
-            </div>
-          )}
+        ))}
+      </dl>
+    );
+    if (!throwing) {
+      return (
+        <div className="card waiting">
+          <p className="card-head">
+            <span className="name">{teamName((id) => (doubles ? first(nameOf(id)) : nameOf(id)), team)}</span>
+            {legs}
+          </p>
+          {number}
+          {list}
         </div>
-        <div className={`pad ${correcting && wide ? 'waiting' : ''}`} inert={correcting && wide}>
+      );
+    }
+    const partner = team.find((id) => id !== player);
+    return (
+      <div key={`${index} ${turns.length}`} className={`card throwing ${turns.length ? 'passed' : ''}`}>
+        <div className="card-head">
+          <div>
+            <p className={`name ${nameOf(player).length > 17 ? 'long' : ''}`}>{nameOf(player)}</p>
+            {partner && <p className="partner">with {nameOf(partner)}</p>}
+          </div>
+          {legs}
+        </div>
+        {number}
+        {list}
+        {!phone && !cricket && (
+          <div className="finish">
+            {chips ? (
+              <>
+                <p>Ways to finish</p>
+                {chips}
+              </>
+            ) : (
+              aiming &&
+              leftNow <= 170 && (
+                <p>
+                  No way to finish {leftNow} with {['three darts', 'two darts', 'one dart'][darts.length]}
+                </p>
+              )
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  return (
+    <div className={`column scoring ${cricket ? 'cricket' : ''}`} style={sideColors(colors, side)}>
+      {device !== 'landscape' && top}
+      <div className="scorer">
+        <div className="scores">
+          {/* Whoever is throwing always comes first. */}
+          {card(side)}
+          {card(side === 0 ? 1 : 0)}
+          {!phone && <History setup={setup} leg={leg} nameOf={nameOf} sheet />}
+        </div>
+        <div className="pad">
+          {device === 'landscape' && top}
           {pad}
         </div>
       </div>
@@ -753,71 +810,9 @@ export function Scorer({
   );
 }
 
-/** The turns in a leg, newest first. It scrolls by itself, so a long leg never stretches the page. */
-function TurnTable({
-  leg,
-  start,
-  nameOf,
-  onPick,
-}: {
-  leg: Leg;
-  start: number;
-  nameOf: NameOf;
-  onPick?: (turn: TurnRecord) => void;
-}) {
-  const columns = SIDES.map((side) => leg.turns.filter((turn) => turn.side === side));
-  const rows = Math.max(columns[0]!.length, columns[1]!.length);
-  const cells = (side: Side, row: number) => {
-    const turn = columns[side]![row];
-    if (!turn)
-      return (
-        <>
-          <td />
-          <td />
-        </>
-      );
-    const text = turn.bust ? 'Bust' : turn.scored;
-    return (
-      <>
-        <td className={`scored ${turn.bust ? 'busted' : turn.scored >= 100 ? 'ton' : ''}`}>
-          {onPick ? (
-            <button
-              aria-label={`Change ${nameOf(turn.player)}'s turn ${row + 1}, ${text}`}
-              onClick={() => onPick(turn)}
-            >
-              {text}
-            </button>
-          ) : (
-            text
-          )}
-        </td>
-        <td className="remaining">{turn.left ?? start}</td>
-      </>
-    );
-  };
-  return (
-    <div className="history" tabIndex={0} role="region" aria-label="Turns this leg">
-      <table>
-        <thead>
-          <tr>
-            <th>Scored</th>
-            <th>Left</th>
-            <th className="turn-number">Turn</th>
-            <th>Scored</th>
-            <th>Left</th>
-          </tr>
-        </thead>
-        <tbody>
-          {Array.from({ length: rows }, (_, index) => rows - 1 - index).map((row) => (
-            <tr key={row}>
-              {cells(0, row)}
-              <td className="turn-number">{row + 1}</td>
-              {cells(1, row)}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      {rows === 0 && <p className="muted history-empty">Turns appear here as you score.</p>}
-    </div>
-  );
-}
+/** Sits behind the number of each dart, so it's clear what the three boxes are. */
+const DartShape = () => (
+  <svg viewBox="0 0 100 30" aria-hidden="true" fill="currentColor">
+    <path d="M2 15 30 13.6v2.8zM30 11h26v8H30zM56 13.5h14v3H56zM68 15l9-11h21l-8 11 8 11H77z" />
+  </svg>
+);

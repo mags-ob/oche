@@ -9,7 +9,19 @@ import { Scorer } from './Scorer.tsx';
 import { Setup } from './Setup.tsx';
 import { SignIn } from './SignIn.tsx';
 import { Standings } from './Standings.tsx';
-import { type News, load, loadMe, newId, recentFirst, save, saveMe, stateOf, takeIn } from './store.ts';
+import {
+  type News,
+  asPicked,
+  colorsOf,
+  load,
+  loadMe,
+  newId,
+  recentFirst,
+  save,
+  saveMe,
+  stateOf,
+  takeIn,
+} from './store.ts';
 import { ask } from './server.ts';
 import { useSync } from './sync.ts';
 import { Icon, useDevice } from './ui.tsx';
@@ -24,7 +36,7 @@ const TABS = [
 ] as const;
 
 export function App() {
-  useDevice();
+  const device = useDevice();
   const [saved, setSaved] = useState(load);
   const [me, setMe] = useState(loadMe);
   const [stored, setStored] = useState(true);
@@ -138,7 +150,7 @@ export function App() {
         onTakeOver={async (id) => {
           const { match, message } = await sync.takeOver(id);
           if (!match) return message;
-          const { type, setup, turns, stop, startedAt, clock, revision } = match;
+          const { type, setup, turns, stop, startedAt, clock, colors, revision } = match;
           const record: MatchRecord = {
             id,
             type,
@@ -147,6 +159,7 @@ export function App() {
             ...(stop && { stop }),
             startedAt,
             ...(clock && { clock }),
+            ...(colors && { colors }),
             revision,
           };
           setSaved((before) => ({
@@ -209,7 +222,7 @@ export function App() {
         }}
         onRematch={() => {
           const { game, bestOf, sides } = open.setup;
-          setRematch({ sides, type: sync.typeOf(open) });
+          setRematch({ sides: asPicked(open, saved.people), type: sync.typeOf(open) });
           setSaved((before) => ({
             ...before,
             open: undefined,
@@ -227,17 +240,17 @@ export function App() {
 
   if (open && !view.another) {
     const darts = saved.entering?.[open.id] ?? [];
+    // Tapping a board needs room. A phone starts with typing.
+    const entry = saved.preferences.entry ?? (device === 'phone' ? 'total' : 'board');
     return (
       <Scorer
         key={open.id}
         match={open}
         type={sync.typeOf(open)}
         nameOf={nameOf}
-        mode={
-          darts.length > 0 && open.setup.game !== 'cricket' && saved.preferences.entry === 'total'
-            ? 'darts'
-            : saved.preferences.entry
-        }
+        colors={colorsOf(open, saved.people)}
+        device={device}
+        mode={darts.length > 0 && open.setup.game !== 'cricket' && entry === 'total' ? 'darts' : entry}
         ring={saved.preferences.ring ?? 1}
         onRing={(ring) => setSaved((before) => ({ ...before, preferences: { ...before.preferences, ring } }))}
         darts={darts}
@@ -272,7 +285,7 @@ export function App() {
         setSaved((before) => ({ ...before, people: [...before.people, { id, name, guest: true }] }));
         return id;
       }}
-      onStart={(setup, type) => {
+      onStart={(setup, type, colors) => {
         const match: MatchRecord = {
           id: newId(),
           type,
@@ -281,6 +294,7 @@ export function App() {
           revision: 1,
           startedAt: new Date().toISOString(),
           clock: { pausedFor: 0 },
+          colors,
         };
         setRematch(undefined);
         setSaved((before) => ({

@@ -1,7 +1,7 @@
 # app: what people see
 
-The screens, built with React and Vite. The approved look and behavior are in
-the [match setup prototype](../features/match-setup/02_ux.html).
+The screens, built with React and Vite. The approved look is in the
+[redesign prototype](../features/redesign/02_ux.html).
 
 Scoring rules never live here. They come from [rules](../rules/CONTEXT.md).
 
@@ -9,9 +9,10 @@ Scoring rules never live here. They come from [rules](../rules/CONTEXT.md).
 | -------------------------------------- | ------------------------------------------------------------------------ |
 | `src/App.tsx`                          | Decides which screen shows, and keeps matches saved                      |
 | `src/Setup.tsx`                        | New match: game, players, throwing for the bull                          |
-| `src/Scorer.tsx`                       | Scoring, undo, fixing a turn and stopping                                |
+| `src/Scorer.tsx`                       | Scoring, in one layout for every game and way of entering a turn         |
 | `src/Time.tsx`                         | How long a match has been played for                                     |
-| `src/Board.tsx`                        | The dartboard you can tap                                                |
+| `src/History.tsx`                      | The turns in a leg, as a scoresheet                                      |
+| `src/Board.tsx`                        | The dartboard you can tap, which lights up a way to finish               |
 | `src/Result.tsx`, `src/Matches.tsx`    | A finished match, and the list of matches                                |
 | `src/Standings.tsx`, `src/Players.tsx` | Season standings, and a player's stats and matches                       |
 | `src/SignIn.tsx`, `src/Account.tsx`    | Setting up, signing in and signing out                                   |
@@ -23,6 +24,6 @@ Scoring rules never live here. They come from [rules](../rules/CONTEXT.md).
 | `src/store.ts`                         | What's saved on this device                                              |
 | `src/sync.ts`                          | Sends matches to the server and hears about other devices'               |
 | `public/sw.js`                         | Keeps a copy of the app, so it opens without a connection                |
-| `screens/`                             | Tests that play matches in a browser, phone and tablet sized             |
+| `screens/`                             | Tests that play matches in a browser, phone and tablet sizes             |
 
 A saved match holds only its setup and turns. Scores are worked out each time.

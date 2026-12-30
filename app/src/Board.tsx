@@ -8,10 +8,33 @@ const at = (radius: number, angle: number) =>
 const wedge = (outer: number, inner: number, angle: number) =>
   `M${at(outer, angle - HALF)}A${outer} ${outer} 0 0 1 ${at(outer, angle + HALF)}L${at(inner, angle + HALF)}A${inner} ${inner} 0 0 0 ${at(inner, angle - HALF)}Z`;
 
-const BLACK = '#1d1a15',
-  SISAL = '#ecdcb4',
-  RED = '#cf3440',
-  GREEN = '#1d8a5e';
+// Dark, so what's been thrown and the way to finish stand out.
+const BLACK = '#1c1913',
+  SISAL = '#6d624c',
+  RED = '#5e1f24',
+  GREEN = '#193d2b';
+const LIT: Record<string, string> = { [RED]: '#d02c38', [GREEN]: '#17885a', [BLACK]: '#fff', [SISAL]: '#fff' };
+
+/** The beds in a way to finish: their outlines, and names kept clear of each other. */
+function marks(route: Dart[]) {
+  const marked: { name: string; outline: string; x: number; y: number }[] = [];
+  for (const dart of route) {
+    const name = dartName(dart);
+    if (marked.some((other) => other.name === name)) continue;
+    const bull = dart.number === 25;
+    const angle = ORDER.indexOf(dart.number) * 2 * HALF;
+    const [outer, inner, middle] = ([, [82, 61, 52], [100, 82, 74], [61, 43, 33]] as const)[dart.ring]!;
+    const x = bull ? 0 : middle * Math.sin(angle);
+    let y = bull ? -26 : -middle * Math.cos(angle);
+    for (const other of marked) {
+      if (Math.abs(x - other.x) < 30 && Math.abs(y - other.y) < 17) y = other.y + (y < other.y ? -18 : 18);
+    }
+    const radius = dart.ring === 2 ? 10 : 20;
+    const circle = `M0 ${-radius}A${radius} ${radius} 0 1 1 0 ${radius}A${radius} ${radius} 0 1 1 0 ${-radius}`;
+    marked.push({ name, outline: bull ? circle : wedge(outer, inner, angle), x, y });
+  }
+  return marked;
+}
 
 interface Aim {
   dart: Dart;
@@ -25,7 +48,18 @@ interface Aim {
  * the right bed before letting go. Sliding off the board cancels. The rings are wider than on a real
  * one, so they're easier to hit.
  */
-export function Board({ darts, disabled, onDart }: { darts: Dart[]; disabled: boolean; onDart: (dart: Dart) => void }) {
+export function Board({
+  darts,
+  route,
+  disabled,
+  onDart,
+}: {
+  darts: Dart[];
+  /** A way to finish, to light up. */
+  route: Dart[];
+  disabled: boolean;
+  onDart: (dart: Dart) => void;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const [aim, setAim] = useState<Aim>();
 
@@ -47,10 +81,16 @@ export function Board({ darts, disabled, onDart }: { darts: Dart[]; disabled: bo
     setAim(next);
   }
 
-  const hit = (number: number, ring: 1 | 2 | 3) => {
+  /** The wide part of a single lights up, and the narrow part near the bull doesn't. */
+  const hit = (number: number, ring: 1 | 2 | 3, fill: string, narrow = false) => {
     const aimed = aim?.dart.number === number && aim.dart.ring === ring;
     const thrown = darts.some((dart) => dart.number === number && dart.ring === ring);
-    return { 'data-dart': `${number}x${ring}`, className: aimed ? 'aimed' : thrown && number ? 'thrown' : undefined };
+    const wanted = !narrow && route.some((dart) => dart.number === number && dart.ring === ring);
+    return {
+      'data-dart': `${number}x${ring}`,
+      className: aimed ? 'aimed' : thrown && number ? 'thrown' : wanted ? 'wanted' : undefined,
+      fill: wanted ? LIT[fill] : fill,
+    };
   };
   return (
     <div
@@ -76,25 +116,34 @@ export function Board({ darts, disabled, onDart }: { darts: Dart[]; disabled: bo
         role="group"
         aria-label="Dartboard. The Darts option has the same choices as buttons."
       >
-        <circle r="115" fill="#100e0a" {...hit(0, 1)} />
+        <circle r="115" {...hit(0, 1, '#14120d')} />
         {ORDER.map((number, index) => {
           const angle = index * 2 * HALF;
           const [bed, ring] = index % 2 ? [SISAL, GREEN] : [BLACK, RED];
           const [x, y] = at(107, angle).split(' ');
           return (
             <g key={number}>
-              <path d={wedge(100, 82, angle)} fill={ring} {...hit(number, 2)} />
-              <path d={wedge(82, 61, angle)} fill={bed} {...hit(number, 1)} />
-              <path d={wedge(61, 43, angle)} fill={ring} {...hit(number, 3)} />
-              <path d={wedge(43, 20, angle)} fill={bed} {...hit(number, 1)} />
+              <path d={wedge(100, 82, angle)} {...hit(number, 2, ring)} />
+              <path d={wedge(82, 61, angle)} {...hit(number, 1, bed)} />
+              <path d={wedge(61, 43, angle)} {...hit(number, 3, ring)} />
+              <path d={wedge(43, 20, angle)} {...hit(number, 1, bed, true)} />
               <text x={x} y={y}>
                 {number}
               </text>
             </g>
           );
         })}
-        <circle r="20" fill={GREEN} {...hit(25, 1)} />
-        <circle r="10" fill={RED} {...hit(25, 2)} />
+        <circle r="20" {...hit(25, 1, GREEN)} />
+        <circle r="10" {...hit(25, 2, RED)} />
+        {marks(route).map(({ name, outline, x, y }) => (
+          <g key={name} className="way">
+            <path d={outline} />
+            <rect x={x - 15} y={y - 8} width="30" height="16" rx="4" />
+            <text x={x} y={y + 0.8}>
+              {name}
+            </text>
+          </g>
+        ))}
       </svg>
       {aim && (
         <span className="aim num" aria-hidden="true" style={{ left: aim.x, top: aim.y }}>

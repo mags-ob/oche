@@ -1,4 +1,4 @@
-import type { Game, MatchSetup, MatchType, Season, Side } from '@oche/rules';
+import { type Color, type Game, type MatchSetup, type MatchType, type Season, type Side, wear } from '@oche/rules';
 import { type ReactNode, useState } from 'react';
 import { BullPicture } from './Board.tsx';
 import { type NameOf, type Person, type Preferences, lengthName, teamName } from './store.ts';
@@ -16,7 +16,7 @@ interface Props {
   onPreferences: (change: Partial<Preferences>) => void;
   /** Adds someone and returns their ID. */
   onAddPerson: (name: string) => string;
-  onStart: (setup: MatchSetup, type: MatchType) => void;
+  onStart: (setup: MatchSetup, type: MatchType, colors: [Color, Color]) => void;
   /** The player whose phone this is. They start in the first slot. */
   me?: string;
   /** Who's signed in. */
@@ -62,6 +62,9 @@ export function Setup({
   const { game, perSide, bestOf } = preferences;
   const [sides, setSides] = useState<[string[], string[]]>(rematch?.sides ?? [me ? [me] : [], []]);
   const [type, setType] = useState<MatchType>(season && rematch?.type === 'season' ? 'season' : 'casual');
+  /** The sides in the order they'll throw, once that's being settled. Colors still go by who was picked first. */
+  const [order, setOrder] = useState<[string[], string[]]>();
+  const teams = order ?? sides;
   const [aim, setAim] = useState<Side>();
   const [find, setFind] = useState('');
   const [notice, setNotice] = useState('');
@@ -78,6 +81,7 @@ export function Setup({
   }
 
   function toggle(id: string) {
+    setOrder(undefined);
     setNotice('');
     setFind('');
     if (sides.flat().includes(id)) {
@@ -100,10 +104,11 @@ export function Setup({
 
   function changePerSide(count: 1 | 2) {
     onPreferences({ perSide: count });
+    setOrder(undefined);
     setSides(sides.map((side) => side.slice(0, count)) as [string[], string[]]);
   }
 
-  const start = (starter: Side, teams = sides) => onStart({ game, bestOf, sides: teams, first: starter }, type);
+  const start = (starter: Side) => onStart({ game, bestOf, sides: teams, first: starter }, type, wear(sides, people));
 
   // Going forward again after a match can lead to a step whose players are gone.
   if (step === 'bull' && missing === 0) {
@@ -123,7 +128,11 @@ export function Setup({
             <button
               key={side}
               className={sideClass(side)}
-              onClick={() => (perSide === 1 ? start(side) : onStep('order', side))}
+              onClick={() => {
+                if (perSide === 1) return start(side);
+                setOrder(sides);
+                onStep('order', side);
+              }}
             >
               {teamName(nameOf, sides[side])}
             </button>
@@ -135,9 +144,9 @@ export function Setup({
   }
 
   if (step === 'order' && missing === 0 && perSide === 2) {
-    const order = [0, 1, 2, 3].map((turn) => {
+    const turns = [0, 1, 2, 3].map((turn) => {
       const side = turn % 2 === 0 ? first : other(first);
-      return { side, player: sides[side][turn >> 1]! };
+      return { side, player: teams[side][turn >> 1]! };
     });
     return (
       <div className="column">
@@ -159,15 +168,15 @@ export function Setup({
                   {[...sides[side]]
                     .sort((a, b) => nameOf(a).localeCompare(nameOf(b)))
                     .map((player) => {
-                      const leads = sides[side][0] === player;
+                      const leads = teams[side][0] === player;
                       return (
                         <button
                           key={player}
                           aria-pressed={leads}
                           className={leads ? sideClass(side) : ''}
                           onClick={() =>
-                            setSides(
-                              sides.map((team, index) =>
+                            setOrder(
+                              teams.map((team, index) =>
                                 index === side ? [player, ...team.filter((id) => id !== player)] : team,
                               ) as [string[], string[]],
                             )
@@ -182,7 +191,7 @@ export function Setup({
             </div>
             <p className="muted">Throwing order</p>
             <ol className="order">
-              {order.map(({ side, player }) => (
+              {turns.map(({ side, player }) => (
                 <li key={player} className={sideClass(side)}>
                   {nameOf(player)}
                 </li>

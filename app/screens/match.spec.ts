@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { add, begin, button, expect, score, tap, test, total } from './helpers.ts';
+import { add, begin, button, expect, score, slips, tap, test, total } from './helpers.ts';
 
 const options = async (page: Page, ...names: string[]) => {
   await expect(page.getByRole('heading', { name: 'New match' })).toBeVisible();
@@ -43,6 +43,7 @@ test('301 by total: finish, undo the finish, and finish again', async ({ page })
   await tap(page, '1');
   await expect(page.getByRole('heading')).toHaveText('Dana beat Theo 1–0');
   await expect(page.getByRole('row', { name: /Dana/ })).toContainText('129.0');
+  expect(await slips(page)).toEqual([]);
   await tap(page, 'Undo last turn');
   await expect(score(page, 0)).toHaveText('40');
   await total(page, 39);
@@ -104,8 +105,7 @@ test('fixing an earlier turn', async ({ page }) => {
   await begin(page, '501');
   await total(page, 140, 45, 60);
   await tap(page, 'Turns', "Change Dana's turn 1, 140");
-  for (const digit of '100')
-    await page.locator('.calc').first().getByRole('button', { name: digit, exact: true }).click();
+  for (const digit of '100') await page.locator('.calc').getByRole('button', { name: digit, exact: true }).click();
   await tap(page, 'Save 100');
   await expect(page.getByRole('status')).toHaveText("Dana's turn changed from 140 to 100.");
   await expect(score(page, 0)).toHaveText('341');
@@ -265,18 +265,16 @@ test('a key counts when the finger slides off it, and only once', async ({ page 
   await expect(button(page, 'Score 60')).toBeVisible();
 });
 
-test('with room for it, an earlier turn is fixed beside the scoring keys, which wait', async ({ page }) => {
-  test.skip(page.viewportSize()!.width < 820, 'A phone uses the whole screen instead.');
+test('an earlier turn is fixed where the scoring keys were, with the scores still in view', async ({ page }) => {
   await page.goto('/');
   await begin(page, '501');
   await total(page, 60, 45);
   await tap(page, 'Turns');
-  await expect(page.locator('.pad')).toHaveAttribute('inert');
-  await page.locator('.side-history').getByRole('button', { name: /60/ }).click();
-  for (const digit of '100') {
-    await page.locator('.side-history').getByRole('button', { name: digit, exact: true }).click();
-  }
-  await page.locator('.side-history').getByRole('button', { name: 'Save 100' }).click();
+  await expect(page.locator('.calc')).toHaveCount(0);
+  await page.locator('.pad').getByRole('button', { name: /60/ }).click();
+  for (const digit of '100') await page.locator('.calc').getByRole('button', { name: digit, exact: true }).click();
+  await expect(score(page, 0)).toBeInViewport();
+  await tap(page, 'Save 100');
   await expect(score(page, 0)).toHaveText('401');
-  await expect(page.locator('.pad')).not.toHaveAttribute('inert');
+  await expect(button(page, 'Type a total')).toBeVisible();
 });

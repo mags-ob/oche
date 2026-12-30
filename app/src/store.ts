@@ -1,4 +1,5 @@
 import {
+  type Color,
   type Dart,
   type Game,
   type MatchRecord,
@@ -7,6 +8,7 @@ import {
   type Person,
   type Season,
   playMatch,
+  wear,
 } from '@oche/rules';
 
 export type { Person };
@@ -19,7 +21,8 @@ export interface Preferences {
   game: Game;
   perSide: 1 | 2;
   bestOf: 1 | 3 | 5;
-  entry: EntryMode;
+  /** Left out until someone picks one, because the best way to start depends on the device. */
+  entry?: EntryMode;
   /** Single, double or triple. A new match starts on single. */
   ring?: Ring;
 }
@@ -42,7 +45,7 @@ const empty: Saved = {
   people: [],
   seasons: [],
   matches: [],
-  preferences: { game: '501', perSide: 1, bestOf: 1, entry: 'total' },
+  preferences: { game: '501', perSide: 1, bestOf: 1 },
 };
 
 export function load(): Saved {
@@ -148,6 +151,22 @@ export function newId(): string {
 }
 
 export const stateOf = (match: MatchRecord): MatchState => playMatch(match.setup, match.turns, match.stop);
+
+/** What each side plays in. Matches from before there were colors take them from their players. */
+export const colorsOf = (match: MatchRecord, people: Person[]): [Color, Color] =>
+  match.colors ?? wear(match.setup.sides, people);
+
+/**
+ * The sides of a match as they were picked. A match only keeps who throws first in a pair, but its colors
+ * come from who was picked first, so a rematch needs that order back.
+ */
+export function asPicked({ setup, colors }: MatchRecord, people: Person[]): [string[], string[]] {
+  const [a, b] = setup.sides;
+  const orders = [a, [...a].reverse()].flatMap((one) =>
+    [b, [...b].reverse()].map((two): [string[], string[]] => [one, two]),
+  );
+  return orders.find((sides) => String(wear(sides, people)) === String(colors)) ?? setup.sides;
+}
 
 export type NameOf = (id: string) => string;
 export const teamName = (nameOf: NameOf, team: string[]): string => team.map(nameOf).join(' and ');

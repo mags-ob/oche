@@ -1,4 +1,6 @@
+import { type Color, shade } from '@oche/rules';
 import {
+  type CSSProperties,
   type MouseEvent,
   type PointerEvent,
   type ReactNode,
@@ -33,6 +35,12 @@ const SHAPES = {
   undo: <path d="M9 14 4 9l5-5M4 9h10a5 5 0 0 1 0 10h-3" />,
   remove: <path d="M6 6l12 12M18 6 6 18" />,
   delete: <path d="M21 5H9l-6 7 6 7h12zM12 9l5 6M17 9l-5 6" />,
+  miss: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="m9 9 6 6M15 9l-6 6" />
+    </>
+  ),
   back: <path d="m15 5-7 7 7 7" />,
   mark1: <path d="M17 5 7 19" />,
   mark2: <path d="M17 5 7 19M7 5l10 14" />,
@@ -89,6 +97,23 @@ export function TopBar({ left, title, right }: { left: ReactNode; title?: ReactN
   );
 }
 
+/**
+ * The colors on a page: --a and --b for the two sides, --now for whoever is throwing, and --next for whoever
+ * is waiting. Each has its text color, such as --a-text.
+ */
+export function sideColors(colors: [Color, Color], now: 0 | 1): CSSProperties {
+  const named = { a: colors[0], b: colors[1], now: colors[now], next: colors[now === 0 ? 1 : 0] };
+  return Object.fromEntries(
+    Object.entries(named).flatMap(([name, color]) => {
+      const { fill, text } = shade(color);
+      return [
+        [`--${name}`, fill],
+        [`--${name}-text`, text],
+      ];
+    }),
+  );
+}
+
 export const sideClass = (side: 0 | 1) => (side === 0 ? 'side-a' : 'side-b');
 
 export type Device = 'phone' | 'portrait' | 'landscape';
@@ -116,19 +141,6 @@ export function useDevice(): Device {
   }, []);
   return device;
 }
-
-/** Whether there's room for things side by side. */
-export function useWide(): boolean {
-  const [wide, setWide] = useState(() => matchMedia(WIDE).matches);
-  useEffect(() => {
-    const query = matchMedia(WIDE);
-    const change = () => setWide(query.matches);
-    query.addEventListener('change', change);
-    return () => query.removeEventListener('change', change);
-  }, []);
-  return wide;
-}
-const WIDE = '(min-width: 820px)';
 
 /**
  * True for a moment after `key` changes. Buttons that have just appeared under a finger wait for this,

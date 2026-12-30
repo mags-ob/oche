@@ -100,7 +100,14 @@ export const tap = async (page: Page, ...names: (string | RegExp)[]) => {
 
 export const score = (page: Page, side: 0 | 1) => page.getByTestId(`score-${side}`);
 
+/** Switches to typing totals, which a tablet doesn't open on. */
+export const typing = async (page: Page) => {
+  const mode = button(page, 'Total');
+  if ((await mode.getAttribute('aria-pressed')) !== 'true') await mode.click();
+};
+
 export const total = async (page: Page, ...totals: number[]) => {
+  await typing(page);
   for (const value of totals) {
     for (const digit of String(value)) {
       await page.locator('.calc').getByRole('button', { name: digit, exact: true }).click();
@@ -119,6 +126,7 @@ export const add = async (page: Page, ...names: string[]) => {
 export const begin = async (page: Page, game: string, first = 'Dana', second = 'Theo') => {
   await add(page, 'Dana', second);
   await tap(page, game, 'Throw for the bull', first);
+  if (game !== 'Cricket') await typing(page);
 };
 
 /** A second phone or tablet, with nothing shared but the server. */
@@ -131,3 +139,25 @@ export async function secondDevice(browser: Browser, oche: Oche, who: Who = 'tab
 }
 
 export const row = (page: Page, text: string | RegExp) => page.locator('.row', { hasText: text });
+
+/** Things cut off at the side, buttons too small to tap, and anything that makes the page scroll. */
+export const slips = (page: Page) =>
+  page.evaluate(() => {
+    const found: string[] = [];
+    const name = (element: Element) =>
+      `${element.tagName} ${element.getAttribute('aria-label') ?? element.textContent}`.slice(0, 50);
+    for (const element of document.querySelectorAll('#root *')) {
+      if (element.closest('svg')) continue;
+      const box = element.getBoundingClientRect();
+      if (box.right > innerWidth + 1 || box.left < -1) found.push(`off the side: ${name(element)}`);
+      if (element.matches('button') && (box.width < 43.5 || box.height < 43.5)) {
+        found.push(`small, ${Math.round(box.width)} by ${Math.round(box.height)}: ${name(element)}`);
+      }
+      if (element.matches('button, .num, .name, dd, dt') && element.scrollWidth > element.clientWidth + 1) {
+        if (getComputedStyle(element).display !== 'inline') found.push(`cut off: ${name(element)}`);
+      }
+    }
+    const scorer = document.querySelector('.scorer');
+    if (scorer && scorer.scrollHeight > scorer.clientHeight) found.push('the scorer scrolls');
+    return found;
+  });

@@ -134,9 +134,10 @@ test('in doubles, the card says who is throwing', async ({ page }) => {
   await tap(page, 'Doubles');
   await add(page, 'Ann', 'Abe', 'Bea', 'Bob');
   await tap(page, '501', 'Throw for the bull', 'Ann and Abe', 'Start scoring');
-  await expect(page.locator('.throwing .tag')).toHaveText('Ann throwing');
+  await expect(page.locator('.throwing .name')).toHaveText('Ann');
+  await expect(page.locator('.throwing')).toContainText('with Abe');
   await total(page, 60);
-  await expect(page.locator('.throwing .tag')).toHaveText('Bea throwing');
+  await expect(page.locator('.throwing .name')).toHaveText('Bea');
 });
 
 for (const [width, height] of [
