@@ -13,7 +13,7 @@ const BLACK = '#1c1913',
   SISAL = '#6d624c',
   RED = '#5e1f24',
   GREEN = '#193d2b';
-const LIT: Record<string, string> = { [RED]: '#d02c38', [GREEN]: '#17885a', [BLACK]: '#fff', [SISAL]: '#fff' };
+const LIT: Record<string, string> = { [RED]: '#d02c38', [GREEN]: '#17885a', [BLACK]: '#fbf8f0', [SISAL]: '#fbf8f0' };
 
 /** The beds in a way to finish: their outlines, and names kept clear of each other. */
 function marks(route: Dart[]) {
@@ -158,9 +158,9 @@ export function Board({
 export function BullPicture() {
   return (
     <svg viewBox="-60 -60 120 120" aria-hidden="true">
-      <circle r="58" fill="#1f2326" />
-      <circle r="48" fill="#147a50" />
-      <circle r="24" fill="#c62a35" stroke="#fff" strokeWidth="3" />
+      <circle r="58" fill="var(--ground)" />
+      <circle r="48" fill={LIT[GREEN]} />
+      <circle r="24" fill={LIT[RED]} stroke="var(--ink)" strokeWidth="3" />
     </svg>
   );
 }

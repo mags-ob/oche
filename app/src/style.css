@@ -16,6 +16,7 @@
   --miss: #5f6b72;
   --turns: #6a5590;
   --delete: #86611a;
+  --problem: #ffb8a8;
 }
 * {
   box-sizing: border-box;
@@ -110,7 +111,7 @@ button:disabled {
   }
 }
 :focus-visible {
-  outline: 3px solid #fff;
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
 input,
@@ -687,7 +688,7 @@ h1 + .segments {
 }
 /* Stays in view, because the button that caused it may be far down the page. */
 .problem {
-  color: #ffb8a8;
+  color: var(--problem);
 }
 .page .account {
   margin: 0;
@@ -1381,7 +1382,7 @@ html:has(.scoring) {
   font-weight: 500;
 }
 .history s {
-  color: #aeb6bb;
+  color: var(--muted);
   font-weight: 500;
 }
 .history .high {
@@ -1442,7 +1443,7 @@ html:has(.scoring) {
   padding: 10px 0 14px;
 }
 .typed.nothing {
-  color: #aeb6bb;
+  color: var(--muted);
 }
 
 .keys {
@@ -1587,7 +1588,7 @@ html:has(.scoring) {
   margin: auto;
   width: 82%;
   height: 100%;
-  color: #485157;
+  color: var(--key);
 }
 .slots span {
   position: relative;
@@ -1597,14 +1598,14 @@ html:has(.scoring) {
   color: var(--on-text);
 }
 .slots .filled svg {
-  color: #c9d3d2;
+  color: var(--muted);
 }
 .slots .current {
   background: var(--ground);
   box-shadow: inset 0 0 0 3px var(--on);
 }
 .slots .current svg {
-  color: #59636a;
+  color: var(--edge);
 }
 
 /* The board: what's being aimed at stands out from everything else. */
@@ -1624,7 +1625,7 @@ html:has(.scoring) {
   height: 100%;
 }
 .board text {
-  fill: #fff;
+  fill: var(--ink);
   font-size: 13px;
   font-weight: 800;
   text-anchor: middle;
@@ -1641,21 +1642,21 @@ html:has(.scoring) {
   opacity: 0.45;
 }
 .board .aimed {
-  fill: #fff;
+  fill: var(--ink);
 }
 .way {
   pointer-events: none;
 }
 .way path {
   fill: none;
-  stroke: #fff;
+  stroke: var(--ink);
   stroke-width: 2.5;
 }
 .way rect {
-  fill: #fff;
+  fill: var(--ink);
 }
 .way text {
-  fill: #1f2326;
+  fill: var(--on-text);
   font-size: 12px;
 }
 .board-wrap.off {
@@ -1670,8 +1671,8 @@ html:has(.scoring) {
   translate: -50% 0;
   padding: 16px 18px;
   border-radius: 12px;
-  background: #fff;
-  color: #1f2326;
+  background: var(--ink);
+  color: var(--on-text);
   font-size: 2.75rem;
   pointer-events: none;
 }
@@ -1719,12 +1720,12 @@ html:has(.scoring) {
   overflow: visible;
 }
 .marks-a.some {
-  background: #454c52;
-  background: color-mix(in srgb, var(--a) 45%, #2c3135);
+  background: var(--key);
+  background: color-mix(in srgb, var(--a) 45%, var(--card));
 }
 .marks-b.some {
-  background: #454c52;
-  background: color-mix(in srgb, var(--b) 45%, #2c3135);
+  background: var(--key);
+  background: color-mix(in srgb, var(--b) 45%, var(--card));
 }
 .marks-a.closed {
   background: var(--a);
