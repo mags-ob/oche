@@ -158,12 +158,9 @@ export function Board({
 export function BullPicture() {
   return (
     <svg viewBox="-60 -60 120 120" aria-hidden="true">
-      <circle r="58" fill="#14100a" />
-      {ORDER.map((number, index) => (
-        <path key={number} d={`M0 0L${wedge(55, 0.01, index * 2 * HALF).slice(1)}`} fill={index % 2 ? SISAL : BLACK} />
-      ))}
-      <circle r="24" fill={GREEN} stroke="#cfd6d2" strokeWidth="1.5" />
-      <circle r="10" fill={RED} stroke="#cfd6d2" strokeWidth="1.5" />
+      <circle r="58" fill="#1f2326" />
+      <circle r="48" fill="#147a50" />
+      <circle r="24" fill="#c62a35" stroke="#fff" strokeWidth="3" />
     </svg>
   );
 }

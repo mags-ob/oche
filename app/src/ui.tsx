@@ -114,6 +114,17 @@ export function sideColors(colors: [Color, Color], now: 0 | 1): CSSProperties {
   );
 }
 
+/** Fills something with a side's color. */
+export const paint = (color: Color): CSSProperties => {
+  const { fill, text } = shade(color);
+  return { background: fill, color: text };
+};
+
+/** A dab of someone's color beside their name. */
+export const Swatch = ({ color }: { color: Color }) => (
+  <i className="swatch" style={{ background: shade(color).fill }} />
+);
+
 export const sideClass = (side: 0 | 1) => (side === 0 ? 'side-a' : 'side-b');
 
 export type Device = 'phone' | 'portrait' | 'landscape';

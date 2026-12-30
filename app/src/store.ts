@@ -176,9 +176,11 @@ export function resultText(match: MatchRecord, state: MatchState, nameOf: NameOf
   if (state.winner === undefined) return state.ending ? `${a} v ${b}, no contest` : `${a} v ${b}`;
   const [winner, loser] = state.winner === 0 ? [a, b] : [b, a];
   if (state.ending === 'forfeit') return `${winner} won by forfeit against ${loser}`;
-  const other = state.winner === 0 ? 1 : 0;
-  return `${winner} beat ${loser} ${state.legsWon[state.winner]}–${state.legsWon[other]}`;
+  return `${winner} beat ${loser}`;
 }
+/** The legs each side won, winner first. Empty unless the match was played to the end. */
+export const legScore = ({ ending, winner, legsWon }: MatchState): string =>
+  ending === 'finished' && winner !== undefined ? `${legsWon[winner]}–${legsWon[winner === 0 ? 1 : 0]}` : '';
 
 export const gameName = (game: Game): string => (game === 'cricket' ? 'Cricket' : game);
 export const lengthName = (bestOf: number): string => (bestOf === 1 ? '1 leg' : `Best of ${bestOf}`);

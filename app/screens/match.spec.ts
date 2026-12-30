@@ -29,7 +29,7 @@ test('AC5: doubles shows and follows the throwing order', async ({ page }) => {
   await options(page, 'Doubles');
   await add(page, 'Ann', 'Abe', 'Bea', 'Bob');
   await tap(page, 'Throw for the bull', 'Ann and Abe', 'Bob');
-  await expect(page.getByRole('listitem')).toHaveText(['Ann', 'Bob', 'Abe', 'Bea']);
+  await expect(page.getByRole('listitem')).toHaveText(['1. Ann', '2. Bob', '3. Abe', '4. Bea']);
   await tap(page, 'Start scoring');
   for (const name of ['Ann', 'Bob', 'Abe', 'Bea', 'Ann']) {
     await expect(page.getByRole('status')).toContainText(`${name} to throw`);
@@ -41,8 +41,8 @@ test('301 by total: finish, undo the finish, and finish again', async ({ page })
   await begin(page, '301');
   await total(page, 180, 0, 81, 0, 40);
   await tap(page, '1');
-  await expect(page.getByRole('heading')).toHaveText('Dana beat Theo 1–0');
-  await expect(page.getByRole('row', { name: /Dana/ })).toContainText('129.0');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dana beat Theo 1–0');
+  await expect(page.getByRole('row', { name: /Dana/ }).last()).toContainText('129.0');
   expect(await slips(page)).toEqual([]);
   await tap(page, 'Undo last turn');
   await expect(score(page, 0)).toHaveText('40');
@@ -88,7 +88,7 @@ test('a finish dart by dart comes back when it is undone', async ({ page }) => {
   await tap(page, 'Confirm and finish leg', 'Undo last turn');
   await expect(page.locator('.slots .filled')).toHaveText(['D20']);
   await tap(page, 'Confirm and finish leg');
-  await expect(page.getByRole('heading')).toHaveText('Dana beat Theo 1–0');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dana beat Theo 1–0');
 });
 
 test('tapping the board', async ({ page }) => {
@@ -125,17 +125,17 @@ test('cricket shows each dart, waits for a confirm and finishes', async ({ page 
   await tap(page, 'Single bull');
   await expect(button(page, 'Dart 2, Bull, tap to change')).toHaveText('Bull');
   await tap(page, 'Confirm and finish leg');
-  await expect(page.getByRole('heading')).toHaveText('Dana beat Theo 1–0');
-  await expect(page.getByRole('row', { name: /Dana/ })).toContainText('7.00');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dana beat Theo 1–0');
+  await expect(page.getByRole('row', { name: /Dana/ }).last()).toContainText('7.00');
 });
 
 test('stopping records why, and can be undone', async ({ page }) => {
   await begin(page, '501');
   await total(page, 100);
   await tap(page, 'Pause', 'No contest, counts for nobody');
-  await expect(page.getByRole('heading')).toHaveText('Dana v Theo, no contest');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dana v Theo, no contest');
   await tap(page, 'Undo stopping', 'Dana forfeits');
-  await expect(page.getByRole('heading')).toHaveText('Theo won by forfeit against Dana');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Theo won by forfeit against Dana');
   await tap(page, 'New match', 'Matches');
   await expect(page.getByText('Theo won by forfeit against Dana')).toBeVisible();
 });
@@ -157,7 +157,7 @@ test('best of 3: the other side starts the second leg, and a rematch keeps the p
   await expect(page.getByRole('status')).toHaveText('Dana won the leg. Theo throws first.');
   await total(page, 0, 180, 0, 81, 0, 40);
   await tap(page, '1');
-  await expect(page.getByRole('heading')).toHaveText('Dana beat Theo 2–0');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dana beat Theo 2–0');
   await tap(page, 'Rematch', 'Theo');
   await expect(page.getByRole('status')).toHaveText('Theo to throw');
 });

@@ -251,41 +251,6 @@ svg.icon {
   gap: 12px;
   margin-bottom: 16px;
 }
-.stage {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  border-radius: 12px;
-  overflow: hidden;
-}
-.stage > div {
-  padding: 14px;
-  min-height: 112px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  justify-content: center;
-}
-.stage button {
-  background: none;
-  color: inherit;
-  text-align: left;
-  padding: 0;
-  min-height: 44px;
-  font-size: 1.375rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.stage .empty {
-  font-size: 1rem;
-  font-weight: 500;
-  border: 2px dashed currentColor;
-  padding: 0 12px;
-}
-.stage .empty.next {
-  border-style: solid;
-}
 .games {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -340,24 +305,6 @@ svg.icon {
 .find input {
   flex: 1;
 }
-.people {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 8px;
-}
-.people button {
-  text-align: left;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 6px;
-}
-.people button:not(.side-a):not(.side-b) {
-  background: var(--card);
-}
-.people small {
-  font-weight: 400;
-}
 .action-bar {
   flex: none;
   padding: 12px 16px;
@@ -368,133 +315,270 @@ svg.icon {
   margin: auto;
   display: block;
 }
-@media (min-width: 820px) {
-  .summary {
-    display: none;
-  }
-  .columns {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
-    gap: 32px;
-  }
-  .stage > div {
-    min-height: 150px;
-  }
-  .action-bar {
-    padding: 14px 32px;
-  }
+.tablet .action-bar {
+  padding: 14px 28px;
 }
-@media (max-width: 819px) {
-  .options:not(.open) {
-    display: none;
-  }
-  .summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    background: none;
-    border: 1px solid var(--line);
-    margin-bottom: 12px;
-  }
-  .columns > div + div {
-    margin-top: 12px;
-  }
-}
-.bull {
-  flex: 1;
-  min-height: 0;
+
+/* New match */
+.columns {
   display: grid;
-  grid-template-rows: 1fr 1fr;
-  position: relative;
+  gap: 24px;
 }
-.bull > button {
-  border-radius: 0;
-  font-size: 1.75rem;
-  padding: 24px;
-  white-space: normal;
+.landscape .columns {
+  grid-template-columns: 1.15fr 1fr;
 }
-.bull > button:active {
-  transform: none;
+.landscape .summary,
+:not(.landscape) > body .options:not(.open) {
+  display: none;
 }
-.bull > button:nth-child(1) {
-  padding-bottom: 96px;
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
 }
-.bull > button:nth-child(2) {
-  padding-top: 96px;
+.options.open {
+  margin-top: 12px;
 }
-.bull svg {
-  position: absolute;
-  width: 172px;
-  height: 172px;
-  left: 50%;
-  top: 50%;
-  translate: -50% -50%;
-  pointer-events: none;
-}
-@media (min-width: 620px) {
-  .bull {
-    grid-template: 1fr/1fr 1fr;
-  }
-  .bull > button {
-    font-size: 2.25rem;
-  }
-  .bull > button:nth-child(1) {
-    padding: 24px 130px 24px 24px;
-  }
-  .bull > button:nth-child(2) {
-    padding: 24px 24px 24px 130px;
-  }
-  .bull svg {
-    width: 240px;
-    height: 240px;
-  }
-}
-.order {
-  list-style: none;
-  margin: 12px 0 0;
-  padding: 0;
+.stage {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
 }
-.order li {
-  padding: 12px 6px;
-  text-align: center;
+.stage > div {
+  display: grid;
+  gap: 8px;
+  min-height: 140px;
+}
+.phone .stage > div {
+  min-height: 88px;
+}
+.stage button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 62px;
+  border-radius: 18px;
+  font-size: 1.625rem;
+  font-weight: 800;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.stage button:not(:only-child) {
+  font-size: 1.25rem;
+}
+.phone .stage button {
+  padding: 0 12px;
+  font-size: 1.1875rem;
+}
+.stage .empty {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--edge);
+  color: var(--muted);
+}
+.stage .next {
+  box-shadow: inset 0 0 0 3px var(--on);
+  color: var(--ink);
+}
+.stage + .notice {
+  min-height: 1.4em;
+  margin: 8px 0 0;
+}
+.stage + .notice:empty {
+  display: block;
+}
+.people {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px;
+}
+.people button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 4px 12px;
+  text-align: left;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
-.order li:first-child {
-  border-radius: 12px 0 0 12px;
+.people button[aria-pressed='true'] {
+  font-weight: 800;
 }
-.order li:last-child {
-  border-radius: 0 12px 12px 0;
+.people span {
+  flex: 1;
+}
+.people small {
+  font-weight: 500;
+}
+.swatch {
+  display: inline-block;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  box-shadow: 0 0 0 1.5px var(--edge);
+  vertical-align: middle;
+}
+
+/* Who throws first */
+.bull-title {
+  text-align: center;
+  padding: 6px 16px 18px;
+}
+.bull {
+  flex: 1;
+  display: flex;
+  gap: 12px;
+  position: relative;
+  padding: 0 20px 20px;
+}
+.bull button {
+  flex: 1;
+  border-radius: 24px;
+  padding: 0 36px;
+  font-size: 2.25rem;
+  font-weight: 800;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.bull button + button {
+  text-align: right;
+}
+.bull svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(330px, 40%);
+  pointer-events: none;
+}
+/* Names keep clear of the picture. */
+.landscape .bull span {
+  display: inline-block;
+  width: 56%;
+}
+.portrait .bull button {
+  padding: 0 24px 420px;
+}
+.phone .bull {
+  flex-direction: column;
+  padding: 0 12px 12px;
+}
+.phone .bull button {
+  padding: 0 16px 90px;
+  font-size: 2rem;
+  text-align: center;
+}
+.phone .bull button + button {
+  padding: 90px 16px 0;
+}
+.phone .bull svg {
+  width: 170px;
 }
 .leads {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-  margin: 16px 0;
+  margin: 20px 0;
 }
 .leads button {
   width: 100%;
+  min-height: 64px;
   margin-top: 8px;
+  overflow-wrap: anywhere;
 }
-.leads [aria-pressed='true'] {
-  outline: 0;
+.order {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.leads [aria-pressed='false'] {
+.order li {
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* The result: who won, in their color, then every leg */
+.outcome {
+  flex: none;
+  margin: 20px 20px 0;
+  padding: 22px 28px;
+  border-radius: 20px;
   background: var(--card);
 }
-.result {
-  padding: 32px 16px;
+.outcome.won {
+  background: var(--now);
+  color: var(--now-text);
 }
-.result h1 {
-  font-size: 2.25rem;
+.outcome h1 {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  font-size: 3.5rem;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
 }
-.result .inner > p {
-  margin-top: 8px;
+.outcome .num {
+  flex: none;
+  font-size: 180px;
+  white-space: nowrap;
 }
+.outcome p {
+  display: inline-block;
+  margin-right: 0.35em;
+}
+.portrait .outcome h1 {
+  font-size: 2.75rem;
+}
+.phone .outcome {
+  margin: 12px 12px 0;
+  padding: 16px;
+}
+.phone .outcome h1 {
+  margin-bottom: 8px;
+  font-size: 1.875rem;
+}
+.phone .outcome .num {
+  font-size: 88px;
+}
+.played {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  align-items: start;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+.name .swatch {
+  margin-right: 8px;
+}
+.played h2 {
+  margin: 0 0 10px;
+}
+.played .history {
+  overflow: hidden;
+  border-radius: 12px;
+}
+.played th {
+  position: static;
+  overflow-wrap: anywhere;
+}
+.with-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.phone .detail {
+  display: none;
+}
+
 table {
   border-collapse: collapse;
   width: 100%;
@@ -543,13 +627,6 @@ td.name {
 .narrow {
   max-width: 640px;
 }
-.bull-title {
-  text-align: center;
-  padding: 0 16px 14px;
-}
-.no-winner {
-  background: var(--key);
-}
 .actions {
   display: grid;
   gap: 8px;
@@ -557,6 +634,15 @@ td.name {
 }
 .actions button {
   min-height: 56px;
+}
+.result .actions {
+  display: flex;
+}
+.result .actions button {
+  flex: 1 1 auto;
+  width: auto;
+  padding: 0 8px;
+  white-space: nowrap;
 }
 .page .link {
   margin-top: 16px;

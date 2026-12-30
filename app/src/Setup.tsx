@@ -2,7 +2,7 @@ import { type Color, type Game, type MatchSetup, type MatchType, type Season, ty
 import { type ReactNode, useState } from 'react';
 import { BullPicture } from './Board.tsx';
 import { type NameOf, type Person, type Preferences, lengthName, teamName } from './store.ts';
-import { Choice, Icon, TopBar, sideClass } from './ui.tsx';
+import { Choice, Icon, Swatch, TopBar, paint } from './ui.tsx';
 
 const SIDES = [0, 1] as const;
 const other = (side: Side): Side => (side === 0 ? 1 : 0);
@@ -108,7 +108,8 @@ export function Setup({
     setSides(sides.map((side) => side.slice(0, count)) as [string[], string[]]);
   }
 
-  const start = (starter: Side) => onStart({ game, bestOf, sides: teams, first: starter }, type, wear(sides, people));
+  const colors = wear(sides, people);
+  const start = (starter: Side) => onStart({ game, bestOf, sides: teams, first: starter }, type, colors);
 
   // Going forward again after a match can lead to a step whose players are gone.
   if (step === 'bull' && missing === 0) {
@@ -127,14 +128,14 @@ export function Setup({
           {SIDES.map((side) => (
             <button
               key={side}
-              className={sideClass(side)}
+              style={paint(colors[side])}
               onClick={() => {
                 if (perSide === 1) return start(side);
                 setOrder(sides);
                 onStep('order', side);
               }}
             >
-              {teamName(nameOf, sides[side])}
+              <span>{teamName(nameOf, sides[side])}</span>
             </button>
           ))}
           <BullPicture />
@@ -173,7 +174,7 @@ export function Setup({
                         <button
                           key={player}
                           aria-pressed={leads}
-                          className={leads ? sideClass(side) : ''}
+                          style={leads ? paint(colors[side]) : undefined}
                           onClick={() =>
                             setOrder(
                               teams.map((team, index) =>
@@ -189,11 +190,11 @@ export function Setup({
                 </div>
               ))}
             </div>
-            <p className="muted">Throwing order</p>
+            <h2>Throwing order</h2>
             <ol className="order">
-              {turns.map(({ side, player }) => (
-                <li key={player} className={sideClass(side)}>
-                  {nameOf(player)}
+              {turns.map(({ side, player }, index) => (
+                <li key={player} style={paint(colors[side])}>
+                  {index + 1}. {nameOf(player)}
                 </li>
               ))}
             </ol>
@@ -208,6 +209,11 @@ export function Setup({
     );
   }
 
+  const [primary, second] = [wear([sides[0]], people)[0], wear([sides[1]], people)[0]];
+  const clash =
+    sides[0][0] && sides[1][0] && primary === second
+      ? `Both sides have ${primary}, so ${teamName(nameOf, sides[1])} ${sides[1].length > 1 ? 'play' : 'plays'} in ${colors[1]}.`
+      : '';
   const search = find.trim().toLowerCase();
   // Two devices can each add the same guest before they've talked to each other. Offer them once.
   const shown = worthOffering(people).filter((person) => person.name.toLowerCase().includes(search));
@@ -221,9 +227,14 @@ export function Setup({
         <div>
           <div className="stage">
             {SIDES.map((side) => (
-              <div key={side} className={sideClass(side)}>
+              <div key={side}>
                 {sides[side].map((player) => (
-                  <button key={player} aria-label={`Remove ${nameOf(player)}`} onClick={() => toggle(player)}>
+                  <button
+                    key={player}
+                    style={paint(colors[side])}
+                    aria-label={`Remove ${nameOf(player)}`}
+                    onClick={() => toggle(player)}
+                  >
                     {nameOf(player)}
                     <Icon name="remove" />
                   </button>
@@ -240,6 +251,9 @@ export function Setup({
               </div>
             ))}
           </div>
+          <p className="notice" role="status">
+            {notice || clash}
+          </p>
           <Choice<Game>
             className="games"
             label="Game"
@@ -296,9 +310,6 @@ export function Setup({
               />
             </div>
           </div>
-          <p className="notice" role="status">
-            {notice}
-          </p>
         </div>
         <div>
           <form
@@ -325,10 +336,11 @@ export function Setup({
                 <button
                   key={person.id}
                   aria-pressed={side !== undefined}
-                  className={side === undefined ? '' : sideClass(side)}
+                  style={side === undefined ? undefined : paint(colors[side])}
                   onClick={() => toggle(person.id)}
                 >
-                  {person.name}
+                  {side === undefined && <Swatch color={wear([[person.id]], people)[0]} />}
+                  <span>{person.name}</span>
                   {person.guest && <small>guest</small>}
                 </button>
               );

@@ -147,7 +147,7 @@ export const slips = (page: Page) =>
     const name = (element: Element) =>
       `${element.tagName} ${element.getAttribute('aria-label') ?? element.textContent}`.slice(0, 50);
     for (const element of document.querySelectorAll('#root *')) {
-      if (element.closest('svg')) continue;
+      if (element.closest('svg') || !(element as HTMLElement).checkVisibility()) continue;
       const box = element.getBoundingClientRect();
       if (box.right > innerWidth + 1 || box.left < -1) found.push(`off the side: ${name(element)}`);
       if (element.matches('button') && (box.width < 43.5 || box.height < 43.5)) {
@@ -161,3 +161,47 @@ export const slips = (page: Page) =>
     if (scorer && scorer.scrollHeight > scorer.clientHeight) found.push('the scorer scrolls');
     return found;
   });
+
+/** Text that's too faint against what's behind it. Large text needs 3 to 1, and the rest 4.5. */
+export const faint = (page: Page) =>
+  page.evaluate(() => {
+    const pen = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true })!;
+    const read = (color: string) => {
+      pen.clearRect(0, 0, 1, 1);
+      pen.fillStyle = color;
+      pen.fillRect(0, 0, 1, 1);
+      return [...pen.getImageData(0, 0, 1, 1).data];
+    };
+    const behind = (element: Element | null): number[] => {
+      if (!element) return [255, 255, 255];
+      const color = read(getComputedStyle(element).backgroundColor);
+      return color[3] === 255 ? color : behind(element.parentElement);
+    };
+    const light = (color: number[]) => {
+      const [red, green, blue] = color.map((part) =>
+        part / 255 <= 0.04045 ? part / 255 / 12.92 : ((part / 255 + 0.055) / 1.055) ** 2.4,
+      );
+      return 0.2126 * red! + 0.7152 * green! + 0.0722 * blue!;
+    };
+    const found: string[] = [];
+    for (const element of document.querySelectorAll('#root *')) {
+      if (element.closest('svg, .unseen, option, :disabled') || !(element as HTMLElement).checkVisibility()) continue;
+      if (![...element.childNodes].some((node) => node.nodeType === Node.TEXT_NODE && node.textContent!.trim()))
+        continue;
+      const style = getComputedStyle(element);
+      const [dark, bright] = [light(read(style.color)), light(behind(element))].sort((a, b) => a - b);
+      const size = parseFloat(style.fontSize);
+      const needed = size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700) ? 3 : 4.5;
+      const contrast = (bright! + 0.05) / (dark! + 0.05);
+      if (contrast < needed) found.push(`${contrast.toFixed(1)} to 1: ${element.textContent!.slice(0, 40)}`);
+    }
+    return found;
+  });
+
+/** AC2, AC3 and AC4 for whatever is on screen. */
+export const looksRight = async (page: Page, what: string) => {
+  // Colors fade for a moment after a tap.
+  await page.waitForTimeout(150);
+  expect(await slips(page), what).toEqual([]);
+  expect(await faint(page), what).toEqual([]);
+};

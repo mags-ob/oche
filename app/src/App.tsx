@@ -213,6 +213,7 @@ export function App() {
         match={open}
         type={sync.typeOf(open)}
         nameOf={nameOf}
+        colors={colorsOf(open, saved.people)}
         sent={sync.isSent(open)}
         signedOut={!me}
         refused={sync.refusal(open)}

@@ -1,6 +1,6 @@
 import { type Leg, type MatchSetup, type Side, type TurnRecord, newCricketScore, scoreCricket } from '@oche/rules';
 import { useLayoutEffect, useRef, useState } from 'react';
-import type { NameOf } from './store.ts';
+import { type NameOf, teamName } from './store.ts';
 
 /** How tall the styles make a row, and the headings. */
 const ROW = 38;
@@ -46,12 +46,14 @@ interface Props {
   nameOf: NameOf;
   /** Makes every score a button. */
   onPick?: (turn: TurnRecord) => void;
+  /** For looking back at a leg: the sides are named, and it's as tall as it needs to be. */
+  title?: string;
   /** Blank rows fill the space that's left, like a scoresheet waiting for its turns. */
   sheet?: boolean;
 }
 
 /** Both sides' turns in a leg, oldest first, with old scores struck through. */
-export function History({ setup, leg, nameOf, onPick, sheet }: Props) {
+export function History({ setup, leg, nameOf, onPick, title, sheet }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [height, setHeight] = useState(0);
   const cricket = setup.game === 'cricket';
@@ -94,9 +96,22 @@ export function History({ setup, leg, nameOf, onPick, sheet }: Props) {
   };
   const [first, second] = cricket ? ['Marks', 'Points'] : ['Scored', 'Left'];
   return (
-    <div className="history" ref={box} tabIndex={0} role="region" aria-label="Turns this leg">
+    <div
+      className="history"
+      ref={box}
+      tabIndex={title ? undefined : 0}
+      role="region"
+      aria-label={title ?? 'Turns this leg'}
+    >
       <table style={blank > 0 ? { height } : undefined}>
         <thead>
+          {title && (
+            <tr>
+              <th colSpan={2}>{teamName(nameOf, setup.sides[0])}</th>
+              <th className="turn-number" />
+              <th colSpan={2}>{teamName(nameOf, setup.sides[1])}</th>
+            </tr>
+          )}
           <tr>
             <th>{first}</th>
             <th>{second}</th>

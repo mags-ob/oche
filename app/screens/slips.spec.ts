@@ -39,7 +39,7 @@ for (const mode of ['Darts', 'Board', 'Cricket']) {
     await page.waitForTimeout(500);
     await expect(page.locator('.throwing')).toContainText('Theo');
     await expect(page.locator('.filled')).toHaveCount(0);
-    await expect(page.getByRole('heading')).toHaveText(/, Dana v Theo$/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/, Dana v Theo$/);
   });
 }
 
@@ -72,7 +72,7 @@ test('a double tap on the last Confirm stays on the result', async ({ page }) =>
   await tap(page, 'Darts', 'Double', 'D20');
   await doubleTap(page, button(page, 'Confirm and finish leg'));
   await page.waitForTimeout(500);
-  await expect(page.getByRole('heading')).toHaveText('Dana beat Theo 1–0');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dana beat Theo 1–0');
 });
 
 test('Enter presses the button a keyboard is on, and otherwise scores what was typed', async ({ page }) => {
