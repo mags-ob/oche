@@ -1,8 +1,8 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, test } from 'vitest';
-import { type Db, migrate, openDb, rollback } from '../src/db.ts';
+import { type Db, backUp, migrate, openDb, rollback } from '../src/db.ts';
 
 let folder: string;
 let db: Db;
@@ -53,4 +53,21 @@ test('an older app refuses a newer database', () => {
   migrate(db, folder);
   rmSync(join(folder, '0001_a.up.sql'));
   expect(() => migrate(db, folder)).toThrow('newer than the app');
+});
+
+test('a daily backup can be opened, and only the newest are kept', async () => {
+  const backups = join(folder, 'backups');
+  migrate(db, folder);
+  db.exec('INSERT INTO a VALUES (7)');
+  for (let day = 10; day < 26; day++) await backUp(db, backups, `2026-12-${day}`);
+  db.exec('DELETE FROM a');
+  await backUp(db, backups, '2026-12-25');
+  const files = readdirSync(backups).sort();
+  expect(files).toHaveLength(14);
+  expect([files[0], files.at(-1)]).toEqual(['oche-2026-12-12.db', 'oche-2026-12-25.db']);
+
+  const restored = openDb(join(backups, 'oche-2026-12-25.db'));
+  expect(migrate(restored, folder)).toEqual([]);
+  expect(restored.prepare('SELECT id FROM a').pluck().all()).toEqual([7]);
+  restored.close();
 });

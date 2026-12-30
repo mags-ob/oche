@@ -77,8 +77,8 @@ interface Props {
   onRing: (ring: Ring) => void;
   onChange: (match: MatchRecord) => void;
   onLeave: () => void;
-  /** Shown beside the game when the match can't reach the server. */
-  saving?: string;
+  /** Shown beside the game when the match can't be saved or can't reach the server. */
+  saving?: ReactNode;
 }
 
 export function Scorer({
@@ -681,7 +681,7 @@ export function Scorer({
       title={
         <>
           {gameName(setup.game)}, {setup.bestOf > 1 && `leg ${state.legs.length}, `}
-          {lengthName(setup.bestOf).toLowerCase()}, {type}.{saving && ` ${saving}.`} <Time match={match} />
+          {lengthName(setup.bestOf).toLowerCase()}, {type}.{saving && <> {saving}.</>} <Time match={match} />
         </>
       }
       right={

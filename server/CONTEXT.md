@@ -13,16 +13,17 @@ Runs the API, keeps the SQLite database and serves the built app.
 | `src/seasons.ts` | Seasons, standings, player stats and what a match counts as |
 | `src/refused.ts` | The error for something that isn't allowed                  |
 | `src/live.ts`    | Tells open screens when a match changes                     |
-| `src/db.ts`      | Opens the database, applies and undoes changes              |
+| `src/db.ts`      | Opens and backs up the database, applies and undoes changes |
 | `migrations/`    | [Database changes](migrations/CONTEXT.md)                   |
 
 Scoring rules never live here. They come from [rules](../rules/CONTEXT.md).
 
-| Setting   | Default                         |
-| --------- | ------------------------------- |
-| `PORT`    | `8080`                          |
-| `HOST`    | `127.0.0.1`, this computer only |
-| `OCHE_DB` | `data/oche.db`                  |
+| Setting        | Default                                               |
+| -------------- | ----------------------------------------------------- |
+| `PORT`         | `8080`                                                |
+| `HOST`         | `127.0.0.1`, this computer only                       |
+| `OCHE_DB`      | `data/oche.db`                                        |
+| `OCHE_BACKUPS` | None, so no daily backups. In Docker, `/data/backups` |
 
 ## How saving works
 

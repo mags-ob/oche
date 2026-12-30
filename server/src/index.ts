@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { migrate, openDb } from './db.ts';
+import { backUp, migrate, openDb } from './db.ts';
 import { createServer } from './server.ts';
 
 const root = join(import.meta.dirname, '../..');
@@ -12,6 +12,14 @@ const server = await createServer({
   logger: true,
   tell: (text) => console.log(`\n${text}\n`),
 });
+
+const backups = process.env.OCHE_BACKUPS;
+if (backups) {
+  // Checked every hour, so a day isn't missed when the server restarts or a copy fails.
+  const daily = () => backUp(db, backups).catch((error) => server.log.error(error, "Today's backup failed."));
+  void daily();
+  setInterval(daily, 60 * 60 * 1000).unref();
+}
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, async () => {

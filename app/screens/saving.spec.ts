@@ -1,4 +1,17 @@
-import { type Oche, begin, button, expect, row, score, secondDevice, tap, test, total, live } from './helpers.ts';
+import {
+  type Oche,
+  begin,
+  button,
+  expect,
+  row,
+  score,
+  secondDevice,
+  tap,
+  test,
+  total,
+  live,
+  looksRight,
+} from './helpers.ts';
 
 const turnsSaved = (oche: Oche) => oche.db().prepare('SELECT count(*) FROM turns').pluck().get();
 /** Losing the connection logs errors in the browser. That's expected in these tests. */
@@ -101,4 +114,30 @@ test('if the server is restarted or loses its data, devices send what they have'
   await expect(page.getByRole('status')).toHaveCount(0, { timeout: 10_000 });
   await expect.poll(() => turnsSaved(oche)).toBe(2);
   expectLostConnection(problems);
+});
+
+test('a device that is full says so while scoring, and gets its turns back from the server', async ({ page, oche }) => {
+  await page.goto('/');
+  await begin(page, '501');
+  await total(page, 60);
+  await page.evaluate(() => {
+    for (let size = 2 ** 22, text = ''; size >= 1;) {
+      try {
+        localStorage.setItem('full', text + 'x'.repeat(size));
+        text += 'x'.repeat(size);
+      } catch {
+        size /= 2;
+      }
+    }
+  });
+  await total(page, 45, 100);
+  await expect(page.getByRole('alert')).toHaveText('Not saving, keep this page open');
+  await looksRight(page, 'a full device');
+  await expect.poll(() => turnsSaved(oche)).toBe(3);
+
+  await page.reload();
+  await expect(score(page, 0)).toHaveText('341');
+  await expect(score(page, 1)).toHaveText('456');
+  await total(page, 41);
+  await expect.poll(() => turnsSaved(oche)).toBe(4);
 });

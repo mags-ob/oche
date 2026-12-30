@@ -7,6 +7,7 @@ import {
   type Me,
   type Person,
   type Season,
+  type SharedMatch,
   playMatch,
   wear,
 } from '@oche/rules';
@@ -79,10 +80,39 @@ export interface News {
   /** Old IDs, and who they are now. */
   merged?: Record<string, string>;
   seasons?: Season[];
+  /** The newest from every device. */
+  matches?: SharedMatch[];
+}
+
+/** A match from the server, as this device keeps it. */
+export function toKeep({ people, device, updatedAt, ...record }: SharedMatch): MatchRecord {
+  return record;
+}
+
+/**
+ * Takes the server's copy of this device's matches where it's newer. Only this device can change them, so that
+ * means it lost something: it was full, or it was switched off before it had saved.
+ */
+function recover(saved: Saved, shared: SharedMatch[]): Saved {
+  const held = new Map(saved.matches.map((match) => [match.id, match.revision]));
+  const newer = shared.filter(
+    (match) => match.device === thisDevice().id && match.revision > (held.get(match.id) ?? 0),
+  );
+  if (!newer.length) return saved;
+  const ids = new Set(newer.map((match) => match.id));
+  return {
+    ...saved,
+    matches: [...newer.map(toKeep), ...saved.matches.filter((match) => !ids.has(match.id))].sort((a, b) =>
+      b.startedAt.localeCompare(a.startedAt),
+    ),
+    // Darts that weren't confirmed belong to an old turn.
+    entering: Object.fromEntries(Object.entries(saved.entering ?? {}).filter(([id]) => !ids.has(id))),
+  };
 }
 
 /** Brings what's saved here in line with the server. Returns the same object if nothing changed. */
-export function takeIn(saved: Saved, { players, merged = {}, seasons = saved.seasons }: News): Saved {
+export function takeIn(before: Saved, { players, merged = {}, seasons = before.seasons, matches: shared = [] }: News) {
+  const saved = recover(before, shared);
   const heard = new Map(players.map((person) => [person.id, person]));
   const known = new Set(saved.people.map((person) => person.id));
   const people = [
@@ -103,7 +133,7 @@ export function takeIn(saved: Saved, { players, merged = {}, seasons = saved.sea
   people.push(...saved.people.filter((person) => merged[person.id] && playing.has(person.id)));
 
   const next = { ...saved, people, seasons, matches };
-  return JSON.stringify(next) === JSON.stringify(saved) ? saved : next;
+  return JSON.stringify(next) === JSON.stringify(before) ? before : next;
 }
 
 /** Whoever played on this device lately comes first, then everyone else by name. */

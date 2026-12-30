@@ -1072,6 +1072,7 @@ h1 + .segments {
   text-align: center;
 }
 .top button {
+  flex: none;
   background: none;
   display: flex;
   align-items: center;
@@ -2361,7 +2362,6 @@ html:has(.scoring) {
     grid-column: 1;
   }
   .phone .scoring .top button {
-    flex: none;
     padding: 0 4px;
   }
   .phone .scoring .top p {

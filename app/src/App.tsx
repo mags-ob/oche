@@ -21,6 +21,7 @@ import {
   saveMe,
   stateOf,
   takeIn,
+  toKeep,
 } from './store.ts';
 import { ask } from './server.ts';
 import { useSync } from './sync.ts';
@@ -152,22 +153,10 @@ export function App() {
         onTakeOver={async (id) => {
           const { match, message } = await sync.takeOver(id);
           if (!match) return message;
-          const { type, setup, turns, stop, startedAt, clock, colors, revision } = match;
-          const record: MatchRecord = {
-            id,
-            type,
-            setup,
-            turns,
-            ...(stop && { stop }),
-            startedAt,
-            ...(clock && { clock }),
-            ...(colors && { colors }),
-            revision,
-          };
           setSaved((before) => ({
             ...before,
             open: id,
-            matches: [record, ...before.matches.filter((item) => item.id !== id)],
+            matches: [toKeep(match), ...before.matches.filter((item) => item.id !== id)],
           }));
           // Darts left from before another device had this match belong to an old turn.
           enter(id, []);
@@ -260,11 +249,15 @@ export function App() {
         darts={darts}
         onDarts={(next) => enter(open.id, next)}
         saving={
-          !me
-            ? 'Signed out, saved here'
-            : sync.online === false && !sync.isSent(open)
-              ? 'Offline, saved here'
-              : undefined
+          !stored ? (
+            <span className="problem" role="alert">
+              Not saving, keep this page open
+            </span>
+          ) : !me ? (
+            'Signed out, saved here'
+          ) : sync.online === false && !sync.isSent(open) ? (
+            'Offline, saved here'
+          ) : undefined
         }
         onMode={(entry) => setSaved((before) => ({ ...before, preferences: { ...before.preferences, entry } }))}
         onChange={change}

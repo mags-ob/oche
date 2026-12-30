@@ -12,7 +12,7 @@ RUN npm run build && npm prune --omit=dev
 FROM node:24-slim
 LABEL org.opencontainers.image.source=https://github.com/mags-ob/oche
 WORKDIR /oche
-ENV NODE_ENV=production HOST=0.0.0.0 OCHE_DB=/data/oche.db
+ENV NODE_ENV=production HOST=0.0.0.0 OCHE_DB=/data/oche.db OCHE_BACKUPS=/data/backups
 COPY --from=build /oche/package.json ./
 COPY --from=build /oche/node_modules node_modules
 COPY --from=build /oche/rules rules
