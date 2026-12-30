@@ -235,3 +235,54 @@ test('AC21: only a player or a manager can change colors', async ({ page, browse
   await openPlayer(dana, 'Dana');
   await expect(button(dana, 'Change colors')).toBeVisible();
 });
+
+test('AC30: the narrowest phone cuts nothing off', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone', 'It sets its own size.');
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/');
+  await looksRight(page, 'setup');
+  await add(page, 'Dana', 'Theo');
+  await options(page, 'Best of 3');
+  await looksRight(page, 'options');
+  await tap(page, 'Cricket', 'Throw for the bull');
+  await looksRight(page, 'bull');
+  await tap(page, 'Dana');
+  await looksRight(page, 'cricket');
+  await tap(page, 'Triple 20');
+  await looksRight(page, 'Miss rest');
+  await tap(page, 'Triple 20', 'Triple 20');
+  await looksRight(page, 'confirm');
+  await tap(page, /^Confirm/, 'Pause', 'Theo forfeits');
+  await page.waitForTimeout(450);
+  await looksRight(page, 'result');
+  await tap(page, 'New match');
+  await options(page, 'Doubles');
+  await add(page, 'Dana', 'Bartholomew Featherstone', 'Theo', 'Maximiliana Vandenberghe');
+  await looksRight(page, 'doubles');
+  await tap(page, 'Throw for the bull', /^Dana and/, 'Start scoring');
+  await looksRight(page, 'cricket doubles');
+});
+
+for (const [width, height] of [
+  [844, 390],
+  [750, 331],
+  [667, 375],
+] as const) {
+  test(`AC31: a phone on its side gives pages its whole height, ${width} by ${height}`, async ({ page }, info) => {
+    test.skip(info.project.name !== 'sideways', 'It sets its own size.');
+    await page.setViewportSize({ width, height });
+    const tall = () => page.locator('.page').evaluate((element) => element.clientHeight);
+    await page.goto('/');
+    await looksRight(page, 'setup');
+    expect(await tall()).toBe(height);
+    await add(page, 'Dana', 'Theo');
+    await options(page, 'Best of 3');
+    await looksRight(page, 'options');
+    await tap(page, '501', 'Throw for the bull');
+    await looksRight(page, 'bull');
+    await tap(page, 'Dana', 'Pause', 'Theo forfeits');
+    await page.waitForTimeout(450);
+    await looksRight(page, 'result');
+    expect(await tall()).toBe(height);
+  });
+}

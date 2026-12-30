@@ -76,7 +76,8 @@ export function Standings({ seasons, sync }: { seasons: Season[]; sync: Sync }) 
               <thead>
                 <tr>
                   <th className="name">
-                    <span aria-label="Rank">#</span>
+                    <span aria-hidden="true">#</span>
+                    <span className="unseen">Rank</span>
                   </th>
                   <th className="name">Player</th>
                   <th>Played</th>

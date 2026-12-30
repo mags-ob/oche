@@ -101,7 +101,7 @@ export function History({ setup, leg, nameOf, onPick, title, sheet }: Props) {
       ref={box}
       tabIndex={title ? undefined : 0}
       role="region"
-      aria-label={title ?? 'Turns this leg'}
+      aria-label={title ?? (onPick ? 'Turns to fix' : 'Turns this leg')}
     >
       <table style={blank > 0 ? { height } : undefined}>
         <thead>
@@ -116,7 +116,7 @@ export function History({ setup, leg, nameOf, onPick, title, sheet }: Props) {
             <th>{first}</th>
             <th>{second}</th>
             <th className="turn-number">
-              <span aria-label="Turn" />
+              <span className="unseen">Turn</span>
             </th>
             <th>{first}</th>
             <th>{second}</th>

@@ -25,6 +25,6 @@ Scoring rules never live here. They come from [rules](../rules/CONTEXT.md).
 | `src/store.ts`                         | What's saved on this device                                            |
 | `src/sync.ts`                          | Sends matches to the server and hears about other devices'             |
 | `public/sw.js`                         | Keeps a copy of the app, so it opens without a connection              |
-| `screens/`                             | Tests that play matches in a browser, phone and tablet sizes           |
+| `screens/`                             | Tests that play matches in a browser, phone and tablet, both ways up   |
 
 A saved match holds only its setup and turns. Scores are worked out each time.

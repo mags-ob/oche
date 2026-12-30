@@ -94,16 +94,20 @@ export { expect };
 export const button = (page: Page, name: string | RegExp) =>
   page.getByRole('button', { name, exact: typeof name === 'string' });
 
+const MODES = ['Total', 'Darts', 'Board'];
 export const tap = async (page: Page, ...names: (string | RegExp)[]) => {
-  for (const name of names) await button(page, name).click();
+  for (const name of names) {
+    // These are behind one button that names the one in use.
+    if (typeof name === 'string' && MODES.includes(name)) await page.locator('.pick').click();
+    await button(page, name).click();
+  }
 };
 
 export const score = (page: Page, side: 0 | 1) => page.getByTestId(`score-${side}`);
 
 /** Switches to typing totals, which a tablet doesn't open on. */
 export const typing = async (page: Page) => {
-  const mode = button(page, 'Total');
-  if ((await mode.getAttribute('aria-pressed')) !== 'true') await mode.click();
+  if ((await page.locator('.pick').textContent()) !== 'Total') await tap(page, 'Total');
 };
 
 export const total = async (page: Page, ...totals: number[]) => {
@@ -180,8 +184,10 @@ export const slips = (page: Page) =>
         if (getComputedStyle(element).display !== 'inline') found.push(`cut off: ${name(element)}`);
       }
     }
-    const scorer = document.querySelector('.scorer');
-    if (scorer && scorer.scrollHeight > scorer.clientHeight) found.push('the scorer scrolls');
+    // On a phone on its side, everything around the scorer scrolls instead.
+    for (const part of document.querySelectorAll('.scorer, .scoring')) {
+      if (part.scrollHeight > part.clientHeight) found.push('the scorer scrolls');
+    }
     return found;
   });
 

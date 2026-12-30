@@ -61,12 +61,23 @@ export function Matches({ matches, people, nameOf, me, sync, onNew, onResume, on
         />
         {taking === match.id ? (
           <div className="taking">
-            <p>
-              {problem ?? "Only do this if the other device can't carry on. Turns it hasn't sent yet will be lost."}
-            </p>
+            <p>Only do this if the other device can't carry on. Turns it hasn't sent yet will be lost.</p>
+            {problem && (
+              <p className="problem" role="alert">
+                {problem}
+              </p>
+            )}
             <span className="pair">
               <button onClick={() => setTaking(undefined)}>Leave it there</button>
-              <button onClick={async () => setProblem(await onTakeOver(match.id))}>Move it to this device</button>
+              <button
+                onClick={async () => {
+                  // Gone first, so the same problem is read out again.
+                  setProblem(undefined);
+                  setProblem(await onTakeOver(match.id));
+                }}
+              >
+                Move it to this device
+              </button>
             </span>
           </div>
         ) : (

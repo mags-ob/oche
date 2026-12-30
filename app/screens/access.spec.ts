@@ -126,6 +126,10 @@ test('another device takes over a match, and the first one stops', async ({ page
   await expect(live(other, 'Dana v Theo')).toContainText('Dana 121Theo 301');
   await tap(other, 'Score here');
   await other.screenshot({ path: info.outputPath('take-over.png') });
+  await other.route('**/scorer', (route) => route.abort());
+  await tap(other, 'Move it to this device');
+  await expect(other.getByRole('alert')).toHaveText(/server/);
+  await other.unroute('**/scorer');
   await tap(other, 'Leave it there', 'Score here', 'Move it to this device');
   await expect(score(other, 0)).toHaveText('121');
   await expect(page.getByRole('heading', { name: 'Another device is scoring this match now' })).toBeVisible();

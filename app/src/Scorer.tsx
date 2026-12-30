@@ -22,7 +22,7 @@ import {
   threeDartAverage,
   thrower,
 } from '@oche/rules';
-import { type ReactNode, useEffect, useRef, useState } from 'react';
+import { type CSSProperties, type ReactNode, useEffect, useRef, useState } from 'react';
 import { Board } from './Board.tsx';
 import { History } from './History.tsx';
 import { endTurn, fixTurn, isSum, totalOf, typeKey, typeQuick } from './entry.ts';
@@ -36,6 +36,11 @@ const RINGS = [
   [1, 'Single'],
   [2, 'Double'],
   [3, 'Triple'],
+] as const;
+const MODES = [
+  ['total', 'Total', 'Type what the turn scored'],
+  ['darts', 'Darts', 'Tap each number'],
+  ['board', 'Board', 'Tap where it landed'],
 ] as const;
 const average = (points: number, darts: number) => threeDartAverage({ points, darts })?.toFixed(1) ?? '–';
 const cricketName = (dart: Dart) => (dart.number === 25 ? (dart.ring === 2 ? 'DBull' : 'Bull') : dartName(dart));
@@ -121,8 +126,8 @@ export function Scorer({
   const won = (x01 ?? board!).won;
   /** Buttons swap places when a turn is ready to confirm, and when a total finishes the leg. */
   const settling = useSettling(`${ready} ${finishing}`);
-  /** The whole pad waits when it has just appeared, or a double tap on Resume would throw a dart. */
-  const opening = useSettling(`${paused} ${correcting}`, true);
+  /** The whole pad waits when it has just appeared, or a double tap on Resume or Board would throw a dart. */
+  const opening = useSettling(`${paused} ${correcting} ${mode}`, true);
   const swapped = (action: () => void) => ({ 'aria-disabled': settling, onClick: () => settling || action() });
   const nextPlayer = nameOf(thrower(setup, leg.first, leg.turns.length + 1).player);
   const lastTurn = state.legs.flatMap((item) => item.turns).at(-1);
@@ -221,7 +226,7 @@ export function Scorer({
   const tabbing = useRef(false);
   onKey.current = (event) => {
     if (event.key === 'Tab') tabbing.current = true;
-    if (!typing || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (!typing || document.querySelector('dialog[open]') || event.metaKey || event.ctrlKey || event.altKey) return;
     if (/^\d$/.test(event.key) || event.key === '+') press(event.key);
     else if (event.key === '*' || event.key === 'x') press('×');
     else if (event.key === 'Backspace') press('delete');
@@ -254,7 +259,10 @@ export function Scorer({
   let status = '';
   if (notice) status = notice;
   else if (isSum(text)) status = text.replace(/[+×]/g, ' $& ');
-  else if (changing !== undefined) status = `Change dart ${changing + 1}: tap what it hit.`;
+  else if (fixing) {
+    const number = leg.turns.filter((turn) => turn.side === fixing.side).findIndex((turn) => turn.id === fixing.id) + 1;
+    status = `${nameOf(fixing.player)}, turn ${number}. It was ${fixing.bust ? 'a bust' : fixing.scored}.`;
+  } else if (changing !== undefined) status = `Change dart ${changing + 1}: tap what it hit.`;
   else if (ready && cricket)
     status = won
       ? `${teamName(nameOf, setup.sides[side])} won the leg. Confirm to finish.`
@@ -312,20 +320,29 @@ export function Scorer({
           <button
             key={index}
             className={current ? 'current' : dart ? 'filled' : ''}
-            disabled={!darts[index]}
+            disabled={!darts[index] || paused || correcting}
             aria-label={`Dart ${index + 1}${dart ? `, ${named(dart)}, tap to change` : current ? ', next' : ''}`}
             onClick={() => {
               setNotice('');
               setChanging(index);
             }}
           >
-            <DartShape />
-            <span>{dart ? named(dart) : index + 1}</span>
+            {dart ? named(dart) : <DartShape />}
           </button>
         );
       })}
     </div>
   );
+
+  /** What's been entered this turn. It's in the thrower's color, beside the score it changes. */
+  const entered =
+    cricket || mode !== 'total' ? (
+      slots
+    ) : (
+      <div className="slots">
+        <p className="typed">{text && !fixing ? totalOf(text) : 0}</p>
+      </div>
+    );
 
   const confirm = (
     <button
@@ -365,12 +382,12 @@ export function Scorer({
     <button
       className="turns"
       disabled={leg.turns.length === 0}
-      {...swapped(() => {
+      onClick={() => {
         setText('');
         setChanging(undefined);
         setNotice('');
         setPanel('turns');
-      })}
+      }}
     >
       <Icon name="matches" />
       Turns
@@ -402,23 +419,19 @@ export function Scorer({
       {text ? `${action} ${totalOf(text)}` : 'Type a total'}
     </button>
   );
-  /** The bottom row. On a phone the darts sit above it. */
   const dartActions = (
-    <>
-      {phone && slots}
-      <div className="actions">
-        {undoButton}
-        {!phone && slots}
-        {ready ? (
-          confirm
-        ) : (
-          <>
-            {missButton}
-            {cricket ? missRest : turnsButton}
-          </>
-        )}
-      </div>
-    </>
+    <div className="actions">
+      {undoButton}
+      {!cricket && turnsButton}
+      {ready ? (
+        confirm
+      ) : (
+        <>
+          {missButton}
+          {cricket && missRest}
+        </>
+      )}
+    </div>
   );
 
   const keypad = (
@@ -442,8 +455,6 @@ export function Scorer({
       ))}
     </div>
   );
-  const typed = <p className={`num typed ${text ? '' : 'nothing'}`}>{text ? totalOf(text) : 0}</p>;
-
   /** These have a heading everyone can see. Otherwise only a screen reader needs one. */
   const headed = paused || (correcting ? !fixing : finishing);
   let pad: ReactNode;
@@ -468,15 +479,12 @@ export function Scorer({
       </div>
     );
   } else if (fixing && correcting) {
-    const number = leg.turns.filter((turn) => turn.side === fixing.side).findIndex((turn) => turn.id === fixing.id) + 1;
     pad = (
       <>
         <div className={`strip ${notice ? 'telling' : ''}`}>
-          <p role="status">
-            {status || `${nameOf(fixing.player)}, turn ${number}. It was ${fixing.bust ? 'a bust' : fixing.scored}.`}
-          </p>
+          <p role="status">{status}</p>
         </div>
-        {typed}
+        <p className={`num typed ${text ? '' : 'nothing'}`}>{text ? totalOf(text) : 0}</p>
         {keypad}
         <div className="actions">
           <button
@@ -510,7 +518,8 @@ export function Scorer({
             setFixing(turn);
           }}
         />
-        <div className="actions">
+        {/* Its own key, or the keyboard would be left on Undo, which takes its place. */}
+        <div key="back" className="actions">
           <button className="enter go" onClick={() => setPanel('score')}>
             Back to scoring
           </button>
@@ -538,132 +547,126 @@ export function Scorer({
     pad = (
       <>
         {strip}
-        <div className={`targets ${ready ? 'off' : ''}`}>
-          {TARGETS.map((target) => {
-            const name = target === 25 ? 'bull' : target;
-            const dead = marks[0][target] === 3 && marks[1][target] === 3;
-            const cell = (index: Side) => {
-              const count = marks[index][target];
-              return (
-                <span
-                  className={`marks ${index ? 'marks-b' : 'marks-a'} ${count === 3 ? 'closed' : count ? 'some' : ''}`}
-                  role="img"
-                  aria-label={`${teamName(nameOf, setup.sides[index])}: ${['no marks', '1 mark', '2 marks', 'closed'][count]}`}
+        <div className="surface">
+          <div className={`targets ${ready ? 'off' : ''}`}>
+            {TARGETS.map((target) => {
+              const name = target === 25 ? 'bull' : target;
+              const dead = marks[0][target] === 3 && marks[1][target] === 3;
+              const cell = (index: Side) => {
+                const count = marks[index][target];
+                return (
+                  <span
+                    className={`marks ${index ? 'marks-b' : 'marks-a'} ${count === 3 ? 'closed' : count ? 'some' : ''}`}
+                    role="img"
+                    aria-label={`${teamName(nameOf, setup.sides[index])}: ${['no marks', '1 mark', '2 marks', 'closed'][count]}`}
+                  >
+                    {count > 0 && <Icon name={`mark${count as 1 | 2 | 3}`} />}
+                  </span>
+                );
+              };
+              const hit = (times: 1 | 2 | 3, label: string, spoken: string) => (
+                <button
+                  className={times === 1 ? 'number' : ''}
+                  disabled={ready}
+                  aria-label={`${spoken} ${name}`}
+                  {...key(() => addDart({ number: target, ring: times }))}
                 >
-                  {count > 0 && <Icon name={`mark${count as 1 | 2 | 3}`} />}
-                </span>
+                  {label}
+                </button>
               );
-            };
-            const hit = (times: 1 | 2 | 3, label: string, spoken: string) => (
-              <button
-                className={times === 1 ? 'number' : ''}
-                disabled={ready}
-                aria-label={`${spoken} ${name}`}
-                {...key(() => addDart({ number: target, ring: times }))}
-              >
-                {label}
-              </button>
-            );
-            return (
-              <div key={target} className={`target ${dead ? 'dead' : ''}`}>
-                {cell(0)}
-                {hit(2, 'D', 'Double')}
-                {hit(1, target === 25 ? 'Bull' : String(target), 'Single')}
-                {target === 25 ? <span /> : hit(3, 'T', 'Triple')}
-                {cell(1)}
-              </div>
-            );
-          })}
+              return (
+                <div key={target} className={`target ${dead ? 'dead' : ''}`}>
+                  {cell(0)}
+                  {hit(2, 'D', 'Double')}
+                  {hit(1, target === 25 ? 'Bull' : String(target), 'Single')}
+                  {target === 25 ? <span /> : hit(3, 'T', 'Triple')}
+                  {cell(1)}
+                </div>
+              );
+            })}
+          </div>
         </div>
         {dartActions}
       </>
     );
   } else {
-    const modes = (
-      <Choice<EntryMode>
-        className="segments modes"
-        label="Enter scores by"
-        value={mode}
-        options={[
-          ['total', 'Total'],
-          ['darts', 'Darts'],
-          ['board', 'Board'],
-        ]}
-        onChange={(value) => {
-          setChanging(undefined);
-          setNotice('');
-          // Darts can't be worked out from a total, but a total can from darts.
-          setText(value === 'total' && darts.length ? String(add(darts.map(dartScore))) : '');
-          if (value === 'total') setDarts([]);
-          onMode(value);
-        }}
-      />
-    );
     pad = (
       <>
-        {phone && strip}
-        <div className="entry">
-          {modes}
-          {phone && mode === 'total' && typed}
+        <div className="line">
+          {strip}
+          <ModePicker
+            mode={mode}
+            onMode={(value) => {
+              setChanging(undefined);
+              setNotice('');
+              // Darts can't be worked out from a total, but a total can from darts.
+              setText(value === 'total' && darts.length ? String(add(darts.map(dartScore))) : '');
+              if (value === 'total') setDarts([]);
+              onMode(value);
+            }}
+          />
         </div>
-        {!phone && strip}
-        {mode === 'total' && (
-          <>
-            {!phone && typed}
-            <div className="keys quick">
-              {QUICK.map((score) => (
-                <button
-                  key={score}
-                  {...key(() => {
-                    setNotice('');
-                    setText((before) => typeQuick(before, score));
-                  })}
-                >
-                  {score}
-                </button>
-              ))}
+        <div className="surface">
+          {mode === 'total' && (
+            <>
+              <div className="keys quick">
+                {QUICK.map((score) => (
+                  <button
+                    key={score}
+                    {...key(() => {
+                      setNotice('');
+                      setText((before) => typeQuick(before, score));
+                    })}
+                  >
+                    {score}
+                  </button>
+                ))}
+              </div>
+              {keypad}
+            </>
+          )}
+          {mode === 'darts' && (
+            <>
+              <Choice className="segments rings" label="Ring" value={ring} options={RINGS} onChange={onRing} />
+              <div className={`keys numbers ${ready ? 'off' : ''}`}>
+                {Array.from({ length: 20 }, (_, index) => index + 1).map((number) => (
+                  <button key={number} disabled={ready} {...key(() => addDart({ number, ring }))}>
+                    {dartName({ number, ring })}
+                  </button>
+                ))}
+                {([1, 2] as const).map((times) => (
+                  <button
+                    key={times}
+                    className="wide"
+                    disabled={ready}
+                    {...key(() => addDart({ number: 25, ring: times }))}
+                  >
+                    {dartName({ number: 25, ring: times })}
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+          {mode === 'board' && (
+            <div className={`board-wrap ${ready ? 'off' : ''}`}>
+              <Board
+                darts={changing === undefined ? darts : darts.filter((_, index) => index !== changing)}
+                route={way}
+                disabled={ready}
+                onDart={addDart}
+              />
             </div>
-            {keypad}
-            <div className="actions">
-              {undoButton}
-              {enter('Score')}
-              {turnsButton}
-            </div>
-          </>
-        )}
-        {mode === 'darts' && (
-          <>
-            <Choice className="segments rings" label="Ring" value={ring} options={RINGS} onChange={onRing} />
-            <div className={`keys numbers ${ready ? 'off' : ''}`}>
-              {Array.from({ length: 20 }, (_, index) => index + 1).map((number) => (
-                <button key={number} disabled={ready} {...key(() => addDart({ number, ring }))}>
-                  {dartName({ number, ring })}
-                </button>
-              ))}
-              {([1, 2] as const).map((times) => (
-                <button
-                  key={times}
-                  className="wide"
-                  disabled={ready}
-                  {...key(() => addDart({ number: 25, ring: times }))}
-                >
-                  {dartName({ number: 25, ring: times })}
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-        {mode === 'board' && (
-          <div className={`board-wrap ${ready ? 'off' : ''}`}>
-            <Board
-              darts={changing === undefined ? darts : darts.filter((_, index) => index !== changing)}
-              route={way}
-              disabled={ready}
-              onDart={addDart}
-            />
+          )}
+        </div>
+        {mode === 'total' ? (
+          <div className="actions">
+            {undoButton}
+            {turnsButton}
+            {enter('Score')}
           </div>
+        ) : (
+          dartActions
         )}
-        {mode !== 'total' && dartActions}
       </>
     );
   }
@@ -775,21 +778,15 @@ export function Scorer({
         </div>
         {number}
         {list}
+        {!phone && entered}
         {!phone && !cricket && (
           <div className="finish">
-            {chips ? (
-              <>
-                <p>Ways to finish</p>
-                {chips}
-              </>
-            ) : (
-              aiming &&
-              leftNow <= 170 && (
+            {chips ||
+              (aiming && leftNow <= 170 && (
                 <p>
                   No way to finish {leftNow} with {['three darts', 'two darts', 'one dart'][darts.length]}
                 </p>
-              )
-            )}
+              ))}
           </div>
         )}
       </div>
@@ -804,9 +801,18 @@ export function Scorer({
           {/* Whoever is throwing always comes first. */}
           {card(side)}
           {card(side === 0 ? 1 : 0)}
+          {/* A phone's card is too narrow for three darts, so its color carries on under both. */}
+          {phone && !paused && !correcting && (
+            <div key={`tray ${turns.length}`} className={`tray ${turns.length ? 'passed' : ''}`}>
+              {entered}
+            </div>
+          )}
           {!phone && <History setup={setup} leg={leg} nameOf={nameOf} sheet />}
         </div>
-        <div className="pad" style={{ pointerEvents: opening ? 'none' : undefined }}>
+        <div
+          className={`pad ${paused || correcting || finishing ? '' : 'live'}`}
+          style={{ pointerEvents: opening ? 'none' : undefined }}
+        >
           {device === 'landscape' && top}
           {!headed && (
             <h1 className="unseen">
@@ -822,7 +828,59 @@ export function Scorer({
   );
 }
 
-/** Sits behind the number of each dart, so it's clear what the three boxes are. */
+/** One button for the three ways of entering a turn, because people pick one and stay with it. */
+function ModePicker({ mode, onMode }: { mode: EntryMode; onMode: (mode: EntryMode) => void }) {
+  const menu = useRef<HTMLDialogElement>(null);
+  const opened = useRef(0);
+  const [place, setPlace] = useState<CSSProperties>();
+  return (
+    <>
+      <button
+        className="pick"
+        aria-haspopup="dialog"
+        aria-label={`Enter scores by: ${MODES.find(([value]) => value === mode)![1]}`}
+        onClick={(event) => {
+          const box = event.currentTarget.getBoundingClientRect();
+          setPlace({ top: box.bottom + 6, right: innerWidth - box.right });
+          opened.current = event.timeStamp;
+          menu.current!.showModal();
+        }}
+      >
+        {MODES.find(([value]) => value === mode)![1]}
+        <Icon name="down" />
+      </button>
+      {/* A dialog, so a tap that closes it can't land on the board as well. */}
+      <dialog
+        ref={menu}
+        className="menu"
+        aria-label="Enter scores by"
+        style={place}
+        onClick={(event) => {
+          // The second half of a double tap on the button doesn't close it.
+          if (event.target === menu.current && event.timeStamp - opened.current > 400) menu.current.close();
+        }}
+      >
+        {MODES.map(([value, name, how]) => (
+          <button
+            key={value}
+            aria-label={name}
+            aria-describedby={`how-${value}`}
+            aria-pressed={value === mode}
+            onClick={() => {
+              menu.current!.close();
+              if (value !== mode) onMode(value);
+            }}
+          >
+            {name}
+            <small id={`how-${value}`}>{how}</small>
+          </button>
+        ))}
+      </dialog>
+    </>
+  );
+}
+
+/** A dart still to be thrown. */
 const DartShape = () => (
   <svg viewBox="0 0 100 30" aria-hidden="true" fill="currentColor">
     <path d="M2 15 30 13.6v2.8zM30 11h26v8H30zM56 13.5h14v3H56zM68 15l9-11h21l-8 11 8 11H77z" />

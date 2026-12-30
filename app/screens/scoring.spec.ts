@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { person } from '../../server/test/devices.ts';
 import { DANA, add, begin, button, expect, slips, tap, test, total } from './helpers.ts';
 
-const isPhone = (page: Page) => page.viewportSize()!.width < 600;
+const isPhone = (page: Page) => Math.min(page.viewportSize()!.width, page.viewportSize()!.height) < 600;
 const fill = (page: Page, selector: string) =>
   page
     .locator(selector)
@@ -38,7 +38,8 @@ test('AC3, AC4 and AC6: every way of scoring keeps the layout, fits, and has but
   await tap(page, 'Best of 3');
   await begin(page, '501', 'Dana', 'Bartholomew Fitzgerald-Smythe');
   await total(page, 180, 60, 140, 100, 111, 45);
-  const parts = isPhone(page) ? ['.scores'] : ['.scores', '.history', '.modes', '.actions', '.undo'];
+  const parts = ['.throwing', '.waiting', '.slots', '.pick', '.actions', '.undo', '.turns'];
+  if (!isPhone(page)) parts.push('.history');
   const places = await boxes(page, ...parts);
   for (const mode of ['Total', 'Darts', 'Board']) {
     await tap(page, mode);
@@ -80,9 +81,9 @@ test('AC7: a long leg scrolls inside the history, with the latest turn in view',
 test('AC8 and AC9: a new device opens on what suits it, then on what was picked', async ({ page }) => {
   await add(page, 'Dana', 'Theo');
   await tap(page, '501', 'Throw for the bull', 'Dana');
-  await expect(button(page, isPhone(page) ? 'Total' : 'Board')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.pick')).toHaveText(isPhone(page) ? 'Total' : 'Board');
   await tap(page, 'Darts', 'Pause', 'No contest, counts for nobody', 'Rematch', 'Dana');
-  await expect(button(page, 'Darts')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.pick')).toHaveText('Darts');
 });
 
 test('AC10 and AC13: picking a way to finish lights it up and enters nothing', async ({ page }) => {
@@ -176,4 +177,79 @@ test.describe('on a player’s own device', () => {
     await tap(page, 'Pause', 'No contest, counts for nobody', 'Rematch', 'Dana');
     expect(await fill(page, '.throwing')).toBe(CLARET);
   });
+});
+
+test('AC27: one button changes how turns are entered, and closing it enters nothing', async ({ page }) => {
+  await begin(page, '501');
+  await tap(page, 'Board');
+  const pick = button(page, 'Enter scores by: Board');
+  const menu = page.getByRole('dialog', { name: 'Enter scores by' });
+  await pick.click();
+  await expect(button(page, 'Board')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button(page, 'Total')).toHaveAccessibleDescription('Type what the turn scored');
+  await expect(button(page, 'Darts')).toHaveAccessibleDescription('Tap each number');
+  await expect(button(page, 'Board')).toHaveAccessibleDescription('Tap where it landed');
+  expect(await slips(page)).toEqual([]);
+  // Past the moment when a second tap is ignored. This one is on the board, under the menu.
+  await page.waitForTimeout(450);
+  const board = (await page.locator('.board-wrap').boundingBox())!;
+  await page.mouse.click(board.x + board.width / 2 - 60, board.y + board.height - 60);
+  await expect(menu).toBeHidden();
+  await expect(page.locator('.filled')).toHaveCount(0);
+  await expect(pick).toBeFocused();
+  // Typing waits while it's open.
+  await tap(page, 'Total');
+  await button(page, 'Enter scores by: Total').click();
+  await page.keyboard.type('60');
+  await page.keyboard.press('Escape');
+  await expect(menu).toBeHidden();
+  await expect(button(page, 'Type a total')).toBeVisible();
+});
+
+test('AC28: what has been entered shows beside the score', async ({ page }) => {
+  await begin(page, '501');
+  const entered = page.locator(isPhone(page) ? '.tray' : '.throwing').locator('.slots');
+  await page.locator('.calc').getByRole('button', { name: '6', exact: true }).click();
+  await expect(entered).toHaveText('6');
+  await tap(page, 'Darts', '20');
+  await expect(entered).toHaveText('20');
+  expect(await fill(page, isPhone(page) ? '.tray' : '.throwing')).toBe(SLATE);
+});
+
+test('fixing an earlier turn names it, even with three darts entered', async ({ page }) => {
+  await begin(page, '501');
+  await total(page, 26, 60);
+  await tap(page, 'Darts', '20', '5', '1', 'Turns', "Change Dana's turn 1, 26");
+  await expect(page.locator('.pad').getByRole('status')).toHaveText('Dana, turn 1. It was 26.');
+});
+
+test('the keyboard shows which dart it is on', async ({ page }) => {
+  await begin(page, '501');
+  await tap(page, 'Darts', '20');
+  const dart = button(page, 'Dart 1, 20, tap to change');
+  await page.keyboard.press('Tab');
+  await dart.focus();
+  const ring = await dart.evaluate((element) => {
+    const { outlineStyle, outlineWidth, outlineOffset, outlineColor, backgroundColor } = getComputedStyle(element);
+    return {
+      outlineStyle,
+      inside: -parseFloat(outlineOffset) >= parseFloat(outlineWidth),
+      outlineColor,
+      backgroundColor,
+    };
+  });
+  expect(ring).toMatchObject({ outlineStyle: 'solid', inside: true });
+  expect(ring.outlineColor).not.toBe(ring.backgroundColor);
+});
+
+test('high contrast still shows whose turn it is and what is picked', async ({ page }) => {
+  await page.emulateMedia({ forcedColors: 'active' });
+  await begin(page, '501');
+  await tap(page, 'Darts', 'Triple');
+  const fills = (selector: string) =>
+    page.locator(selector).evaluateAll((all) => all.map((element) => getComputedStyle(element).backgroundColor));
+  const [throwing] = await fills('.throwing');
+  expect(await fills('.waiting')).not.toContain(throwing);
+  expect(await fills('.pad [aria-pressed=true]')).toContain(throwing);
+  expect(await fills('.pad [aria-pressed=false]')).not.toContain(throwing);
 });

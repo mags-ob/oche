@@ -43,6 +43,7 @@ const SHAPES = {
   ),
   check: <path d="m5 12 5 5 9-11" />,
   back: <path d="m15 5-7 7 7 7" />,
+  down: <path d="m6 9 6 6 6-6" />,
   mark1: <path d="M17 5 7 19" />,
   mark2: <path d="M17 5 7 19M7 5l10 14" />,
   mark3: (

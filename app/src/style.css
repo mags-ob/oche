@@ -222,6 +222,9 @@ svg.icon {
   background: var(--on);
   color: var(--on-text);
 }
+.phone .tabs button {
+  font-size: min(0.875rem, 4vw);
+}
 .landscape .shell {
   flex-direction: row-reverse;
 }
@@ -258,6 +261,9 @@ svg.icon {
 .segments [aria-pressed='true'] {
   background: var(--on);
   color: var(--on-text);
+}
+.phone .games button {
+  padding: 0 6px;
 }
 .options {
   display: grid;
@@ -366,6 +372,16 @@ svg.icon {
 .phone .stage button {
   padding: 0 12px;
   font-size: 1.1875rem;
+}
+/* Two names on each side: small enough that a long one breaks between words. */
+.phone .stage button:not(:only-child) {
+  gap: 2px;
+  padding: 0 6px 0 8px;
+  font-size: 1rem;
+}
+.phone .stage button:not(:only-child) svg {
+  width: 18px;
+  height: 18px;
 }
 .stage .empty {
   background: none;
@@ -615,6 +631,37 @@ td.name {
     transition: none !important;
   }
 }
+/* High contrast takes away every background, so what's picked and whose turn it is use its own colors. */
+@media (forced-colors: active) {
+  button {
+    outline: 1px solid ButtonBorder;
+    outline-offset: -1px;
+  }
+  .stage .next {
+    outline-width: 3px;
+  }
+  .card.throwing,
+  .tray {
+    forced-color-adjust: none;
+    --now: Highlight;
+    --now-text: HighlightText;
+  }
+  button:is([aria-pressed='true'], [aria-current]) {
+    forced-color-adjust: none;
+    background: Highlight !important;
+    color: HighlightText !important;
+  }
+  .waiting .legs i {
+    forced-color-adjust: none;
+    color: CanvasText;
+  }
+  /* These are about the color itself. */
+  .swatch,
+  .color-choices i,
+  .examples .versus > div {
+    forced-color-adjust: none;
+  }
+}
 
 .narrow {
   max-width: 640px;
@@ -629,6 +676,7 @@ td.name {
 }
 .result .actions {
   display: flex;
+  flex-wrap: wrap;
 }
 .result .actions button {
   flex: 1 1 auto;
@@ -1069,6 +1117,12 @@ html:has(.scoring) {
   flex-direction: column;
   gap: var(--gap);
 }
+.surface {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
 .landscape .scorer {
   gap: 22px;
   padding: 0 20px 16px;
@@ -1184,7 +1238,7 @@ html:has(.scoring) {
 }
 .tablet .throwing .card-head {
   grid-column: span 2;
-  min-height: 62px;
+  min-height: 44px;
 }
 .tablet .throwing .num {
   font-size: 210px;
@@ -1204,12 +1258,11 @@ html:has(.scoring) {
 }
 .finish {
   grid-column: span 2;
-  height: max(74px, 4.625rem);
-  margin-top: 14px;
+  height: 48px;
+  margin-top: 12px;
   font-weight: 600;
 }
 .finish p {
-  margin-bottom: 4px;
   line-height: 1.3;
 }
 .tablet .waiting {
@@ -1408,8 +1461,67 @@ html:has(.scoring) {
   font-weight: 600;
   line-height: 1.2;
 }
-.tablet .strip {
+.line {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.line .strip {
+  flex: 1;
+  min-height: 48px;
+}
+.tablet .cricket .strip {
   text-align: center;
+}
+/* As wide for every choice, so it stays put. */
+.pick {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 7.25rem;
+  padding: 0 12px 0 16px;
+  background: var(--key);
+}
+.pick svg {
+  width: 20px;
+  height: 20px;
+}
+.menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 8px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--key);
+  color: var(--ink);
+  box-shadow: 0 14px 34px rgb(0 0 0 / 0.5);
+}
+.menu::backdrop {
+  background: none;
+}
+.menu button {
+  display: block;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 14px;
+  background: none;
+  font-size: 1.125rem;
+  text-align: left;
+}
+.menu small {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.menu [aria-pressed='true'] {
+  background: var(--on);
+  color: var(--on-text);
 }
 .strip.telling {
   background: var(--now);
@@ -1422,19 +1534,6 @@ html:has(.scoring) {
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
-}
-.entry {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.entry .segments {
-  flex: 1;
-}
-.tablet .modes {
-  flex: 0 1 380px;
-  margin: 0 auto;
 }
 .typed {
   flex: none;
@@ -1525,87 +1624,107 @@ html:has(.scoring) {
 .scoring .actions {
   flex: none;
   display: flex;
-  gap: 8px;
+  gap: 14px;
+  margin-top: 12px;
 }
 .scoring .actions button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
   min-height: 66px;
   padding: 0 6px;
+  font-size: min(1.0625rem, 22px);
 }
-.scoring .actions button:not(.go, .enter, .slots *) {
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 3px;
-  width: 86px;
-  flex: none;
-  font-size: min(1rem, 22px);
+.scoring .actions :is(.undo, .turns) {
+  flex: 0 0 124px;
 }
+/* Quieter than what comes next, because they're used less. */
 .undo {
   background: var(--undo);
+  background: color-mix(in srgb, var(--undo) 42%, var(--ground));
 }
 .miss {
   background: var(--miss);
 }
 .turns {
   background: var(--turns);
+  background: color-mix(in srgb, var(--turns) 42%, var(--ground));
 }
 .go {
   background: var(--on);
   color: var(--on-text);
   font-weight: 800;
 }
-.actions .enter {
-  flex: 1;
+.scoring .actions .enter {
   font-size: 1.5rem;
 }
 .enter[aria-disabled='true'] {
   color: var(--muted);
 }
-.actions .confirm {
-  flex: none;
-  width: 180px;
+.scoring .actions .confirm {
   font-size: min(1.25rem, 26px);
 }
+
+/* What's been entered this turn, as one strip in the thrower's color. */
 .slots {
-  flex: 1;
+  --faint: color-mix(in srgb, var(--now-text) 38%, var(--now));
   display: flex;
-  gap: 8px;
+  height: 58px;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 2px var(--faint);
+}
+.tablet .slots {
+  grid-column: span 2;
+  margin-top: 18px;
 }
 .slots button {
   flex: 1;
-  position: relative;
   display: grid;
   place-items: center;
-  overflow: hidden;
+  min-height: 0;
+  padding: 0 4px;
+  border-radius: 0;
+  background: none;
   opacity: 1;
   font-size: 28px;
   font-weight: 800;
   font-stretch: 80%;
 }
-.slots svg {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 82%;
-  height: 100%;
-  color: var(--key);
+/* Inside, because the strip cuts off anything around it. */
+.slots button:focus-visible {
+  outline-color: currentColor;
+  outline-offset: -8px;
 }
-.slots span {
-  position: relative;
+.slots button + button {
+  border-left: 2px solid var(--faint);
+}
+.slots svg {
+  width: 62%;
+  max-width: 92px;
+  color: var(--faint);
 }
 .slots .filled {
-  background: var(--on);
-  color: var(--on-text);
-}
-.slots .filled svg {
-  color: var(--muted);
+  background: var(--now-text);
+  color: var(--now);
 }
 .slots .current {
-  background: var(--ground);
-  box-shadow: inset 0 0 0 3px var(--on);
+  border-color: transparent;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 3px var(--now-text);
 }
 .slots .current svg {
-  color: var(--edge);
+  color: var(--now-text);
+}
+.slots .typed {
+  margin: auto;
+  padding: 0;
+  font-size: 42px;
+  font-weight: 800;
+  font-stretch: 68%;
+  line-height: 1;
 }
 
 /* The board: what's being aimed at stands out from everything else. */
@@ -1745,6 +1864,9 @@ html:has(.scoring) {
   overflow-y: auto;
   padding: 20px 24px 0;
 }
+.panel > * {
+  flex: none;
+}
 .panel h2 {
   margin: auto 0 0;
 }
@@ -1809,8 +1931,29 @@ html:has(.scoring) {
   min-height: 230px;
 }
 .phone .scores {
-  display: flex;
-  gap: 8px;
+  flex: none;
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 0 8px;
+}
+.tray {
+  grid-column: span 2;
+  padding: 4px 10px 10px;
+  border-radius: 0 16px 16px;
+  background: var(--now);
+  color: var(--now-text);
+}
+.tray.passed {
+  animation: pass 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.phone .slots {
+  height: 46px;
+}
+.phone .scores:has(.tray) .throwing {
+  border-radius: 16px 16px 0 0;
+}
+.phone .scores:has(.tray) .waiting {
+  margin-bottom: 8px;
 }
 .phone .card {
   display: flex;
@@ -1819,11 +1962,7 @@ html:has(.scoring) {
   border-radius: 16px;
 }
 .phone .throwing {
-  flex: 1.35;
   padding: 9px 13px 10px;
-}
-.phone .waiting {
-  flex: 1;
 }
 .phone .card-head {
   flex-wrap: wrap;
@@ -1885,16 +2024,25 @@ html:has(.scoring) {
 .phone .cricket .strip {
   min-height: 26px;
 }
+.phone .line {
+  gap: 8px;
+}
+.phone .pick {
+  min-width: 100px;
+  padding: 0 8px 0 12px;
+  font-size: min(1.0625rem, 19px);
+}
+.phone .ways {
+  gap: 6px;
+}
 .phone .ways button {
   min-height: 44px;
 }
 .phone .ways .long {
-  font-size: min(1.1875rem, 22px);
+  font-size: min(1.0625rem, 4.2vw);
 }
 .phone .typed {
-  width: 74px;
   padding: 0;
-  text-align: right;
   font-size: 42px;
 }
 .phone .quick button {
@@ -1913,35 +2061,24 @@ html:has(.scoring) {
   width: 26px;
   height: 26px;
 }
-.phone .slots {
-  flex: none;
-}
 .phone .slots button {
-  min-height: 50px;
   font-size: 24px;
+}
+.phone .scoring .actions {
+  gap: 10px;
+  margin-top: 4px;
 }
 .phone .scoring .actions button {
   min-height: 50px;
-}
-.phone .scoring .actions button:not(.go, .enter) {
-  font-size: min(1rem, 17px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   gap: 6px;
-  flex: 1;
-  width: auto;
+  font-size: min(1rem, 17px);
   white-space: nowrap;
 }
-.phone .actions .enter {
-  flex: 1.7;
-  font-size: min(1.1875rem, 22px);
+.phone .scoring .actions :is(.undo, .turns) {
+  flex-basis: 96px;
 }
-.phone .actions .confirm {
-  /* As wide as the two buttons it takes the place of. */
-  flex: 2 1 8px;
-  width: auto;
-  font-size: 1.1875rem;
+.phone .scoring .actions :is(.enter, .confirm) {
+  font-size: min(1.1875rem, 22px);
 }
 .phone .target {
   grid-template-columns: 1fr 50px 64px 50px 1fr;
@@ -1968,7 +2105,6 @@ html:has(.scoring) {
   .phone .pad {
     gap: 6px;
   }
-  .phone .slots button,
   .phone .scoring .actions button {
     min-height: 46px;
   }
@@ -1980,6 +2116,9 @@ html:has(.scoring) {
   }
   .phone .pad {
     position: relative;
+  }
+  .phone .tray {
+    padding: 2px 10px 8px;
   }
   .phone .cricket {
     --gap: 3px;
@@ -2003,16 +2142,16 @@ html:has(.scoring) {
   .phone .strip {
     min-height: 44px;
   }
-  /* The boxes below already say which dart is next. */
+  /* The darts above already say which one is next. */
   .phone .cricket .strip:not(.telling) {
     position: absolute;
     clip-path: inset(50%);
     pointer-events: none;
   }
-  /* A won leg is announced over those boxes, which are empty until the next dart. */
+  /* A won leg is announced over those darts, which are empty until the next one. */
   .phone .cricket .strip.telling {
     position: absolute;
-    inset: auto 0 52px;
+    inset: -60px 10px auto;
     z-index: 1;
     min-height: 46px;
     pointer-events: none;
@@ -2028,11 +2167,8 @@ html:has(.scoring) {
   .landscape .throwing .num.three {
     font-size: 128px;
   }
-  .landscape .scoring .actions button:not(.go, .enter, .slots *) {
-    width: 66px;
-  }
-  .landscape .actions .confirm {
-    width: 140px;
+  .landscape .scoring .actions :is(.undo, .turns) {
+    flex-basis: 96px;
   }
 }
 @media (max-height: 700px) {
@@ -2047,5 +2183,287 @@ html:has(.scoring) {
   }
   .landscape .throwing .num.three {
     font-size: 128px;
+  }
+}
+
+/* The narrowest phones, and a computer zoomed in to 400%. */
+@media (max-width: 359px) {
+  .phone .tabs button {
+    margin: 5px 1px;
+  }
+  .phone .stage button:not(:only-child) {
+    font-size: 0.875rem;
+  }
+  .phone .waiting .name {
+    font-size: 0.8125rem;
+  }
+  .phone .throwing:has(.partner) .num {
+    margin-block: 6px 3px;
+    font-size: 62px;
+  }
+  .phone .result .actions button {
+    gap: 4px;
+    padding: 0 4px;
+    font-size: 0.9375rem;
+  }
+  .phone .result .actions .primary {
+    font-size: 1.0625rem;
+  }
+  .phone .partner {
+    font-size: 0.8125rem;
+  }
+  .phone .scoring .actions {
+    gap: 6px;
+    margin-top: 0;
+  }
+  .phone .scoring .actions button,
+  .phone .scoring .actions :is(.undo, .turns) {
+    flex: 1 1 auto;
+    padding: 0 4px;
+  }
+}
+
+/* A phone on its side, around scoring: tabs on the left, the page at full height, and what comes next
+   under the right thumb. The width leaves out an upright phone made short by its keyboard. */
+@media (orientation: landscape) and (min-width: 480px) {
+  .phone .shell {
+    flex-direction: row-reverse;
+  }
+  .phone .tabs {
+    flex-direction: column;
+    gap: 4px;
+    width: 84px;
+    height: auto;
+    padding: 6px;
+    overflow-y: auto;
+  }
+  .phone .tabs button {
+    min-height: 44px;
+    margin: 0;
+  }
+  .phone .column:has(> .action-bar) {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto;
+  }
+  .phone .column > .page {
+    grid-row: 2;
+  }
+  .phone .action-bar {
+    grid-area: 1 / -2 / 3 / -1;
+    width: clamp(104px, 17vw, 140px);
+    padding: 8px;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+  .phone .action-bar > * {
+    height: 100%;
+  }
+  .phone .action-bar .primary {
+    padding: 0 8px;
+  }
+  .phone .stats {
+    grid-template-columns: 1fr 1fr 1.3fr;
+  }
+
+  /* The result: who won, every leg, then the buttons, with Undo in the corner as in a match. */
+  .phone .column.result {
+    grid-template-columns: clamp(180px, 32vw, 270px) minmax(0, 1fr) auto;
+  }
+  .phone .outcome {
+    grid-area: 1 / 1 / 3 / 2;
+    margin: 8px 0 8px 12px;
+    overflow-y: auto;
+  }
+  .phone .outcome h1 {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 1.625rem;
+  }
+  .phone .result > .page {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+  .phone .result .actions {
+    flex-flow: column-reverse;
+  }
+  .phone .result .actions button {
+    flex: 1;
+    white-space: normal;
+  }
+  .phone .result .actions .with-icon {
+    flex: none;
+  }
+
+  /* One on each side of the board, as on a landscape tablet. */
+  .phone .bull-title {
+    padding: 0 16px 10px;
+    font-size: 1.75rem;
+  }
+  .phone .bull {
+    flex-direction: row;
+  }
+  .phone .bull button,
+  .phone .bull button + button {
+    padding: 0 24px;
+    font-size: 1.625rem;
+    text-align: left;
+  }
+  .phone .bull button + button {
+    text-align: right;
+  }
+  .phone .bull span {
+    display: inline-block;
+    width: 62%;
+  }
+  .phone .bull svg {
+    width: min(210px, 30%);
+  }
+}
+/* Wide enough for two columns beside the tabs. */
+@media (orientation: landscape) and (min-width: 800px) {
+  .phone .columns,
+  .phone .page .live {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .phone .options > div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .phone .games button {
+    font-size: 1.125rem;
+  }
+  .phone .stage button:not(:only-child) {
+    font-size: 0.875rem;
+  }
+}
+
+/* A phone on its side: scores, then the whole height for scoring, then the buttons under a thumb. */
+@media (orientation: landscape) {
+  .phone .scoring {
+    display: grid;
+    grid-template: auto 1fr auto auto auto / clamp(180px, 32vw, 270px) 1fr clamp(88px, 15vw, 124px);
+    gap: 6px clamp(8px, 1.6vw, 14px);
+    padding: 8px 12px;
+    overflow-y: auto;
+  }
+  .phone .scorer,
+  .phone .scores,
+  .phone .live,
+  .phone .line {
+    display: contents;
+  }
+  .phone .scoring .top,
+  .phone .throwing,
+  .phone .tray,
+  .phone .strip,
+  .phone .waiting {
+    grid-column: 1;
+  }
+  .phone .scoring .top button {
+    flex: none;
+    padding: 0 4px;
+  }
+  .phone .scoring .top p {
+    font-size: 0.8125rem;
+  }
+  .phone .throwing {
+    grid-row: 2;
+    justify-content: space-between;
+    padding: 8px 14px;
+  }
+  .phone .throwing .num {
+    margin: 0 0 0 -2px;
+    font-size: clamp(56px, 100dvh - 262px, min(128px, 16vw));
+  }
+  .phone .throwing:has(.partner) .num {
+    font-size: clamp(56px, 100dvh - 284px, min(128px, 16vw));
+  }
+  .phone .tray {
+    grid-row: 3;
+    margin-top: -7px;
+    border-radius: 0 0 16px 16px;
+  }
+  .phone .live .strip {
+    grid-row: 4;
+  }
+  .phone .ways .long {
+    font-size: min(1rem, 2vw);
+  }
+  .phone .scores .waiting {
+    grid-row: 5;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0;
+    padding: 6px 12px;
+  }
+  .phone .waiting .num {
+    flex: none;
+    margin: 0;
+    font-size: 46px;
+  }
+  .phone .surface {
+    grid-area: 1 / 2 / 6 / 3;
+  }
+  .phone .board-wrap {
+    min-height: 0;
+  }
+  .phone .pick {
+    grid-area: 1 / 3;
+    min-width: 0;
+    min-height: 48px;
+  }
+  /* The next thing to do is the tallest, and Undo is in the corner. */
+  .phone .live .actions {
+    grid-area: 2 / 3 / 6 / 4;
+    flex-direction: column-reverse;
+    margin: 0;
+  }
+  .phone .scoring .live .actions button {
+    flex: 1;
+    white-space: normal;
+  }
+  .phone .scoring .live .actions :is(.undo, .turns) {
+    flex: none;
+  }
+  .phone .cricket .live .actions {
+    grid-row-start: 1;
+  }
+  .miss:has(+ .miss) {
+    order: 1;
+  }
+  /* Turns, pausing and fixing a turn need the buttons' column too. */
+  .phone .pad:not(.live) {
+    grid-area: 1 / 2 / 6 / 4;
+  }
+  .phone .pad:not(.live) .strip {
+    min-height: 24px;
+  }
+  .phone .cricket .live .strip,
+  .phone .cricket .live .strip.telling {
+    position: static;
+    clip-path: none;
+    min-height: 44px;
+  }
+}
+@media (orientation: landscape) and (max-width: 640px) {
+  .phone .numbers {
+    grid-template-columns: repeat(10, 1fr);
+  }
+  .phone .numbers button {
+    grid-column: span 2;
+  }
+  .phone .numbers .wide {
+    grid-column: span 5;
+  }
+}
+@media (orientation: landscape) and (max-height: 345px) {
+  .phone .cricket {
+    --gap: 2px;
+  }
+  .phone .scoring {
+    padding-block: 4px;
   }
 }

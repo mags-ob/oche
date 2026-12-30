@@ -9,11 +9,11 @@ const options = async (page: Page, ...names: string[]) => {
 };
 const fits = (page: Page) =>
   page.evaluate(() => {
-    const scorer = document.querySelector('.scorer')!;
+    const scorers = [...document.querySelectorAll('.scorer, .scoring')];
     const wide = [...document.querySelectorAll('#root *')].filter(
       (element) => !element.closest('svg') && element.getBoundingClientRect().right > innerWidth + 1,
     );
-    return { tooTall: scorer.scrollHeight - scorer.clientHeight, tooWide: wide.length };
+    return { tooTall: Math.max(...scorers.map((part) => part.scrollHeight - part.clientHeight)), tooWide: wide.length };
   });
 
 test.beforeEach(({ page }) => page.goto('/').then());
@@ -244,6 +244,8 @@ test('on the board, the bed under the finger is named, and sliding off cancels',
     const box = (await page.locator(`[data-dart="${dart}"]`).first().boundingBox())!;
     return [box.x + box.width / 2, box.y + box.height / 2] as const;
   };
+  // Waits until scoring takes taps.
+  await page.locator('[data-dart="20x3"]').click({ trial: true });
   await page.mouse.move(...(await middle('20x3')));
   await page.mouse.down();
   await expect(page.locator('.aim')).toHaveText('T20');

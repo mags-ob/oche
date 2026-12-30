@@ -69,7 +69,8 @@ way, so it works offline and nothing is loaded from Google.
 
 ## Tests
 
-Screen tests run on the phone and landscape tablet used now, plus a portrait tablet.
+Screen tests run on the phone and landscape tablet used now, plus a portrait tablet and
+a phone on its side.
 
 | Criterion | Test |
 | --- | --- |
@@ -99,6 +100,11 @@ Screen tests run on the phone and landscape tablet used now, plus a portrait tab
 | AC24 | Screen: signing out, removing and changing type wait for a yes |
 | AC25 | Screen: the digits are at least 140 pixels tall on a tablet |
 | AC26 | Screen: the cricket history shows marks and points |
+| AC27 | Screen: closing the choice with a tap over the board, or Escape, enters nothing |
+| AC28 | Screen: typed totals and darts show in the thrower's color |
+| AC29 | Screen: 667 Ã— 375 and 750 Ã— 331 don't scroll |
+| AC30 | Screen: nothing is cut off at 320 × 640, from New match to the result |
+| AC31 | Screen: New match and the result are as tall as the screen at 844 × 390 |
 
 Also tested: the migration goes on and comes off with matches in the database, and
 every score from 2 to 170 gives finishes that work.

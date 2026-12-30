@@ -11,7 +11,11 @@ const doubleTap = async (page: Page, target: Locator, across = 0.5) => {
 };
 const key = (page: Page, name: string) => page.locator('.calc').getByRole('button', { name, exact: true });
 const overflow = (page: Page) =>
-  page.locator('.scorer').evaluate((scorer) => scorer.scrollHeight - scorer.clientHeight);
+  page.evaluate(() =>
+    Math.max(
+      ...[...document.querySelectorAll('.scorer, .scoring')].map((part) => part.scrollHeight - part.clientHeight),
+    ),
+  );
 
 test.beforeEach(({ page }) => page.goto('/').then());
 
@@ -65,6 +69,17 @@ for (const mode of ['Total', 'Darts', 'Board']) {
     await unchanged('501', '501');
   });
 }
+
+test('a double tap on a way of entering turns only changes that', async ({ page }) => {
+  await begin(page, '501');
+  await page.locator('.pick').click();
+  await doubleTap(page, button(page, 'Board'));
+  await page.waitForTimeout(500);
+  await expect(page.locator('.pick')).toHaveText('Board');
+  await expect(page.locator('.filled')).toHaveCount(0);
+  await doubleTap(page, page.locator('.pick'));
+  await expect(button(page, 'Darts')).toBeVisible();
+});
 
 test('a double tap on the last Confirm stays on the result', async ({ page }) => {
   await begin(page, '301');
@@ -205,6 +220,9 @@ for (const [width, height] of [
   [360, 640],
   [375, 667],
   [390, 740],
+  // On its side, and with a browser's own bars around it.
+  [667, 375],
+  [750, 331],
 ] as const) {
   test(`everything fits on a ${width} by ${height} phone`, async ({ page }, info) => {
     test.skip(info.project.name !== 'phone');

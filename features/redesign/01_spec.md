@@ -42,7 +42,7 @@ people can do today stays. (D) It adds a choice of finishes and player colors
   say, such as a bust. This keeps an earlier decision.
 - **D** Undo, Miss and Turns each have their own color. So does Delete on the keypad,
   which also says what it is.
-- **D** Each dart being entered shows a dart behind its number.
+- **D** Each dart still to be thrown shows a dart, and then what it hit.
 - Color is never the only sign of anything. The thrower's area is also bigger,
   and closed cricket numbers also have a mark.
 
@@ -50,16 +50,23 @@ people can do today stays. (D) It adds a choice of finishes and player colors
 - **D** Every kind of scoring uses the same layout: Board, Total, Darts and
   cricket. Only the area for entering a turn is different.
 - On a landscape tablet, the thrower, the waiting side and the score history are
-  stacked on the left. On the right are the choice of Total, Darts or Board, the
-  entry area, and one row of buttons at the bottom.
+  stacked on the left. On the right are the message line, the entry area, and one row
+  of buttons at the bottom.
 - On a portrait tablet the history moves beside the scores, and the entry area
   goes below them. On a shorter one, the waiting side sits above the history, so
   the board stays big.
-- On a phone the two scores sit side by side, then the finishes, the entry area and
-  the buttons. The history is behind Turns. A short phone leaves out the stats.
-- The bottom row is Undo, the three darts, Miss and Turns. With Total, a Score
-  button takes the place of the darts and Miss. On a phone the darts get their own
-  row.
+- **D** Around scoring, a phone on its side has the tabs on the left, the page at full
+  height, and what comes next as a tall button on the right.
+- **D** On a phone on its side, the scores are on the left, the entry area has the whole
+  height, and the buttons are on the right.
+- On an upright phone the two scores sit side by side, then the finishes, the entry area
+  and the buttons. The history is behind Turns. A short phone leaves out the stats.
+- **D** The three darts, or the total being typed, show in the thrower's color beside
+  their score.
+- **D** One button at the end of the message line says how turns are entered, and opens
+  the choice of Total, Darts or Board.
+- **D** The bottom row is Undo, Turns and Miss. Confirm takes the place of Miss when a
+  turn is ready, and Score does with Total.
 
 ### Scoring 01
 - **D** Each stat is a large number with its own label.
@@ -88,7 +95,7 @@ people can do today stays. (D) It adds a choice of finishes and player colors
 - **D** The history shows each turn's marks and the points after it. Cricket has no
   history on screen today, so this is new. On a phone it isn't shown.
 - A number closed by both sides looks closed, and can still be tapped.
-- Miss all, or Miss rest once a dart is in, takes the place of Turns.
+- Miss all, or Miss rest once a dart is in, sits beside Miss. Cricket has no Turns.
 
 ### Player colors
 - **D** A player saves a primary and a secondary color. Everyone plays in their
@@ -119,7 +126,7 @@ people can do today stays. (D) It adds a choice of finishes and player colors
 
 ## Acceptance criteria
 
-Every criterion covers a phone (390 × 780), a portrait tablet (820 × 1180) and a
+Every criterion covers a phone (390 × 780), a phone on its side (844 × 390), a portrait tablet (820 × 1180) and a
 landscape tablet (1180 × 780), unless it names one.
 
 ### Look
@@ -128,6 +135,9 @@ landscape tablet (1180 × 780), unless it names one.
 - [ ] AC2: Given any screen and any pair of player colors, then text has a contrast
   of at least 4.5 to 1, or 3 to 1 if it's large.
 - [ ] AC3: Given any screen, then nothing is cut off, and nothing scrolls sideways.
+- [ ] AC30: Given a phone 320 pixels wide, then no button's words are cut off.
+- [ ] AC31: Given a phone on its side, then New match and the result have the whole
+  height of the screen, with their buttons beside them.
 - [ ] AC4: Given any screen, then every button is at least 44 pixels each way,
   except the segments of the dartboard.
 - [ ] AC5: Given every test that plays a match or uses a screen today, when it's
@@ -137,6 +147,12 @@ landscape tablet (1180 × 780), unless it names one.
 ### Scoring 01
 - [ ] AC6: Given a landscape tablet, when someone switches between Total, Darts and
   Board, then the scores, history and bottom row stay where they are.
+- [ ] AC27: Given a match, when someone opens the choice of Total, Darts or Board and
+  closes it again, then nothing is entered.
+- [ ] AC28: Given a turn being entered, then its darts or total show in the thrower's
+  color, beside their score.
+- [ ] AC29: Given a phone on its side, then scoring fits without scrolling, even with a
+  browser's bars around it.
 - [ ] AC25: Given a two-digit score on a tablet, then the thrower's score is at least
   140 pixels tall, whichever way turns are entered.
 - [ ] AC7: Given a tablet and a leg of 15 turns a side, then the latest turns are in
