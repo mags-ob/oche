@@ -25,7 +25,8 @@ The first manager uses a setup code from the server's log.
 - **Web server:** Caddy, for HTTPS
 - **Backups:** nightly, stored away from the server
 
-It runs on a small cloud server (decided), using Docker Compose (decided).
+It runs on the home NAS (decided), using Docker Compose (decided). Each release is
+a ready-made image on GitHub; see [Put it on a NAS](../../README.md#put-it-on-a-nas).
 
 ## A night of darts
 

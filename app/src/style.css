@@ -1,21 +1,29 @@
-/* Look and layout from the approved prototype: features/match-setup/02_ux.html */
+/* Look and layout from the approved prototype: features/redesign/02_ux.html */
 
 :root {
   color-scheme: dark;
-  --ground: #0c241c;
-  --panel: #143528;
-  --control: #1f4838;
-  --line: #35614f;
-  --ink: #f3f7f4;
-  --muted: #b3cdc0;
-  --red: #c42f3a;
-  --sisal: #ecca85;
-  --on-sisal: #1b1708;
-  --radius: 10px;
+  --ground: #1f2326;
+  --card: #2c3135;
+  --key: #454c52;
+  /* The one thing that's picked or comes next. */
+  --on: #f7f3e8;
+  --on-text: #1f2326;
+  --ink: #fbf8f0;
+  --muted: #c3cacd;
+  --line: #3d444a;
+  --edge: #7d878d;
+  --undo: #b0503c;
+  --miss: #5f6b72;
+  --turns: #6a5590;
+  --delete: #86611a;
+  --problem: #ffb8a8;
 }
 * {
   box-sizing: border-box;
   min-width: 0;
+  min-height: 0;
+  scrollbar-width: thin;
+  scrollbar-color: var(--edge) transparent;
 }
 html,
 body,
@@ -27,77 +35,97 @@ body {
   background: var(--ground);
   color: var(--ink);
   font:
-    1rem/1.5 Barlow,
+    500 1.0625rem/1.4 'Archivo Variable',
     'Segoe UI',
     sans-serif;
-  display: flex;
-  flex-direction: column;
+  font-variant-numeric: tabular-nums;
   overflow: hidden;
   -webkit-tap-highlight-color: transparent;
 }
 ::selection {
-  background: var(--sisal);
-  color: var(--on-sisal);
+  background: var(--on);
+  color: var(--on-text);
 }
 h1,
 h2,
-p {
+p,
+dl,
+dd {
   margin: 0;
 }
 h1 {
-  font-size: 1.5rem;
-  line-height: 1.2;
-  font-weight: 600;
+  font-size: 2.75rem;
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
+/* Only the app moves focus here, to keep someone's place. */
+h1:focus {
+  outline: none;
+}
+.phone h1 {
+  font-size: 2rem;
+}
 h2 {
-  font-size: 1.125rem;
-  font-weight: 600;
-  margin: 32px 0 4px;
+  font-size: 1.375rem;
+  font-weight: 800;
+  line-height: 1.2;
+  margin: 26px 0 8px;
 }
 button,
 input,
 select {
-  font:
-    600 1rem/1.2 Barlow,
-    'Segoe UI',
-    sans-serif;
+  font: inherit;
   color: inherit;
   border: 0;
-  border-radius: var(--radius);
+  border-radius: 12px;
   min-height: 48px;
-  padding: 0 16px;
-  background: var(--control);
+  margin: 0;
+  /* Quick taps. Without this, Safari can take two in a row as a zoom and drop one. */
+  touch-action: manipulation;
 }
 button {
   cursor: pointer;
-  transition:
-    background 0.15s,
-    transform 0.1s;
+  background: var(--card);
+  font-weight: 700;
+  line-height: 1.15;
+  padding: 0 18px;
+  user-select: none;
+  -webkit-user-select: none;
 }
 button:active {
-  transform: scale(0.97);
+  filter: brightness(1.18);
+}
+button:disabled,
+button[aria-disabled='true'] {
+  cursor: default;
+  filter: none;
 }
 button:disabled {
-  cursor: default;
-  background: var(--panel);
-  color: var(--muted);
-  transform: none;
+  opacity: 0.55;
 }
 @media (hover: hover) {
-  button:not(:disabled):hover {
+  button:not(:disabled, [aria-disabled='true']):hover {
     filter: brightness(1.1);
   }
 }
 :focus-visible {
-  outline: 3px solid #fff;
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
-input {
+input,
+select {
   background: var(--ground);
-  border: 1px solid var(--line);
-  caret-color: var(--sisal);
-  font-weight: 500;
+  border: 2px solid var(--edge);
+  padding: 0 14px;
+  min-height: 54px;
+  width: 100%;
+  font-size: 1.125rem;
+  caret-color: var(--on);
+}
+select {
+  background: var(--card);
 }
 input::placeholder {
   color: var(--muted);
@@ -114,57 +142,59 @@ svg.icon {
   flex: none;
 }
 .num {
-  font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
-  font-weight: 600;
-  line-height: 0.9;
-  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  font-stretch: 68%;
+  line-height: 0.76;
   letter-spacing: -0.01em;
 }
 .muted {
   color: var(--muted);
 }
 .small {
-  font-size: 0.875rem;
+  font-size: 1rem;
 }
 .primary {
-  background: #fff;
-  color: #0c241c;
-  min-height: 56px;
-  font-size: 1.125rem;
+  background: var(--on);
+  color: var(--on-text);
+  min-height: 60px;
+  font-size: 1.25rem;
+  font-weight: 800;
   width: 100%;
+}
+.primary:disabled {
+  background: var(--card);
+  color: var(--muted);
+  opacity: 1;
 }
 .link {
   background: none;
   text-decoration: underline;
   text-underline-offset: 4px;
+  font-weight: 600;
   padding: 0 4px;
-}
-.side-a {
-  background: var(--red);
-  color: #fff;
-}
-.side-b {
-  background: var(--sisal);
-  color: var(--on-sisal);
 }
 
 #root {
-  flex: 1;
-  min-height: 0;
   display: flex;
   flex-direction: column;
 }
 .shell {
   flex: 1;
-  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.column {
+  flex: 1;
   display: flex;
   flex-direction: column;
 }
 .page {
   flex: 1;
-  min-height: 0;
   overflow-y: auto;
-  padding: 20px 16px 28px;
+  padding: 24px 28px;
+}
+.phone .page {
+  padding: 16px 14px;
 }
 .inner {
   max-width: 1080px;
@@ -172,27 +202,43 @@ svg.icon {
 }
 .tabs {
   display: flex;
-  background: var(--panel);
+  background: var(--card);
+  height: 72px;
   flex: none;
 }
 .tabs button {
   flex: 1;
   background: none;
-  border-radius: 0;
-  color: var(--muted);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  font-size: 0.8125rem;
-  padding: 8px 2px;
-  min-height: 60px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 3px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin: 5px 3px;
+  padding: 0;
 }
 .tabs [aria-current] {
-  color: #fff;
+  background: var(--on);
+  color: var(--on-text);
 }
-.tabs [aria-current] svg {
-  stroke: var(--sisal);
+.phone .tabs button {
+  font-size: min(0.875rem, 4vw);
+}
+.landscape .shell {
+  flex-direction: row-reverse;
+}
+.landscape .tabs {
+  flex-direction: column;
+  gap: 6px;
+  width: 108px;
+  height: auto;
+  padding: 16px 8px;
+}
+.landscape .tabs button {
+  flex: none;
+  min-height: 76px;
+  margin: 0;
 }
 .page-head {
   display: flex;
@@ -200,41 +246,6 @@ svg.icon {
   align-items: baseline;
   gap: 12px;
   margin-bottom: 16px;
-}
-.stage {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  border-radius: var(--radius);
-  overflow: hidden;
-}
-.stage > div {
-  padding: 14px;
-  min-height: 112px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  justify-content: center;
-}
-.stage button {
-  background: none;
-  color: inherit;
-  text-align: left;
-  padding: 0;
-  min-height: 44px;
-  font-size: 1.375rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.stage .empty {
-  font-size: 1rem;
-  font-weight: 500;
-  border: 2px dashed currentColor;
-  padding: 0 12px;
-}
-.stage .empty.next {
-  border-style: solid;
 }
 .games {
   display: grid;
@@ -248,8 +259,11 @@ svg.icon {
 }
 .games [aria-pressed='true'],
 .segments [aria-pressed='true'] {
-  background: #fff;
-  color: #0c241c;
+  background: var(--on);
+  color: var(--on-text);
+}
+.phone .games button {
+  padding: 0 6px;
 }
 .options {
   display: grid;
@@ -262,8 +276,8 @@ svg.icon {
 }
 .segments {
   display: flex;
-  background: var(--panel);
-  border-radius: var(--radius);
+  background: var(--card);
+  border-radius: 12px;
   padding: 3px;
 }
 .segments button {
@@ -280,7 +294,7 @@ svg.icon {
 .notice {
   font-weight: 600;
   margin: 12px 0;
-  color: var(--sisal);
+  color: var(--on);
 }
 .find {
   display: flex;
@@ -289,24 +303,6 @@ svg.icon {
 }
 .find input {
   flex: 1;
-}
-.people {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 8px;
-}
-.people button {
-  text-align: left;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 6px;
-}
-.people button:not(.side-a):not(.side-b) {
-  background: var(--panel);
-}
-.people small {
-  font-weight: 400;
 }
 .action-bar {
   flex: none;
@@ -318,729 +314,280 @@ svg.icon {
   margin: auto;
   display: block;
 }
-@media (min-width: 820px) {
-  .summary {
-    display: none;
-  }
-  .shell {
-    flex-direction: row-reverse;
-  }
-  .tabs {
-    flex-direction: column;
-    width: 104px;
-    padding-top: 12px;
-  }
-  .tabs button {
-    flex: none;
-    min-height: 76px;
-    justify-content: center;
-  }
-  .column {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-  }
-  .columns {
-    display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
-    gap: 32px;
-  }
-  .stage > div {
-    min-height: 150px;
-  }
-  .page {
-    padding: 28px 32px;
-  }
-  .action-bar {
-    padding: 14px 32px;
-  }
+.tablet .action-bar {
+  padding: 14px 28px;
 }
-@media (max-width: 819px) {
-  .options:not(.open) {
-    display: none;
-  }
-  .summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    width: 100%;
-    background: none;
-    border: 1px solid var(--line);
-    margin-bottom: 12px;
-  }
-  .columns > div + div {
-    margin-top: 12px;
-  }
-  .cricket .strip {
-    min-height: 26px;
-  }
-  .cricket .card .num {
-    font-size: 3rem;
-  }
-  .cricket .card {
-    padding: 7px 12px;
-  }
-  .cricket .card dl {
-    margin: 0;
-  }
-  .cricket .card dl div {
-    display: flex;
-    gap: 8px;
-    align-items: baseline;
-  }
-  .cricket .pad {
-    gap: 5px;
-    padding: 6px 12px 4px;
-  }
-  .cricket .darts3 button {
-    min-height: 54px;
-    padding: 4px;
-  }
-  .cricket .darts3 .num {
-    font-size: 1.5rem;
-  }
-  .cricket .keys button {
-    min-height: 48px;
-  }
-  .column {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-    flex-direction: column;
-  }
+
+/* New match */
+.columns {
+  display: grid;
+  gap: 24px;
 }
-.column,
-.scorer {
-  min-height: 0;
+.landscape .columns {
+  grid-template-columns: 1.15fr 1fr;
 }
-.top {
+.landscape .summary,
+:not(.landscape) > body .options:not(.open) {
+  display: none;
+}
+.summary {
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 8px;
-  flex: none;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  text-align: left;
 }
-.top button {
-  background: none;
-  padding: 0 10px;
+.options.open {
+  margin-top: 12px;
+}
+.stage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.stage > div {
+  display: grid;
+  gap: 8px;
+  min-height: 140px;
+}
+.phone .stage > div {
+  min-height: 88px;
+}
+.stage button {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 6px;
+  min-height: 62px;
+  border-radius: 18px;
+  font-size: 1.625rem;
+  font-weight: 800;
+  text-align: left;
+  overflow-wrap: anywhere;
 }
-.top p {
-  flex: 1;
-  text-align: center;
+.stage button:not(:only-child) {
+  font-size: 1.25rem;
 }
-.bull {
-  flex: 1;
-  min-height: 0;
+.phone .stage button {
+  padding: 0 12px;
+  font-size: 1.1875rem;
+}
+/* Two names on each side: small enough that a long one breaks between words. */
+.phone .stage button:not(:only-child) {
+  gap: 2px;
+  padding: 0 6px 0 8px;
+  font-size: 1rem;
+}
+.phone .stage button:not(:only-child) svg {
+  width: 18px;
+  height: 18px;
+}
+.stage .empty {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--edge);
+  color: var(--muted);
+}
+.stage .next {
+  box-shadow: inset 0 0 0 3px var(--on);
+  color: var(--ink);
+}
+.stage + .notice {
+  min-height: 1.4em;
+  margin: 8px 0 0;
+}
+.stage + .notice:empty {
+  display: block;
+}
+.people {
   display: grid;
-  grid-template-rows: 1fr 1fr;
-  position: relative;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 8px;
 }
-.bull > button {
-  border-radius: 0;
-  font-size: 1.75rem;
-  padding: 24px;
-  white-space: normal;
-}
-.bull > button:active {
-  transform: none;
-}
-.bull > button:nth-child(1) {
-  padding-bottom: 96px;
-}
-.bull > button:nth-child(2) {
-  padding-top: 96px;
-}
-.bull svg {
-  position: absolute;
-  width: 172px;
-  height: 172px;
-  left: 50%;
-  top: 50%;
-  translate: -50% -50%;
-  pointer-events: none;
-}
-@media (min-width: 620px) {
-  .bull {
-    grid-template: 1fr/1fr 1fr;
-  }
-  .bull > button {
-    font-size: 2.25rem;
-  }
-  .bull > button:nth-child(1) {
-    padding: 24px 130px 24px 24px;
-  }
-  .bull > button:nth-child(2) {
-    padding: 24px 24px 24px 130px;
-  }
-  .bull svg {
-    width: 240px;
-    height: 240px;
-  }
-}
-.order {
-  list-style: none;
-  margin: 12px 0 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
-}
-.order li {
-  padding: 12px 6px;
-  text-align: center;
+.people button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 4px 12px;
+  text-align: left;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
-.order li:first-child {
-  border-radius: var(--radius) 0 0 var(--radius);
+.people button[aria-pressed='true'] {
+  font-weight: 800;
 }
-.order li:last-child {
-  border-radius: 0 var(--radius) var(--radius) 0;
+.people span {
+  flex: 1;
+}
+.people small {
+  font-weight: 500;
+}
+.swatch {
+  display: inline-block;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  box-shadow: 0 0 0 1.5px var(--edge);
+  vertical-align: middle;
+}
+
+/* Who throws first */
+.bull-title {
+  text-align: center;
+  padding: 6px 16px 18px;
+}
+.bull {
+  flex: 1;
+  display: flex;
+  gap: 12px;
+  position: relative;
+  padding: 0 20px 20px;
+}
+.bull button {
+  flex: 1;
+  border-radius: 24px;
+  padding: 0 36px;
+  font-size: 2.25rem;
+  font-weight: 800;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.bull button + button {
+  text-align: right;
+}
+.bull svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(330px, 40%);
+  pointer-events: none;
+}
+/* Names keep clear of the picture. */
+.landscape .bull span {
+  display: inline-block;
+  width: 56%;
+}
+.portrait .bull button {
+  padding: 0 24px 420px;
+}
+.phone .bull {
+  flex-direction: column;
+  padding: 0 12px 12px;
+}
+.phone .bull button {
+  padding: 0 16px 90px;
+  font-size: 2rem;
+  text-align: center;
+}
+.phone .bull button + button {
+  padding: 90px 16px 0;
+}
+.phone .bull svg {
+  width: 170px;
 }
 .leads {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 12px;
-  margin: 16px 0;
+  margin: 20px 0;
 }
 .leads button {
   width: 100%;
+  min-height: 64px;
   margin-top: 8px;
-}
-.leads [aria-pressed='true'] {
-  outline: 0;
-}
-.leads [aria-pressed='false'] {
-  background: var(--panel);
-}
-.scorer {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-rows: max-content minmax(max-content, 1fr);
-  overflow-y: auto;
-}
-.side-history {
-  display: none;
-}
-.cards {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  padding: 0 12px;
-}
-.card {
-  padding: 10px 12px;
-  display: flex;
-  flex-direction: column;
-  border-radius: var(--radius);
-  overflow: hidden;
-}
-.card.side-a {
-  background: #451c20;
-  color: #f3c9cb;
-}
-.card.side-b {
-  background: #443b22;
-  color: #ecdcb6;
-}
-.card.throwing.side-a {
-  background: var(--red);
-  color: #fff;
-}
-.card.throwing.side-b {
-  background: var(--sisal);
-  color: var(--on-sisal);
-}
-.card-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  align-items: flex-start;
-}
-.card b {
-  font-weight: 600;
-  line-height: 1.25;
   overflow-wrap: anywhere;
 }
-.tag {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  min-height: 20px;
-  line-height: 20px;
-}
-.legs {
-  display: flex;
-  gap: 4px;
-  padding-top: 4px;
-}
-.legs i {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  border: 2px solid currentColor;
-}
-.legs .won {
-  background: currentColor;
-}
-.card .num {
-  font-size: 4.5rem;
-  margin: 2px 0 6px;
-}
-.card dl {
-  display: flex;
-  justify-content: space-between;
+.order {
+  display: grid;
   gap: 8px;
-  margin: 6px 0 0;
-}
-.card dl div:last-child:not(:first-child) {
-  text-align: right;
-}
-.card dt {
-  font-size: 0.8125rem;
-  line-height: 1.2;
-}
-.card dd {
   margin: 0;
-  font-weight: 600;
-  font-size: 1.125rem;
-}
-.card.flash {
-  animation: from-right 0.22s cubic-bezier(0.16, 1, 0.3, 1);
-}
-@keyframes from-right {
-  from {
-    clip-path: inset(0 0 0 100%);
-  }
-}
-.card.side-a.flash {
-  animation-name: from-left;
-}
-@keyframes from-left {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-}
-.checkout {
-  display: flex;
-  gap: 4px;
-}
-.checkout span {
-  background: var(--control);
-  border-radius: 6px;
-  padding: 4px 9px;
-  font-weight: 600;
-}
-.strip {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  min-height: 32px;
-  font-weight: 600;
-}
-.strip.hot p {
-  color: var(--sisal);
-}
-.slots {
-  display: grid;
-  grid-template-columns: repeat(3, 46px);
-  gap: 4px;
-}
-.slots button {
-  min-height: 44px;
   padding: 0;
-  border-radius: 6px;
-  border: 1px dashed var(--line);
-  background: none;
-  color: var(--muted);
-  font-size: 0.9375rem;
+  list-style: none;
 }
-.slots .filled {
-  border: 0;
-  background: #fff;
-  color: #0c241c;
+.order li {
+  border-radius: 12px;
+  padding: 12px 16px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
-.slots .current {
-  border: 2px solid var(--sisal);
-  color: var(--sisal);
-}
-.foot {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: 1fr;
-  gap: 8px;
-}
-.foot button {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 8px;
-  background: var(--panel);
-}
-.history {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  min-height: 0;
-}
-.history table {
-  border-collapse: separate;
-  border-spacing: 0;
-}
-.history th {
-  position: sticky;
-  top: 0;
-  background: var(--ground);
-  z-index: 1;
-  padding: 4px 8px 8px;
-}
-.history th,
-.history td {
-  text-align: center;
-  width: 23%;
-}
-.history td {
-  padding: 9px 8px;
-  font-size: 1.125rem;
-}
-.history .turn-number {
-  width: 8%;
-  color: var(--muted);
-  font-size: 0.875rem;
-  font-weight: 500;
-}
-.history .scored,
-.history .scored {
-  font-weight: 600;
-  font-size: 1.25rem;
-}
-.history .remaining {
-  color: var(--muted);
-}
-.history .busted {
-  color: #ff9aa1;
-}
-.history .ton {
-  color: var(--sisal);
-}
-.history tbody tr:first-child td {
-  background: var(--panel);
-}
-.history button {
-  width: 100%;
-  min-height: 44px;
-  padding: 0;
-  background: var(--control);
-  color: inherit;
-}
-.history td:has(button) {
-  padding: 4px;
-}
-.versus {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  text-align: center;
-}
-.scorer.fixing {
-  grid-template-rows: max-content minmax(0, 1fr);
-  overflow: hidden;
-}
-.fixing .history {
-  flex: 1;
-}
-.darts3 {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-.darts3 button {
-  min-height: 62px;
-  padding: 6px;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 3px;
-  border: 2px dashed var(--line);
-  background: none;
-  color: var(--muted);
-}
-.darts3 small {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  line-height: 1;
-}
-.darts3 .num {
-  font-size: 1.75rem;
-}
-.darts3 .filled {
-  border: 2px solid #fff;
-  background: #fff;
-  color: #0c241c;
-}
-.darts3 .current {
-  border: 3px solid var(--sisal);
-  color: var(--sisal);
-  background: var(--panel);
-}
-.hint {
-  font-weight: 600;
-  font-size: 0.9375rem;
-  text-align: center;
-}
-.targets.off button,
-.five.off button,
-.extras.off button,
-.board-wrap.off {
-  opacity: 0.4;
-}
-.span2 {
-  grid-column: span 2;
-}
-.keys.calc {
-  grid-template-columns: repeat(4, 1fr);
-}
-.calc .operator {
-  background: var(--panel);
-}
-.calc .span3 {
-  grid-column: span 3;
-}
-.confirm {
-  position: sticky;
-  bottom: 0;
-  background: var(--ground);
-  padding: 4px 0;
-}
-.board-wrap {
-  min-height: 264px;
-  position: relative;
-}
-.board {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-.board [data-dart] {
-  cursor: pointer;
-}
-.board path {
-  stroke: #8a8f8c;
-  stroke-width: 0.6;
-}
-.board [data-dart]:active {
-  filter: brightness(1.5);
-}
-.pad {
-  padding: 2px 12px 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-height: 0;
-}
-.pad > button {
+
+/* The result: who won, in their color, then every leg */
+.outcome {
   flex: none;
+  margin: 20px 20px 0;
+  padding: 22px 28px;
+  border-radius: 20px;
+  background: var(--card);
 }
-.pad .fill {
-  flex: 1;
-  grid-auto-rows: minmax(44px, 1fr);
+.outcome.won {
+  background: var(--now);
+  color: var(--now-text);
 }
-.pad .fill button {
-  min-height: 44px;
-}
-.pad .fill + .keys button {
-  min-height: 48px;
-}
-.five {
-  grid-template-columns: repeat(5, 1fr) !important;
-  gap: 6px !important;
-}
-.pad .board-wrap {
-  flex: 1;
-}
-.keys {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-}
-.keys button {
-  font-size: 1.625rem;
-  min-height: 58px;
-  display: grid;
-  place-items: center;
-}
-.keys .quick {
-  font-size: 1rem;
-  min-height: 44px;
-  background: var(--panel);
-  padding: 0;
-}
-.six {
-  grid-template-columns: repeat(6, 1fr);
-  gap: 6px;
-}
-.keys .go {
-  background: #fff;
-  color: #0c241c;
-  font-size: 1.25rem;
-}
-.keys .word {
-  font-size: 1rem;
-}
-.entry {
+.outcome h1 {
   display: flex;
   justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+  font-size: 3.5rem;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+.outcome .num {
+  flex: none;
+  font-size: 180px;
+  white-space: nowrap;
+}
+.outcome p {
+  display: inline-block;
+  margin-right: 0.35em;
+}
+.portrait .outcome h1 {
+  font-size: 2.75rem;
+}
+.phone .outcome {
+  margin: 12px 12px 0;
+  padding: 16px;
+}
+.phone .outcome h1 {
+  margin-bottom: 8px;
+  font-size: 1.875rem;
+}
+.phone .outcome .num {
+  font-size: 88px;
+}
+.played {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  align-items: start;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+.name .swatch {
+  margin-right: 8px;
+}
+.played h2 {
+  margin: 0 0 10px;
+}
+.played .history {
+  overflow: hidden;
+  border-radius: 12px;
+}
+.played th {
+  position: static;
+  overflow-wrap: anywhere;
+}
+.with-icon {
+  display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 50px;
+  justify-content: center;
+  gap: 8px;
 }
-.entry .segments {
-  flex: 1;
-  max-width: 250px;
+.phone .detail {
+  display: none;
 }
-.entry .num {
-  font-size: 3rem;
-}
-.entry p {
-  font-weight: 600;
-}
-.targets {
-  display: grid;
-  gap: 6px;
-  flex: 1;
-  grid-auto-rows: minmax(46px, 1fr);
-}
-.target {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 46px 60px 46px minmax(0, 1fr);
-  gap: 5px;
-  align-items: stretch;
-}
-.targets button {
-  min-height: 46px;
-  padding: 0;
-  font-size: 1.25rem;
-  background: var(--panel);
-  color: var(--ink);
-}
-.targets .num {
-  font-size: 1.625rem;
-  background: var(--control);
-  color: var(--ink);
-}
-.marks {
-  container-type: size;
-  display: grid;
-  place-items: center;
-  border-radius: var(--radius);
-  transition: background 0.15s;
-}
-.targets svg {
-  width: min(80cqh, 80cqw);
-  height: min(80cqh, 80cqw);
-  stroke-width: 2.75;
-}
-.target.dead button {
-  opacity: 0.4;
-}
-.marks-a {
-  background: #35191b;
-  color: #ff9aa1;
-}
-.marks-b {
-  background: #332d1b;
-  color: var(--sisal);
-}
-.marks-a.mine {
-  background: #56222a;
-  color: #ffc2c6;
-}
-.marks-b.mine {
-  background: #574b2a;
-  color: #ffe3a8;
-}
-.marks-a.closed {
-  background: var(--red);
-  color: #fff;
-}
-.marks-b.closed {
-  background: var(--sisal);
-  color: var(--on-sisal);
-}
-@media (min-width: 820px) {
-  .scorer {
-    grid-template: minmax(0, 1fr) / minmax(0, 1.3fr) minmax(380px, 1fr);
-  }
-  .scores {
-    display: flex;
-    flex-direction: column;
-    padding-bottom: 16px;
-    min-height: 0;
-  }
-  .cards {
-    padding: 0 0 0 16px;
-    gap: 12px;
-  }
-  .card {
-    padding: 18px 20px;
-  }
-  .card b {
-    font-size: 1.375rem;
-  }
-  .tag {
-    font-size: 1rem;
-    min-height: 24px;
-  }
-  .card .num {
-    font-size: clamp(7rem, 14vw, 11rem);
-    margin: 12px 0;
-  }
-  .card dt,
-  .card .small {
-    font-size: 1rem;
-  }
-  .card dd {
-    font-size: 1.5rem;
-  }
-  .side-history {
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-    min-height: 0;
-    padding: 16px 0 0 16px;
-  }
-  .side-history .history {
-    flex: 1;
-  }
-  .fixing .pad {
-    padding-top: 8px;
-  }
-  .darts3 button {
-    min-height: 84px;
-  }
-  .darts3 .num {
-    font-size: 2.5rem;
-  }
-  .pad {
-    padding: 0 20px 16px;
-    min-height: 0;
-  }
-  .board-wrap {
-    min-height: 0;
-  }
-}
-.result {
-  padding: 32px 16px;
-}
-.result h1 {
-  font-size: 2.25rem;
-}
-.result .inner > p {
-  margin-top: 8px;
-}
+
 table {
   border-collapse: collapse;
   width: 100%;
@@ -1078,131 +625,46 @@ td.name {
 .row .muted {
   display: block;
 }
-
-@media (max-width: 819px) and (max-height: 760px) {
-  .card .num {
-    font-size: 3.25rem;
-  }
-  .card > .small,
-  .scorer .card dl {
-    display: none;
-  }
-  .card {
-    padding: 7px 12px;
-  }
-  .pad {
-    gap: 6px;
-  }
-  .strip {
-    min-height: 30px;
-  }
-  .board-wrap {
-    min-height: 230px;
-  }
-  .keys {
-    gap: 6px;
-  }
-}
-@media (max-width: 819px) and (max-height: 690px) {
-  .top button {
-    min-height: 44px;
-  }
-  .strip {
-    min-height: 26px;
-  }
-}
-@media (min-width: 820px) {
-  .cricket .scorer {
-    grid-template: max-content minmax(max-content, 1fr) / minmax(0, 1fr);
-  }
-  .cricket .scores {
-    padding: 0;
-  }
-  .cricket .cards {
-    padding: 0 20px;
-    gap: 12px;
-  }
-  .cricket .card {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    padding: 12px 20px;
-  }
-  .cricket .card .num {
-    font-size: 5.5rem;
-    margin: 0;
-    grid-column: 2;
-    grid-row: 1/4;
-  }
-  .cricket .card .card-head {
-    grid-row: 1;
-    justify-content: flex-start;
-    gap: 16px;
-  }
-  .cricket .card .tag {
-    grid-row: 2;
-  }
-  .cricket .card dl {
-    grid-row: 3;
-    margin: 0;
-  }
-  .cricket .card dl div {
-    display: flex;
-    gap: 10px;
-    align-items: baseline;
-  }
-  .cricket .pad {
-    padding: 10px 20px 12px;
-  }
-  .cricket .darts3 button {
-    min-height: 64px;
-    padding: 4px;
-  }
-  .cricket .darts3 .num {
-    font-size: 2rem;
-  }
-  .cricket .target {
-    grid-template-columns: minmax(0, 1fr) 72px 96px 72px minmax(0, 1fr);
-    gap: 8px;
-  }
-  .cricket .targets .num {
-    font-size: 2.25rem;
-  }
-  .cricket .confirm {
-    grid-template-columns: repeat(3, 1fr);
-  }
-  .cricket .confirm button {
-    min-height: 56px;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;
     transition: none !important;
   }
 }
-
-/* Additions for the real app */
-.top-space {
-  width: 44px;
+/* High contrast takes away every background, so what's picked and whose turn it is use its own colors. */
+@media (forced-colors: active) {
+  button {
+    outline: 1px solid ButtonBorder;
+    outline-offset: -1px;
+  }
+  .stage .next {
+    outline-width: 3px;
+  }
+  .card.throwing,
+  .tray {
+    forced-color-adjust: none;
+    --now: Highlight;
+    --now-text: HighlightText;
+  }
+  button:is([aria-pressed='true'], [aria-current]) {
+    forced-color-adjust: none;
+    background: Highlight !important;
+    color: HighlightText !important;
+  }
+  .waiting .legs i {
+    forced-color-adjust: none;
+    color: CanvasText;
+  }
+  /* These are about the color itself. */
+  .swatch,
+  .color-choices i,
+  .examples .versus > div {
+    forced-color-adjust: none;
+  }
 }
+
 .narrow {
   max-width: 640px;
-}
-.bull-title {
-  text-align: center;
-  padding: 0 16px 14px;
-}
-.board text {
-  fill: #fff;
-  font-size: 12px;
-  font-weight: 600;
-  text-anchor: middle;
-  dominant-baseline: central;
-  pointer-events: none;
-}
-.no-winner {
-  background: var(--control);
 }
 .actions {
   display: grid;
@@ -1212,37 +674,27 @@ td.name {
 .actions button {
   min-height: 56px;
 }
-.history-empty {
-  padding: 12px;
-  text-align: center;
+.result .actions {
+  display: flex;
+  flex-wrap: wrap;
+}
+.result .actions button {
+  flex: 1 1 auto;
+  width: auto;
+  padding: 0 8px;
+  white-space: nowrap;
 }
 .page .link {
   margin-top: 16px;
 }
-.foot button {
-  padding: 0 8px;
-  white-space: nowrap;
-}
-.live-score {
-  display: grid;
-  justify-items: end;
-  gap: 4px;
-}
-.live-score .num {
-  font-size: 2rem;
-}
 .row .refused {
   display: block;
-  color: var(--sisal);
+  color: var(--on);
 }
 .spaced {
   margin-top: 12px;
 }
-.row .link {
-  margin-top: 0;
-}
-select {
-  width: 100%;
+.page select {
   max-width: 360px;
   display: block;
   margin: 16px 0 12px;
@@ -1250,35 +702,8 @@ select {
 h1 + .segments {
   margin-top: 16px;
 }
-.standings {
-  margin-top: 12px;
-}
 .standings .name {
   overflow-wrap: anywhere;
-}
-.stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 0 32px;
-  margin: 16px 0 0;
-}
-.stats div {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--line);
-}
-.stats dt {
-  color: var(--muted);
-  font-size: 0.875rem;
-}
-.stats dd {
-  margin: 0;
-  font-weight: 600;
-  font-size: 1.25rem;
-  font-variant-numeric: tabular-nums;
 }
 .fields {
   display: grid;
@@ -1287,11 +712,12 @@ h1 + .segments {
   align-items: end;
   margin-top: 8px;
 }
-.fields label {
+.fields label,
+.sign-in label {
   display: grid;
-  gap: 4px;
-  font-size: 0.875rem;
-  color: var(--muted);
+  gap: 6px;
+  font-size: 1rem;
+  font-weight: 600;
 }
 .fields input {
   color: var(--ink);
@@ -1309,40 +735,8 @@ h1 + .segments {
   margin-top: 12px;
 }
 /* Stays in view, because the button that caused it may be far down the page. */
-.said {
-  position: sticky;
-  top: -20px;
-  z-index: 1;
-  padding: 12px;
-  border-radius: var(--radius);
-  background: var(--control);
-}
 .problem {
-  color: #ff9aa1;
-}
-.sign-in-page {
-  max-width: 420px;
-  padding-top: 24px;
-}
-.sign-in {
-  display: grid;
-  gap: 16px;
-  margin-top: 12px;
-}
-.sign-in label {
-  display: grid;
-  gap: 4px;
-  color: var(--muted);
-}
-.sign-in input {
-  color: var(--ink);
-  font-size: 1.125rem;
-  min-height: 56px;
-}
-.fields select {
-  margin: 0;
-  max-width: none;
-  color: var(--ink);
+  color: var(--problem);
 }
 .page .account {
   margin: 0;
@@ -1358,322 +752,1718 @@ h1 + .segments {
   display: grid;
   gap: 12px;
   padding: 14px;
-  border-radius: var(--radius);
-  background: var(--panel);
+  border-radius: 12px;
+  background: var(--card);
 }
-/* The row under the board keeps one height, so nothing above it moves when the turn is ready to confirm. */
-.steady {
-  height: 58px;
-  padding: 0;
-  flex: none;
+.page .fields select {
+  max-width: none;
+  margin: 0;
 }
-.steady button {
-  min-height: 0;
-  height: 100%;
+.sign-in-page {
+  max-width: 480px;
+  margin: auto;
 }
-/* Short phones have a thinner line here, so the checkout has to fit inside it. */
-@media (max-width: 819px) and (max-height: 760px) {
-  .checkout span {
-    padding: 1px 9px;
-  }
+.sign-in {
+  display: grid;
+  gap: 18px;
+  margin: 12px 0;
+}
+.sign-in .small {
+  font-weight: 400;
+  color: var(--muted);
 }
 
-/* Quick taps. Without this, Safari can take two in a row as a zoom and drop one. */
-button,
-select,
-input {
-  touch-action: manipulation;
+/* A list to pick from, beside what's picked. Only a landscape tablet has room for both. */
+.landscape .split {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 28px;
+  margin-top: 16px;
 }
-.scorer {
+.list {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  margin-top: 16px;
+}
+.landscape .list {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  gap: 4px;
+  max-height: calc(100vh - 48px);
+  margin: 0;
+  overflow-y: auto;
+}
+.list button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 62px;
+  padding: 8px 14px;
+  text-align: left;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.landscape .list button {
+  min-height: 52px;
+  background: none;
+}
+.landscape .list [aria-current] {
+  background: var(--on);
+  color: var(--on-text);
+  font-weight: 800;
+}
+.list small {
+  display: block;
+  font-size: 1rem;
+  font-weight: 400;
+}
+.back {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 0 12px 0 0;
+  background: none;
+}
+/* The first heading lines up with the list beside it. */
+.landscape .split h2:first-child,
+.landscape .notice:empty + h2 {
+  margin-top: 0;
+}
+/* Stays in view, because the button that caused it may be far down the page. */
+.said {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--key);
+}
+.ask {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: var(--card);
+}
+.ask strong {
+  font-size: 1.25rem;
+}
+.ask .pair {
+  margin-top: 10px;
+}
+.ask button,
+.taking button,
+.account-panel button,
+.live-about button {
+  background: var(--key);
+}
+.ask .danger {
+  background: var(--undo);
+}
+.row > .num {
+  font-size: 34px;
+  line-height: 1;
+}
+
+/* Matches on now, with both scores in their colors */
+.live {
+  display: grid;
+  gap: 14px;
+}
+.landscape .live {
+  grid-template-columns: 1fr 1fr;
+}
+.live-match {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px 16px;
+  border-radius: 20px;
+  background: var(--card);
+}
+.live-about {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.live-about button {
+  flex: none;
+}
+.live-match .taking {
+  padding: 0;
+}
+.versus {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.versus > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 11px 13px 15px;
+  border-radius: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.versus .num {
+  font-size: 84px;
+}
+.phone .versus .num {
+  font-size: 60px;
+}
+
+/* Who's ahead in the season */
+.leader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin: 16px 0;
+  padding: 18px 24px;
+  border-radius: 20px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.leader h2 {
+  margin: 0;
+  font-size: 2.375rem;
+}
+.leader > :last-child {
+  flex: none;
+  text-align: right;
+}
+.leader .num {
+  margin-top: 12px;
+  font-size: 84px;
+}
+.phone .leader {
+  padding: 14px 16px;
+}
+.phone .leader h2 {
+  font-size: 1.5625rem;
+}
+.phone .leader .num {
+  font-size: 58px;
+}
+
+/* A player, in their color */
+.person {
+  margin-bottom: 14px;
+  padding: 18px 24px 22px;
+  border-radius: 20px;
+}
+.person-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.person h2 {
+  margin: 0;
+  font-size: 2.375rem;
+}
+.person button {
+  background: none;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.3fr;
+  gap: 14px;
+  margin-top: 16px;
+}
+.stats div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.stats dt {
+  font-weight: 600;
+  line-height: 1.25;
+}
+.stats dd {
+  font-size: 3rem;
+  font-weight: 800;
+  font-stretch: 80%;
+  line-height: 1.05;
+}
+.phone .person {
+  padding: 16px;
+}
+.phone .person h2 {
+  font-size: 1.6875rem;
+}
+.phone .stats {
+  grid-template-columns: 1fr 1fr;
+}
+.phone .stats dd {
+  font-size: 2.25rem;
+}
+
+/* Choosing colors */
+.color-choices {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+}
+.landscape .color-choices,
+.phone .color-choices {
+  grid-template-columns: repeat(3, 1fr);
+}
+.color-choices button {
+  display: grid;
+  gap: 6px;
+  padding: 0 0 4px;
+  background: none;
+  font-weight: 600;
+}
+.color-choices i {
+  display: grid;
+  place-items: center;
+  height: 58px;
+  border-radius: 12px;
+}
+.color-choices [aria-pressed='true'] {
+  font-weight: 800;
+}
+.color-choices [aria-pressed='true'] i {
+  box-shadow:
+    0 0 0 3px var(--ground),
+    0 0 0 6px var(--on);
+}
+.color-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 24px;
+}
+.color-actions button {
+  flex: 1;
+  min-height: 58px;
+}
+.color-actions .primary {
+  flex: 2;
+}
+.examples p {
+  margin: 14px 0 8px;
+  font-weight: 600;
+}
+
+/* The bar over a match, and over the steps before one */
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  flex: none;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+.top button {
+  background: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 48px;
+  padding: 0 10px;
+}
+.top-space {
+  width: 60px;
+}
+.phone .top {
+  min-height: 44px;
+  font-size: 0.9375rem;
+}
+.phone .top button {
+  min-height: 44px;
+}
+
+/* Scoring: one layout for every way of entering a turn. The scores and history go on the left of a
+   landscape tablet, on top of a portrait one, and a phone has no room for the history. */
+/* Text here grows with the reader's text size, up to 1.5 times. Sizes in px are already big, so they don't. */
+html:has(.scoring) {
+  font-size: min(100%, 24px);
+}
+.scoring {
+  --gap: 8px;
+  overflow: hidden;
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+}
+.scorer {
+  flex: 1;
+  display: flex;
+  gap: 12px;
+}
+.scores {
+  flex: none;
+}
+.pad {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.surface {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+.landscape .scorer {
+  gap: 22px;
+  padding: 0 20px 16px;
+}
+.landscape .scores {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: max(404px, min(25.25rem, 46vw));
+  padding-top: 14px;
+}
+.portrait .scorer {
+  flex-direction: column;
+  padding: 0 20px 16px;
+}
+.portrait .scores {
+  display: grid;
+  grid-template: auto auto / max(424px, min(26.5rem, 56vw)) 1fr;
+  gap: 12px;
+}
+.portrait .scores .history {
+  grid-area: 1 / 2 / 3 / 3;
+  height: 0;
+  min-height: 100%;
+}
+
+/* Whose turn it is: the only place the background fills with a player's color. */
+.card {
+  flex: none;
+  border-radius: 20px;
+  background: var(--card);
+}
+.card.throwing {
+  background: var(--now);
+  color: var(--now-text);
+}
+.card.passed {
+  animation: pass 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes pass {
+  from {
+    clip-path: inset(0 100% 0 0 round 20px);
+  }
+  to {
+    clip-path: inset(0 round 20px);
+  }
+}
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+.legs {
+  flex: none;
+  font-size: 1rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.name {
+  overflow-wrap: anywhere;
+}
+.throwing .name {
+  font-size: min(2rem, 40px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.throwing .name.long {
+  font-size: 1.5rem;
+}
+.throwing .legs {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.partner {
+  font-size: 1rem;
+  font-weight: 600;
+}
+.waiting .name {
+  background: var(--next);
+  color: var(--next-text);
+  border-radius: 8px;
+  padding: 1px 9px;
+  font-weight: 700;
+}
+.card .num {
+  display: block;
+}
+.card dl {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+}
+.card dt {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.card dd {
+  font-size: 34px;
+  font-weight: 800;
+  font-stretch: 80%;
+  line-height: 1.08;
+}
+.tablet .throwing {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: end;
+  padding: 14px 20px 18px;
+}
+.tablet .throwing .card-head {
+  grid-column: span 2;
+  min-height: 44px;
+}
+.tablet .throwing .num {
+  font-size: 210px;
+  margin-left: -6px;
+}
+.tablet .throwing .num.three {
+  font-size: 178px;
+  line-height: 0.897;
+}
+.tablet .throwing dl {
+  display: grid;
+  justify-self: end;
+  gap: 10px;
+}
+.tablet .throwing dd {
+  font-size: 44px;
+}
+.finish {
+  grid-column: span 2;
+  height: 48px;
+  margin-top: 12px;
+  font-weight: 600;
+}
+.finish p {
+  line-height: 1.3;
+}
+.tablet .waiting {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 6px 18px;
+  padding: 12px 20px;
+}
+.tablet .waiting .card-head {
+  justify-content: flex-start;
+  font-size: 1.25rem;
+}
+.tablet .waiting .num {
+  grid-area: 1 / 2 / 3 / 3;
+  font-size: 98px;
+}
+.tablet .waiting dl {
+  justify-content: flex-start;
+  gap: 24px;
+}
+
+/* A shorter portrait tablet: the waiting side goes above the history, so the board stays big. */
+@media (max-height: 1099px) {
+  .portrait .scores {
+    grid-template: auto 1fr / max(404px, min(25.25rem, 54vw)) 1fr;
+  }
+  .portrait .throwing {
+    grid-row: 1 / 3;
+  }
+  .portrait .scores .history {
+    grid-area: 2 / 2;
+  }
+  .portrait .waiting {
+    padding: 10px 14px;
+  }
+  .portrait .waiting .num {
+    font-size: 76px;
+  }
+  .portrait .waiting dl {
+    gap: 12px;
+  }
+  .portrait .waiting dt {
+    font-size: 0.875rem;
+  }
+  .portrait .waiting dd {
+    font-size: 26px;
+  }
+  .portrait .typed {
+    font-size: 72px;
+  }
+}
+/* A narrow one has no room for a wide left column. */
+@media (max-width: 767px) {
+  .portrait .scores {
+    grid-template-columns: max(316px, min(19.75rem, 52vw)) 1fr;
+  }
+  .portrait .throwing .num {
+    font-size: 144px;
+  }
+  .portrait .throwing .num.three {
+    font-size: 128px;
+  }
+  .portrait .throwing dd {
+    font-size: 32px;
+  }
+  .portrait .ways button {
+    font-size: min(1.375rem, 23px);
+  }
+  .portrait .ways .long {
+    font-size: min(1.1875rem, 19px);
+  }
+  .portrait .scores .history table {
+    font-size: min(1.25rem, 21px);
+  }
+  .portrait .scores .history th {
+    font-size: 15px;
+  }
+  .portrait .calc .delete {
+    gap: 0;
+    font-size: 0.875rem;
+  }
+  .portrait .calc .delete svg {
+    width: 22px;
+    height: 22px;
+  }
+  .portrait .waiting {
+    grid-template-columns: 1fr;
+  }
+  .portrait .waiting .num {
+    grid-area: auto;
+  }
+}
+
+/* Ways to finish */
+.ways {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.ways button {
+  background: none;
+  box-shadow: inset 0 0 0 2px currentColor;
+  font-size: min(1.375rem, 30px);
+  font-weight: 800;
+  font-stretch: 78%;
+  padding: 0 2px;
+  white-space: nowrap;
+}
+.ways .long {
+  font-size: min(1.1875rem, 26px);
+  font-stretch: 66%;
+}
+.ways [aria-pressed='true'] {
+  background: var(--now-text);
+  color: var(--now);
+  box-shadow: none;
+}
+.pad .ways [aria-pressed='true'] {
+  background: var(--on);
+  color: var(--on-text);
+}
+
+/* The turns in a leg. History.tsx needs to know how tall a row and the headings are. */
+.history {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--card);
+  border-radius: 20px;
+}
+.history table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+  text-align: center;
+  font-size: min(1.25rem, 26px);
+  font-weight: 600;
+}
+.history th,
+.history td {
+  text-align: center;
+  padding: 0;
+}
+.history th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 32px;
+  border: 0;
+  background: var(--a);
+  color: var(--a-text);
+  font-size: min(0.9375rem, 17px);
+  font-weight: 600;
+}
+.history .turn-number ~ th {
+  background: var(--b);
+  color: var(--b-text);
+}
+.history td {
+  height: 38px;
+  border-bottom: 1px solid var(--line);
+}
+.history .turn-number {
+  width: 34px;
+  background: var(--ground);
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.history s {
+  color: var(--muted);
+  font-weight: 500;
+}
+.history .high {
+  font-weight: 900;
+}
+.history button {
+  width: calc(100% - 8px);
+  min-height: 44px;
+  padding: 0;
+  background: var(--key);
+}
+.history td:has(button) {
+  height: 52px;
+}
+
+/* What the turn needs to say */
+.strip {
+  flex: none;
+  display: grid;
+  align-items: center;
+  min-height: 34px;
+  border-radius: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.line {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.line .strip {
+  flex: 1;
+  min-height: 48px;
+}
+.tablet .cricket .strip {
+  text-align: center;
+}
+/* As wide for every choice, so it stays put. */
+.pick {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 7.25rem;
+  padding: 0 12px 0 16px;
+  background: var(--key);
+}
+.pick svg {
+  width: 20px;
+  height: 20px;
+}
+.menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 8px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--key);
+  color: var(--ink);
+  box-shadow: 0 14px 34px rgb(0 0 0 / 0.5);
+}
+.menu::backdrop {
+  background: none;
+}
+.menu button {
+  display: block;
+  width: 100%;
+  min-height: 60px;
+  padding: 8px 14px;
+  background: none;
+  font-size: 1.125rem;
+  text-align: left;
+}
+.menu small {
+  display: block;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.menu [aria-pressed='true'] {
+  background: var(--on);
+  color: var(--on-text);
+}
+.strip.telling {
+  background: var(--now);
+  color: var(--now-text);
+  padding: 0 12px;
+}
+.unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.typed {
+  flex: none;
+  text-align: center;
+  font-size: 96px;
+  padding: 10px 0 14px;
+}
+.typed.nothing {
+  color: var(--muted);
+}
+
+.keys {
+  display: grid;
+  gap: var(--gap);
 }
 .keys button,
 .targets button,
 .board-press {
   touch-action: none;
 }
-
-/* Whose turn it is: a bigger, brighter card, and the line above the keys in the same color. */
-.cards {
-  transition: grid-template-columns 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.cards.first {
-  grid-template-columns: 1.4fr 1fr;
-}
-.cards.second {
-  grid-template-columns: 1fr 1.4fr;
-}
-.card.throwing {
-  box-shadow: inset 0 0 0 4px #fff;
-}
-.card.throwing .tag {
-  font-size: 1rem;
-}
-.card:not(.throwing) b {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.card .num {
-  font-size: 5.25rem;
-}
-.card:not(.throwing) .num {
-  font-size: 3.5rem;
-}
-.strip.side-a,
-.strip.side-b,
-.hint.side-a,
-.hint.side-b {
-  padding: 0 12px;
-  border-radius: 8px;
-  min-height: 40px;
-  font-size: 1.0625rem;
-}
-.hint.side-a,
-.hint.side-b {
-  display: grid;
-  place-items: center;
-}
-.strip.side-a .muted,
-.strip.side-b .muted {
-  color: inherit;
-}
-.checkout span {
-  color: var(--ink);
-  font-size: 1rem;
-}
-.time {
-  font-weight: 600;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-  margin-left: 6px;
-}
-
-/* Bigger choices for 501 and 301. */
-.rings button {
-  min-height: 52px;
-  font-size: 1.125rem;
-}
-.five button {
-  font-size: 2rem;
+.keys button {
+  background: var(--key);
+  font-stretch: 80%;
   padding: 0;
+  min-height: 44px;
 }
-.extras button.word {
-  font-size: 1.25rem;
+.calc,
+.numbers {
+  flex: 1;
+  grid-auto-rows: minmax(44px, 1fr);
 }
-.calc button.num {
-  font-size: 2.125rem;
+.calc {
+  grid-template-columns: repeat(4, 1fr);
 }
-.keys .quick {
-  font-size: 1.25rem;
+.calc button {
+  font-size: 40px;
 }
+.calc button:last-child {
+  grid-column: span 4;
+}
+.calc .operator {
+  background: var(--card);
+}
+/* Its own color, because Undo takes back a turn and this only takes back a digit. */
+.calc .delete {
+  background: var(--delete);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: min(1.0625rem, 18px);
+  font-stretch: 100%;
+}
+.calc .delete svg {
+  /* Gives way to the word when the key is short. */
+  flex: 0 1 auto;
+  width: 32px;
+  height: 32px;
+}
+.quick {
+  flex: none;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+.quick button {
+  background: var(--card);
+  font-size: 1.1875rem;
+  font-stretch: 100%;
+  min-height: 48px;
+}
+.numbers {
+  grid-template-columns: repeat(10, 1fr);
+}
+.numbers button {
+  grid-column: span 2;
+  font-size: 36px;
+}
+.numbers .wide {
+  grid-column: span 5;
+}
+.numbers.off button,
+.targets.off button {
+  opacity: 0.45;
+}
+
+/* The bottom row stays where it is, whatever is above it. */
+.scoring .actions {
+  flex: none;
+  display: flex;
+  gap: 14px;
+  margin-top: 12px;
+}
+.scoring .actions button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 66px;
+  padding: 0 6px;
+  font-size: min(1.0625rem, 22px);
+}
+.scoring .actions :is(.undo, .turns) {
+  flex: 0 0 124px;
+}
+/* Quieter than what comes next, because they're used less. */
+.undo {
+  background: var(--undo);
+  background: color-mix(in srgb, var(--undo) 42%, var(--ground));
+}
+.miss {
+  background: var(--miss);
+}
+.turns {
+  background: var(--turns);
+  background: color-mix(in srgb, var(--turns) 42%, var(--ground));
+}
+.go {
+  background: var(--on);
+  color: var(--on-text);
+  font-weight: 800;
+}
+.scoring .actions .enter {
+  font-size: 1.5rem;
+}
+.enter[aria-disabled='true'] {
+  color: var(--muted);
+}
+.scoring .actions .confirm {
+  font-size: min(1.25rem, 26px);
+}
+
+/* What's been entered this turn, as one strip in the thrower's color. */
 .slots {
-  grid-template-columns: repeat(3, 50px);
+  --faint: color-mix(in srgb, var(--now-text) 38%, var(--now));
+  display: flex;
+  height: 58px;
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 2px var(--faint);
+}
+.tablet .slots {
+  grid-column: span 2;
+  margin-top: 18px;
 }
 .slots button {
-  min-height: 50px;
-  font-size: 1.125rem;
-  font-weight: 600;
-}
-.entry .segments button {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 0;
   padding: 0 4px;
+  border-radius: 0;
+  background: none;
+  opacity: 1;
+  font-size: 28px;
+  font-weight: 800;
+  font-stretch: 80%;
+}
+/* Inside, because the strip cuts off anything around it. */
+.slots button:focus-visible {
+  outline-color: currentColor;
+  outline-offset: -8px;
+}
+.slots button + button {
+  border-left: 2px solid var(--faint);
+}
+.slots svg {
+  width: 62%;
+  max-width: 92px;
+  color: var(--faint);
+}
+.slots .filled {
+  background: var(--now-text);
+  color: var(--now);
+}
+.slots .current {
+  border-color: transparent;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 3px var(--now-text);
+}
+.slots .current svg {
+  color: var(--now-text);
+}
+.slots .typed {
+  margin: auto;
+  padding: 0;
+  font-size: 42px;
+  font-weight: 800;
+  font-stretch: 68%;
+  line-height: 1;
 }
 
 /* The board: what's being aimed at stands out from everything else. */
+.board-wrap {
+  flex: 1;
+  position: relative;
+}
 .board-press {
   position: absolute;
   inset: 0;
   cursor: pointer;
 }
-.board path,
-.board circle {
+.board {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.board text {
+  fill: var(--ink);
+  font-size: 13px;
+  font-weight: 800;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+.board [data-dart] {
   transition: opacity 0.1s;
 }
 .board .thrown {
-  fill: var(--thrown, #fff);
-  stroke: #fff;
-  stroke-width: 2;
+  fill: var(--on);
 }
 .aiming .board [data-dart]:not(.aimed) {
   opacity: 0.45;
 }
 .board .aimed {
-  fill: #fff;
-  stroke: #fff;
-  stroke-width: 3;
+  fill: var(--ink);
 }
-.board [data-dart]:active {
-  filter: none;
+.way {
+  pointer-events: none;
+}
+.way path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+.way rect {
+  fill: var(--ink);
+}
+.way text {
+  fill: var(--on-text);
+  font-size: 12px;
+}
+.board-wrap.off {
+  pointer-events: none;
+}
+.board-wrap.off .board [data-dart]:not(.thrown) {
+  opacity: 0.45;
 }
 .aim {
   position: absolute;
-  translate: -50% 0;
-  background: #fff;
-  color: #0c241c;
-  font-size: 2.25rem;
-  line-height: 1;
-  padding: 8px 14px;
-  border-radius: var(--radius);
-  box-shadow: 0 4px 16px #0008;
-  pointer-events: none;
   z-index: 2;
-}
-.board-wrap.off {
-  opacity: 1;
-}
-.board-wrap.off .board [data-dart]:not(.thrown) {
-  opacity: 0.4;
+  translate: -50% 0;
+  padding: 16px 18px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: var(--on-text);
+  font-size: 2.75rem;
+  pointer-events: none;
 }
 
-/* An earlier turn is being fixed on the left, so scoring waits. */
-.pad.waiting {
-  opacity: 0.3;
-  filter: grayscale(1);
+/* Cricket: the marks are the biggest thing here, and the rows are the same at every size. */
+.targets {
+  flex: 1;
+  display: grid;
+  grid-auto-rows: minmax(44px, 1fr);
+  gap: var(--gap);
 }
-.side-history > .entry,
-.side-history > .strip,
-.side-history > .foot,
-.side-history > .primary {
+.target {
+  display: grid;
+  grid-template-columns: 1fr 84px 112px 84px 1fr;
+  gap: var(--gap);
+}
+.targets button {
+  padding: 0;
+  min-height: 44px;
+  font-size: 1.375rem;
+}
+.targets .number {
+  background: var(--key);
+  font-size: 38px;
+  font-weight: 800;
+  font-stretch: 80%;
+}
+.target.dead .number {
+  background: none;
+  box-shadow: inset 0 0 0 2px var(--edge);
+  text-decoration: line-through 3px;
+}
+.marks {
+  position: relative;
+  border-radius: 12px;
+  background: var(--card);
+}
+.marks svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 80%;
+  height: 72%;
+  stroke-width: 2.5;
+  overflow: visible;
+}
+.marks-a.some {
+  background: var(--key);
+  background: color-mix(in srgb, var(--a) 45%, var(--card));
+}
+.marks-b.some {
+  background: var(--key);
+  background: color-mix(in srgb, var(--b) 45%, var(--card));
+}
+.marks-a.closed {
+  background: var(--a);
+  color: var(--a-text);
+}
+.marks-b.closed {
+  background: var(--b);
+  color: var(--b-text);
+}
+
+/* Paused, how many darts a finish took, and fixing a turn */
+.panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  padding: 20px 24px 0;
+}
+.panel > * {
   flex: none;
 }
-.side-history {
+.panel h2 {
+  margin: auto 0 0;
+}
+.panel button {
+  flex: none;
+  min-height: 58px;
+}
+.panel > button:not(.primary) {
+  text-align: left;
+}
+.panel .primary {
+  min-height: 72px;
+  font-size: 1.5rem;
+}
+.finishing {
+  justify-content: center;
+}
+.finishing.panel > button {
+  text-align: center;
+}
+.counts {
+  display: flex;
+  gap: 10px;
+}
+.counts button {
+  flex: 1;
+  min-height: 120px;
+  background: var(--on);
+  color: var(--on-text);
+  font-size: 3.5rem;
+  font-weight: 800;
+}
+.pad-head {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 2px 12px;
+}
+.pad-head h1 {
+  font-size: 1.375rem;
+  letter-spacing: 0;
+}
+
+/* Scoring on a phone */
+.phone .scoring {
+  --gap: 6px;
+}
+.phone .scorer {
+  flex-direction: column;
+  gap: 8px;
+  padding: 0 12px 10px;
+  overflow-y: auto;
+}
+/* When it can't all fit, the page scrolls, so no row covers another. */
+.phone .pad {
+  flex: 1 0 auto;
   gap: 8px;
 }
-
-@media (min-width: 820px) {
-  .scorer {
-    grid-template-columns: minmax(0, 1fr) minmax(380px, 1.15fr);
-  }
-  .card .num {
-    font-size: clamp(6.5rem, 13vw, 10.5rem);
-  }
-  .card:not(.throwing) .num {
-    font-size: clamp(4.25rem, 8.5vw, 7rem);
-  }
-  .card.throwing .tag {
-    font-size: 1.25rem;
-  }
-  .strip.side-a,
-  .strip.side-b,
-  .hint.side-a,
-  .hint.side-b {
-    min-height: 48px;
-    font-size: 1.25rem;
-  }
-  .rings button {
-    min-height: 60px;
-    font-size: 1.375rem;
-  }
-  .entry .segments {
-    max-width: none;
-  }
-  .entry .segments button {
-    min-height: 56px;
-    font-size: 1.125rem;
-  }
-  .slots {
-    grid-template-columns: repeat(3, 64px);
-  }
-  .slots button {
-    min-height: 62px;
-    font-size: 1.5rem;
-  }
-  .five button,
-  .calc button.num {
-    font-size: 2.75rem;
-  }
-  .cricket .cards.first,
-  .cricket .cards.second {
-    transition: none;
-  }
-  .cricket .card .num {
-    font-size: 6rem;
-  }
-  .cricket .card:not(.throwing) .num {
-    font-size: 4rem;
-  }
+.phone .board-wrap {
+  min-height: 230px;
 }
-@media (max-width: 819px) {
-  .cricket .card .num {
-    font-size: 3.5rem;
-  }
-  .cricket .card:not(.throwing) .num {
-    font-size: 2.5rem;
-  }
+.phone .scores {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  gap: 0 8px;
 }
-@media (max-width: 819px) and (max-height: 760px) {
-  .card .num {
-    font-size: 3.75rem;
-  }
-  .card:not(.throwing) .num {
-    font-size: 2.75rem;
-  }
-  .strip.side-a,
-  .strip.side-b,
-  .hint.side-a,
-  .hint.side-b {
-    min-height: 34px;
-    padding: 0 10px;
-  }
-  .rings button {
-    min-height: 44px;
-  }
-  .slots button {
-    min-height: 44px;
-  }
-}
-
-/* Undo stays in the left third, whether the rest of the row is Confirm or not. */
-.foot.steady {
-  grid: auto / repeat(3, 1fr);
-}
-.foot.steady :nth-child(2):last-child {
+.tray {
   grid-column: span 2;
+  padding: 4px 10px 10px;
+  border-radius: 0 16px 16px;
+  background: var(--now);
+  color: var(--now-text);
 }
-.foot.steady button {
+.tray.passed {
+  animation: pass 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.phone .slots {
+  height: 46px;
+}
+.phone .scores:has(.tray) .throwing {
+  border-radius: 16px 16px 0 0;
+}
+.phone .scores:has(.tray) .waiting {
+  margin-bottom: 8px;
+}
+.phone .card {
+  display: flex;
+  flex-direction: column;
+  padding: 9px 11px 10px;
+  border-radius: 16px;
+}
+.phone .throwing {
+  padding: 9px 13px 10px;
+}
+.phone .card-head {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 2px 8px;
+}
+.phone .throwing .name {
+  font-size: 1.1875rem;
+  line-height: 1.15;
+}
+.phone .throwing .name.long {
+  font-size: 1rem;
+}
+.phone .partner {
+  font-size: 0.875rem;
+  line-height: 1.2;
+}
+.phone .waiting .name {
+  font-size: 1rem;
+  line-height: 1.25;
+}
+.phone .legs {
+  display: flex;
   gap: 4px;
-  padding: 0 4px;
+  padding-top: 5px;
 }
-.calc .go[aria-disabled='true'] {
-  background: var(--panel);
-  color: var(--muted);
-  cursor: default;
+.legs i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
 }
-.tag {
+.legs .won {
+  background: currentColor;
+}
+.phone .card .num {
+  font-size: 104px;
+  margin: 12px 0 12px -2px;
+}
+.phone .waiting .num {
+  font-size: 72px;
+  margin: 12px 0 auto;
+}
+.phone .card dl {
+  gap: 8px;
+}
+.phone .card dt {
+  white-space: normal;
+  font-size: min(0.875rem, 18px);
+}
+.phone .card dd {
+  font-size: 24px;
+}
+.phone .strip {
+  min-height: 48px;
+  font-size: 1rem;
+}
+.phone .cricket .strip {
+  min-height: 26px;
+}
+.phone .line {
+  gap: 8px;
+}
+.phone .pick {
+  min-width: 100px;
+  padding: 0 8px 0 12px;
+  font-size: min(1.0625rem, 19px);
+}
+.phone .ways {
+  gap: 6px;
+}
+.phone .ways button {
+  min-height: 44px;
+}
+.phone .ways .long {
+  font-size: min(1.0625rem, 4.2vw);
+}
+.phone .typed {
+  padding: 0;
+  font-size: 42px;
+}
+.phone .quick button {
+  font-size: 1.0625rem;
+  min-height: 44px;
+}
+.phone .calc button,
+.phone .numbers button {
+  font-size: 27px;
+}
+.phone .calc .delete {
+  font-size: 0.9375rem;
+  gap: 1px;
+}
+.phone .calc .delete svg {
+  width: 26px;
+  height: 26px;
+}
+.phone .slots button {
+  font-size: 24px;
+}
+.phone .scoring .actions {
+  gap: 10px;
+  margin-top: 4px;
+}
+.phone .scoring .actions button {
+  min-height: 50px;
+  gap: 6px;
+  font-size: min(1rem, 17px);
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
-
-/* The whole cricket board fits on a short phone, so the bull is never under the bottom row. */
-@media (max-width: 819px) and (max-height: 760px) {
-  .cricket .darts3 button {
-    min-height: 44px;
+.phone .scoring .actions :is(.undo, .turns) {
+  flex-basis: 96px;
+}
+.phone .scoring .actions :is(.enter, .confirm) {
+  font-size: min(1.1875rem, 22px);
+}
+.phone .target {
+  grid-template-columns: 1fr 50px 64px 50px 1fr;
+}
+.phone .targets .number {
+  font-size: 26px;
+}
+.phone .targets button:not(.number) {
+  font-size: 1.125rem;
+}
+.phone .panel {
+  padding: 12px 4px 0;
+}
+@media (max-height: 790px) {
+  .phone .card .num {
+    font-size: 78px;
+    margin: 9px 0 9px -2px;
   }
-  .cricket .targets {
-    gap: 3px;
-    grid-auto-rows: minmax(44px, 1fr);
+  .phone .waiting .num {
+    font-size: 58px;
+    margin: 9px 0 auto;
   }
-  .cricket .targets button {
-    min-height: 44px;
+  .phone .scorer,
+  .phone .pad {
+    gap: 6px;
   }
-  .cricket .pad {
+  .phone .scoring .actions button {
+    min-height: 46px;
+  }
+}
+/* Short phones: everything still fits without scrolling. */
+@media (max-height: 745px) {
+  .phone .card dl {
+    display: none;
+  }
+  .phone .pad {
     position: relative;
   }
-  /* The slots above already show which dart is next. */
-  .cricket .hint:not(.said-now) {
+  .phone .tray {
+    padding: 2px 10px 8px;
+  }
+  .phone .cricket {
+    --gap: 3px;
+  }
+  .phone .throwing .name {
+    font-size: 1.0625rem;
+  }
+  .phone .name,
+  .phone .throwing .name.long {
+    font-size: 0.9375rem;
+  }
+  .phone .numbers {
+    grid-template-columns: repeat(6, 1fr);
+  }
+  .phone .numbers button {
+    grid-column: auto;
+  }
+  .phone .numbers .wide {
+    grid-column: span 2;
+  }
+  .phone .strip {
+    min-height: 44px;
+  }
+  /* The darts above already say which one is next. */
+  .phone .cricket .strip:not(.telling) {
     position: absolute;
     clip-path: inset(50%);
     pointer-events: none;
   }
-  /* A won leg is announced over the slots, which are empty until the next dart. */
-  .cricket .hint.said-now {
+  /* A won leg is announced over those darts, which are empty until the next one. */
+  .phone .cricket .strip.telling {
     position: absolute;
-    inset: 6px 12px auto;
-    min-height: 52px;
-    line-height: 1.2;
+    inset: -60px 10px auto;
+    z-index: 1;
+    min-height: 46px;
     pointer-events: none;
+  }
+}
+@media (max-width: 940px) {
+  .landscape .scores {
+    width: max(340px, min(21.25rem, 46vw));
+  }
+  .landscape .throwing .num {
+    font-size: 144px;
+  }
+  .landscape .throwing .num.three {
+    font-size: 128px;
+  }
+  .landscape .scoring .actions :is(.undo, .turns) {
+    flex-basis: 96px;
+  }
+}
+@media (max-height: 700px) {
+  .landscape .scores {
+    overflow-y: auto;
+  }
+  .landscape .history {
+    min-height: 120px;
+  }
+  .landscape .throwing .num {
+    font-size: 144px;
+  }
+  .landscape .throwing .num.three {
+    font-size: 128px;
+  }
+}
+
+/* The narrowest phones, and a computer zoomed in to 400%. */
+@media (max-width: 359px) {
+  .phone .tabs button {
+    margin: 5px 1px;
+  }
+  .phone .stage button:not(:only-child) {
+    font-size: 0.875rem;
+  }
+  .phone .waiting .name {
+    font-size: 0.8125rem;
+  }
+  .phone .throwing:has(.partner) .num {
+    margin-block: 6px 3px;
+    font-size: 62px;
+  }
+  .phone .result .actions button {
+    gap: 4px;
+    padding: 0 4px;
+    font-size: 0.9375rem;
+  }
+  .phone .result .actions .primary {
+    font-size: 1.0625rem;
+  }
+  .phone .partner {
+    font-size: 0.8125rem;
+  }
+  .phone .scoring .actions {
+    gap: 6px;
+    margin-top: 0;
+  }
+  .phone .scoring .actions button,
+  .phone .scoring .actions :is(.undo, .turns) {
+    flex: 1 1 auto;
+    padding: 0 4px;
+  }
+}
+
+/* A phone on its side, around scoring: tabs on the left, the page at full height, and what comes next
+   under the right thumb. The width leaves out an upright phone made short by its keyboard. */
+@media (orientation: landscape) and (min-width: 480px) {
+  .phone .shell {
+    flex-direction: row-reverse;
+  }
+  .phone .tabs {
+    flex-direction: column;
+    gap: 4px;
+    width: 84px;
+    height: auto;
+    padding: 6px;
+    overflow-y: auto;
+  }
+  .phone .tabs button {
+    min-height: 44px;
+    margin: 0;
+  }
+  .phone .column:has(> .action-bar) {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) auto;
+  }
+  .phone .column > .page {
+    grid-row: 2;
+  }
+  .phone .action-bar {
+    grid-area: 1 / -2 / 3 / -1;
+    width: clamp(104px, 17vw, 140px);
+    padding: 8px;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+  .phone .action-bar > * {
+    height: 100%;
+  }
+  .phone .action-bar .primary {
+    padding: 0 8px;
+  }
+  .phone .stats {
+    grid-template-columns: 1fr 1fr 1.3fr;
+  }
+
+  /* The result: who won, every leg, then the buttons, with Undo in the corner as in a match. */
+  .phone .column.result {
+    grid-template-columns: clamp(180px, 32vw, 270px) minmax(0, 1fr) auto;
+  }
+  .phone .outcome {
+    grid-area: 1 / 1 / 3 / 2;
+    margin: 8px 0 8px 12px;
+    overflow-y: auto;
+  }
+  .phone .outcome h1 {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 1.625rem;
+  }
+  .phone .result > .page {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+  .phone .result .actions {
+    flex-flow: column-reverse;
+  }
+  .phone .result .actions button {
+    flex: 1;
+    white-space: normal;
+  }
+  .phone .result .actions .with-icon {
+    flex: none;
+  }
+
+  /* One on each side of the board, as on a landscape tablet. */
+  .phone .bull-title {
+    padding: 0 16px 10px;
+    font-size: 1.75rem;
+  }
+  .phone .bull {
+    flex-direction: row;
+  }
+  .phone .bull button,
+  .phone .bull button + button {
+    padding: 0 24px;
+    font-size: 1.625rem;
+    text-align: left;
+  }
+  .phone .bull button + button {
+    text-align: right;
+  }
+  .phone .bull span {
+    display: inline-block;
+    width: 62%;
+  }
+  .phone .bull svg {
+    width: min(210px, 30%);
+  }
+}
+/* Wide enough for two columns beside the tabs. */
+@media (orientation: landscape) and (min-width: 800px) {
+  .phone .columns,
+  .phone .page .live {
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .phone .options > div {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .phone .games button {
+    font-size: 1.125rem;
+  }
+  .phone .stage button:not(:only-child) {
+    font-size: 0.875rem;
+  }
+}
+
+/* A phone on its side: scores, then the whole height for scoring, then the buttons under a thumb. */
+@media (orientation: landscape) {
+  .phone .scoring {
+    display: grid;
+    grid-template: auto 1fr auto auto auto / clamp(180px, 32vw, 270px) 1fr clamp(88px, 15vw, 124px);
+    gap: 6px clamp(8px, 1.6vw, 14px);
+    padding: 8px 12px;
+    overflow-y: auto;
+  }
+  .phone .scorer,
+  .phone .scores,
+  .phone .live,
+  .phone .line {
+    display: contents;
+  }
+  .phone .scoring .top,
+  .phone .throwing,
+  .phone .tray,
+  .phone .strip,
+  .phone .waiting {
+    grid-column: 1;
+  }
+  .phone .scoring .top button {
+    flex: none;
+    padding: 0 4px;
+  }
+  .phone .scoring .top p {
+    font-size: 0.8125rem;
+  }
+  .phone .throwing {
+    grid-row: 2;
+    justify-content: space-between;
+    padding: 8px 14px;
+  }
+  .phone .throwing .num {
+    margin: 0 0 0 -2px;
+    font-size: clamp(56px, 100dvh - 262px, min(128px, 16vw));
+  }
+  .phone .throwing:has(.partner) .num {
+    font-size: clamp(56px, 100dvh - 284px, min(128px, 16vw));
+  }
+  .phone .tray {
+    grid-row: 3;
+    margin-top: -7px;
+    border-radius: 0 0 16px 16px;
+  }
+  .phone .live .strip {
+    grid-row: 4;
+  }
+  .phone .ways .long {
+    font-size: min(1rem, 2vw);
+  }
+  .phone .scores .waiting {
+    grid-row: 5;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0;
+    padding: 6px 12px;
+  }
+  .phone .waiting .num {
+    flex: none;
+    margin: 0;
+    font-size: 46px;
+  }
+  .phone .surface {
+    grid-area: 1 / 2 / 6 / 3;
+  }
+  .phone .board-wrap {
+    min-height: 0;
+  }
+  .phone .pick {
+    grid-area: 1 / 3;
+    min-width: 0;
+    min-height: 48px;
+  }
+  /* The next thing to do is the tallest, and Undo is in the corner. */
+  .phone .live .actions {
+    grid-area: 2 / 3 / 6 / 4;
+    flex-direction: column-reverse;
+    margin: 0;
+  }
+  .phone .scoring .live .actions button {
+    flex: 1;
+    white-space: normal;
+  }
+  .phone .scoring .live .actions :is(.undo, .turns) {
+    flex: none;
+  }
+  .phone .cricket .live .actions {
+    grid-row-start: 1;
+  }
+  .miss:has(+ .miss) {
+    order: 1;
+  }
+  /* Turns, pausing and fixing a turn need the buttons' column too. */
+  .phone .pad:not(.live) {
+    grid-area: 1 / 2 / 6 / 4;
+  }
+  .phone .pad:not(.live) .strip {
+    min-height: 24px;
+  }
+  .phone .cricket .live .strip,
+  .phone .cricket .live .strip.telling {
+    position: static;
+    clip-path: none;
+    min-height: 44px;
+  }
+}
+@media (orientation: landscape) and (max-width: 640px) {
+  .phone .numbers {
+    grid-template-columns: repeat(10, 1fr);
+  }
+  .phone .numbers button {
+    grid-column: span 2;
+  }
+  .phone .numbers .wide {
+    grid-column: span 5;
+  }
+}
+@media (orientation: landscape) and (max-height: 345px) {
+  .phone .cricket {
+    --gap: 2px;
+  }
+  .phone .scoring {
+    padding-block: 4px;
   }
 }

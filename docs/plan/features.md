@@ -11,7 +11,22 @@ All proposed. A feature gets a folder in `features/` when work on it starts.
   database depends on it.
 - **Scorer:** 501, 301 and cricket, with undo, checkout hints, quick
   scores and offline scoring, on a phone or a tablet
-  - The 01 layout in the match setup prototype is the one to build from. (Decided)
+  - Design direction D is the one to build from, in place of the 01 layout in the
+    match setup prototype. The background, keys and buttons stay a neutral
+    charcoal, and only the thrower's scoring area fills with their color.
+    (Decided)
+  - Board, Total, Darts and cricket all use one scoring layout, adjusted for a
+    phone. Only the area for entering a turn differs. (Decided)
+  - When a score can be finished, the scorer offers several ways to do it. On the
+    board, the chosen one lights up. (Decided)
+  - A player saves a primary and a secondary color. Everyone plays in their
+    primary, unless both have the same one. Then whoever was picked second plays
+    in their secondary. (Decided)
+  - In doubles, a pair plays in the colors of its first-picked player. (Decided)
+  - A guest, or a player who hasn't picked colors, gets Slate, with Sand as the
+    secondary. (Decided)
+  - On a tablet the scorer opens on Board, and on a phone on Total. The other ways
+    to enter a turn are one tap away. (Decided)
   - In every game, a turn passes only when someone confirms it. (Decided)
   - Cricket shows which of the three darts is being entered. Tapping a number is
     a single, with D and T buttons beside it. (Decided)

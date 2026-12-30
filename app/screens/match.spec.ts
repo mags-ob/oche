@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { add, begin, button, expect, score, tap, test, total } from './helpers.ts';
+import { add, begin, button, expect, score, slips, tap, test, total } from './helpers.ts';
 
 const options = async (page: Page, ...names: string[]) => {
   await expect(page.getByRole('heading', { name: 'New match' })).toBeVisible();
@@ -9,11 +9,11 @@ const options = async (page: Page, ...names: string[]) => {
 };
 const fits = (page: Page) =>
   page.evaluate(() => {
-    const scorer = document.querySelector('.scorer')!;
+    const scorers = [...document.querySelectorAll('.scorer, .scoring')];
     const wide = [...document.querySelectorAll('#root *')].filter(
       (element) => !element.closest('svg') && element.getBoundingClientRect().right > innerWidth + 1,
     );
-    return { tooTall: scorer.scrollHeight - scorer.clientHeight, tooWide: wide.length };
+    return { tooTall: Math.max(...scorers.map((part) => part.scrollHeight - part.clientHeight)), tooWide: wide.length };
   });
 
 test.beforeEach(({ page }) => page.goto('/').then());
@@ -29,7 +29,7 @@ test('AC5: doubles shows and follows the throwing order', async ({ page }) => {
   await options(page, 'Doubles');
   await add(page, 'Ann', 'Abe', 'Bea', 'Bob');
   await tap(page, 'Throw for the bull', 'Ann and Abe', 'Bob');
-  await expect(page.getByRole('listitem')).toHaveText(['Ann', 'Bob', 'Abe', 'Bea']);
+  await expect(page.getByRole('listitem')).toHaveText(['1. Ann', '2. Bob', '3. Abe', '4. Bea']);
   await tap(page, 'Start scoring');
   for (const name of ['Ann', 'Bob', 'Abe', 'Bea', 'Ann']) {
     await expect(page.getByRole('status')).toContainText(`${name} to throw`);
@@ -41,8 +41,9 @@ test('301 by total: finish, undo the finish, and finish again', async ({ page })
   await begin(page, '301');
   await total(page, 180, 0, 81, 0, 40);
   await tap(page, '1');
-  await expect(page.getByRole('heading')).toHaveText('Dana beat Theo 1–0');
-  await expect(page.getByRole('row', { name: /Dana/ })).toContainText('129.0');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dana beat Theo 1–0');
+  await expect(page.getByRole('row', { name: /Dana/ }).last()).toContainText('129.0');
+  expect(await slips(page)).toEqual([]);
   await tap(page, 'Undo last turn');
   await expect(score(page, 0)).toHaveText('40');
   await total(page, 39);
@@ -87,7 +88,7 @@ test('a finish dart by dart comes back when it is undone', async ({ page }) => {
   await tap(page, 'Confirm and finish leg', 'Undo last turn');
   await expect(page.locator('.slots .filled')).toHaveText(['D20']);
   await tap(page, 'Confirm and finish leg');
-  await expect(page.getByRole('heading')).toHaveText('Dana beat Theo 1–0');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dana beat Theo 1–0');
 });
 
 test('tapping the board', async ({ page }) => {
@@ -104,8 +105,7 @@ test('fixing an earlier turn', async ({ page }) => {
   await begin(page, '501');
   await total(page, 140, 45, 60);
   await tap(page, 'Turns', "Change Dana's turn 1, 140");
-  for (const digit of '100')
-    await page.locator('.calc').first().getByRole('button', { name: digit, exact: true }).click();
+  for (const digit of '100') await page.locator('.calc').getByRole('button', { name: digit, exact: true }).click();
   await tap(page, 'Save 100');
   await expect(page.getByRole('status')).toHaveText("Dana's turn changed from 140 to 100.");
   await expect(score(page, 0)).toHaveText('341');
@@ -119,18 +119,23 @@ test('cricket shows each dart, waits for a confirm and finishes', async ({ page 
   await tap(page, /^Dart 3/, 'Triple 18', 'Confirm, Theo next');
   await tap(page, 'Single 20', 'Miss rest', 'Confirm, Dana next');
   await tap(page, 'Triple 17', 'Triple 16', 'Triple 15', 'Confirm, Theo next', 'Miss all', 'Confirm, Dana next');
-  await tap(page, 'Double bull', 'Single bull', 'Confirm and finish leg');
-  await expect(page.getByRole('heading')).toHaveText('Dana beat Theo 1–0');
-  await expect(page.getByRole('row', { name: /Dana/ })).toContainText('7.00');
+  await tap(page, 'Double bull');
+  await expect(button(page, 'Dart 1, DBull, tap to change')).toHaveText('DBull');
+  await expect(button(page, 'Undo DBull')).toBeVisible();
+  await tap(page, 'Single bull');
+  await expect(button(page, 'Dart 2, Bull, tap to change')).toHaveText('Bull');
+  await tap(page, 'Confirm and finish leg');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dana beat Theo 1–0');
+  await expect(page.getByRole('row', { name: /Dana/ }).last()).toContainText('7.00');
 });
 
 test('stopping records why, and can be undone', async ({ page }) => {
   await begin(page, '501');
   await total(page, 100);
   await tap(page, 'Pause', 'No contest, counts for nobody');
-  await expect(page.getByRole('heading')).toHaveText('Dana v Theo, no contest');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dana v Theo, no contest');
   await tap(page, 'Undo stopping', 'Dana forfeits');
-  await expect(page.getByRole('heading')).toHaveText('Theo won by forfeit against Dana');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Theo won by forfeit against Dana');
   await tap(page, 'New match', 'Matches');
   await expect(page.getByText('Theo won by forfeit against Dana')).toBeVisible();
 });
@@ -152,7 +157,7 @@ test('best of 3: the other side starts the second leg, and a rematch keeps the p
   await expect(page.getByRole('status')).toHaveText('Dana won the leg. Theo throws first.');
   await total(page, 0, 180, 0, 81, 0, 40);
   await tap(page, '1');
-  await expect(page.getByRole('heading')).toHaveText('Dana beat Theo 2–0');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Dana beat Theo 2–0');
   await tap(page, 'Rematch', 'Theo');
   await expect(page.getByRole('status')).toHaveText('Theo to throw');
 });
@@ -206,23 +211,25 @@ test('pausing stops the timer and scoring, and survives a reload', async ({ page
   await page.goto('/');
   await begin(page, '501');
   const time = page.getByRole('timer');
+  // The clock runs while the test taps, so it can be a second or two ahead.
   await page.clock.runFor(65_000);
-  await expect(time).toHaveText('1:05');
+  await expect(time).toHaveText(/^1:0[5-7]$/);
   await total(page, 60);
   await tap(page, 'Pause');
   await expect(page.getByRole('heading', { name: 'Paused' })).toBeVisible();
+  const stopped = (await time.textContent())!;
   await expect(page.locator('.calc')).toHaveCount(0);
   await page.keyboard.type('100');
   await page.keyboard.press('Enter');
   await page.clock.runFor(600_000);
   await page.reload();
-  await expect(time).toHaveText('1:05');
+  await expect(time).toHaveText(stopped);
   await expect(score(page, 1)).toHaveText('501');
   await tap(page, 'Leave the match running and see other screens');
   await expect(page.getByText('On this device, paused')).toBeVisible();
   await tap(page, 'Resume', 'Resume');
   await page.clock.runFor(55_000);
-  await expect(time).toHaveText('2:00');
+  await expect(time).toHaveText(/^2:0[0-4]$/);
   await tap(page, 'Pause', 'Theo forfeits');
   await expect(page.getByText('It took 2 minutes.')).toBeVisible();
   await tap(page, 'Undo stopping');
@@ -237,6 +244,8 @@ test('on the board, the bed under the finger is named, and sliding off cancels',
     const box = (await page.locator(`[data-dart="${dart}"]`).first().boundingBox())!;
     return [box.x + box.width / 2, box.y + box.height / 2] as const;
   };
+  // Waits until scoring takes taps.
+  await page.locator('[data-dart="20x3"]').click({ trial: true });
   await page.mouse.move(...(await middle('20x3')));
   await page.mouse.down();
   await expect(page.locator('.aim')).toHaveText('T20');
@@ -254,7 +263,10 @@ test('on the board, the bed under the finger is named, and sliding off cancels',
 test('a key counts when the finger slides off it, and only once', async ({ page }) => {
   await page.goto('/');
   await begin(page, '501');
-  const six = (await page.locator('.calc').getByRole('button', { name: '6', exact: true }).boundingBox())!;
+  const key = page.locator('.calc').getByRole('button', { name: '6', exact: true });
+  // Waits until scoring takes taps.
+  await key.click({ trial: true });
+  const six = (await key.boundingBox())!;
   await page.mouse.move(six.x + 10, six.y + 10);
   await page.mouse.down();
   await page.mouse.move(six.x + 10, six.y - 60);
@@ -265,18 +277,16 @@ test('a key counts when the finger slides off it, and only once', async ({ page 
   await expect(button(page, 'Score 60')).toBeVisible();
 });
 
-test('with room for it, an earlier turn is fixed beside the scoring keys, which wait', async ({ page }) => {
-  test.skip(page.viewportSize()!.width < 820, 'A phone uses the whole screen instead.');
+test('an earlier turn is fixed where the scoring keys were, with the scores still in view', async ({ page }) => {
   await page.goto('/');
   await begin(page, '501');
   await total(page, 60, 45);
   await tap(page, 'Turns');
-  await expect(page.locator('.pad')).toHaveAttribute('inert');
-  await page.locator('.side-history').getByRole('button', { name: /60/ }).click();
-  for (const digit of '100') {
-    await page.locator('.side-history').getByRole('button', { name: digit, exact: true }).click();
-  }
-  await page.locator('.side-history').getByRole('button', { name: 'Save 100' }).click();
+  await expect(page.locator('.calc')).toHaveCount(0);
+  await page.locator('.pad').getByRole('button', { name: /60/ }).click();
+  for (const digit of '100') await page.locator('.calc').getByRole('button', { name: digit, exact: true }).click();
+  await expect(score(page, 0)).toBeInViewport();
+  await tap(page, 'Save 100');
   await expect(score(page, 0)).toHaveText('401');
-  await expect(page.locator('.pad')).not.toHaveAttribute('inert');
+  await expect(button(page, 'Type a total')).toBeVisible();
 });

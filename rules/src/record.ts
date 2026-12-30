@@ -1,4 +1,5 @@
 import type { Clock } from './clock.ts';
+import type { Color, PlayerColors } from './colors.ts';
 import type { MatchSetup, StopInput, TurnInput } from './match.ts';
 
 export interface Person {
@@ -6,6 +7,8 @@ export interface Person {
   name: string;
   /** Guests have only a name. Players have an email address too. */
   guest?: boolean;
+  /** Left out for guests, and for players who haven't chosen. */
+  colors?: PlayerColors;
 }
 
 export type MatchType = 'casual' | 'season' | 'tournament';
@@ -21,6 +24,8 @@ export interface MatchRecord {
   startedAt: string;
   /** Left out for matches from before they were timed. */
   clock?: Clock;
+  /** What each side plays in, settled when the match starts. Left out for matches from before there were colors. */
+  colors?: [Color, Color];
   /** Goes up with every change. */
   revision: number;
 }

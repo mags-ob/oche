@@ -1,7 +1,7 @@
 import type { MatchRecord, MatchState, SharedMatch } from '@oche/rules';
 import type { ReactNode } from 'react';
 import { lengthOf } from './Time.tsx';
-import { type NameOf, gameName, lengthName, resultText, stateOf } from './store.ts';
+import { type NameOf, gameName, legScore, lengthName, resultText, stateOf } from './store.ts';
 
 /** Names as the server knows them, for matches scored on any device. */
 export const namesIn =
@@ -30,6 +30,7 @@ export function MatchRow({ match, nameOf, state = stateOf(match), note, children
         </span>
         {note}
       </span>
+      {legScore(state) && <span className="num">{legScore(state)}</span>}
       {children}
     </div>
   );

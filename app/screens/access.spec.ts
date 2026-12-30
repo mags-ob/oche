@@ -1,5 +1,19 @@
 import type { Page } from '@playwright/test';
-import { type Oche, add, begin, button, expect, row, score, secondDevice, tap, test, total } from './helpers.ts';
+import {
+  type Oche,
+  add,
+  begin,
+  button,
+  expect,
+  row,
+  score,
+  secondDevice,
+  tap,
+  test,
+  total,
+  live,
+  manage,
+} from './helpers.ts';
 
 const lastCode = (oche: Oche) => oche.told.at(-1)!.split(' ').at(-1)!;
 /** A refused code is logged as an error by the browser. That's expected here. */
@@ -31,7 +45,7 @@ test.describe('on a device nobody has signed in', () => {
     await expect(button(page, 'Signed in as Dana')).toBeVisible();
     await expect(button(page, 'Remove Dana')).toBeVisible();
 
-    await tap(page, 'Manage');
+    await manage(page, 'Players');
     await page.getByLabel('Name', { exact: true }).fill('Theo');
     await page.getByLabel('Email address', { exact: true }).fill('theo@example.com');
     await tap(page, 'Add player');
@@ -47,6 +61,7 @@ test.describe('on a device nobody has signed in', () => {
     await expect(button(theo, 'Remove Theo')).toBeVisible();
     await expect(button(theo, 'Manage')).toHaveCount(0);
 
+    await manage(page, 'Devices');
     await page.getByLabel('Tablet name').fill('Board 1');
     await tap(page, 'Get a tablet code');
     await expect(page.getByRole('status')).toContainText('It works once');
@@ -82,8 +97,9 @@ test('a device signed out in the middle of a match can finish it, and sends it a
   await total(page, 180);
   const dana = await secondDevice(browser, oche, 'Dana');
   await tap(dana, 'Matches');
-  await expect(row(dana, 'Dana v Theo')).toContainText('121 – 301');
-  await tap(dana, 'Manage', 'Sign out Board 1');
+  await expect(live(dana, 'Dana v Theo')).toContainText('Dana 121Theo 301');
+  await manage(dana, 'Devices');
+  await tap(dana, 'Sign out Board 1', 'Sign it out');
   await expect(page.getByText('Signed out, saved here')).toBeVisible();
   await total(page, 0, 81, 0, 40);
   await tap(page, '1');
@@ -97,7 +113,7 @@ test('a device signed out in the middle of a match can finish it, and sends it a
   await field(page, '6-digit code').fill(lastCode(oche));
   await tap(page, 'Sign in');
   await tap(dana, 'Matches');
-  await expect(row(dana, 'Dana beat Theo 1–0')).toBeVisible();
+  await expect(row(dana, /Dana beat Theo.*1–0/)).toBeVisible();
   expectRefusals(problems);
 });
 
@@ -107,15 +123,19 @@ test('another device takes over a match, and the first one stops', async ({ page
   await total(page, 180);
   const other = await secondDevice(browser, oche);
   await tap(other, 'Matches');
-  await expect(row(other, 'Dana v Theo')).toContainText('121 – 301');
+  await expect(live(other, 'Dana v Theo')).toContainText('Dana 121Theo 301');
   await tap(other, 'Score here');
   await other.screenshot({ path: info.outputPath('take-over.png') });
+  await other.route('**/scorer', (route) => route.abort());
+  await tap(other, 'Move it to this device');
+  await expect(other.getByRole('alert')).toHaveText(/server/);
+  await other.unroute('**/scorer');
   await tap(other, 'Leave it there', 'Score here', 'Move it to this device');
   await expect(score(other, 0)).toHaveText('121');
   await expect(page.getByRole('heading', { name: 'Another device is scoring this match now' })).toBeVisible();
   await total(other, 60);
   await tap(page, 'See matches');
-  await expect(row(page, 'Dana v Theo')).toContainText('121 – 241');
+  await expect(live(page, 'Dana v Theo')).toContainText('Dana 121Theo 241');
   await expect(button(page, 'Resume')).toHaveCount(0);
 
   await tap(page, 'Score here', 'Move it to this device');

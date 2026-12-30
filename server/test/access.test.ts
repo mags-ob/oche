@@ -205,4 +205,27 @@ describe('once set up', () => {
     await send(dana, 'PUT', url, { ...match(3), stop: { reason: 'no contest' } });
     expect((await send(theo, 'PUT', `${url}/scorer`)).error).toBe('That match is over.');
   });
+
+  test("AC21: a player changes their own colors, a manager anyone's, and nobody else can", async () => {
+    const colors = { primary: 'Plum', secondary: 'Mint' };
+    const change = (device: string, id: string, body: object = colors) =>
+      send(device, 'PUT', `/api/players/${id}/colors`, body);
+    const saved = async (id: string) =>
+      (
+        (await send(theo, 'GET', '/api/matches')) as unknown as { players: { id: string; colors?: object }[] }
+      ).players.find((player) => player.id === id)?.colors;
+
+    expect((await change(priya, THEO)).status).toBe(403);
+    expect((await change(board, THEO)).status).toBe(403);
+    expect(await saved(THEO)).toBeUndefined();
+    expect((await change(theo, THEO)).status).toBe(200);
+    expect(await saved(THEO)).toEqual(colors);
+    expect((await change(dana, THEO, { primary: 'Rust', secondary: 'Sky' })).status).toBe(200);
+    expect(await saved(THEO)).toEqual({ primary: 'Rust', secondary: 'Sky' });
+
+    // A primary can't be a secondary, and only colors in the list count.
+    expect((await change(theo, THEO, { primary: 'Mint', secondary: 'Plum' })).status).toBe(400);
+    expect((await change(theo, THEO, { primary: 'Pink', secondary: 'Mint' })).status).toBe(400);
+    expect((await change(dana, uuid(77))).status).toBe(404);
+  });
 });

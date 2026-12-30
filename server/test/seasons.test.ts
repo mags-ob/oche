@@ -226,10 +226,15 @@ describe('guests', () => {
   test('a guest who turns out to be a player is merged, and their device can carry on', async () => {
     const match = win(guest, dana, { type: 'casual' });
     await play({ ...match, turns: match.turns.slice(0, 4) });
+    expect((await send('PUT', `/api/players/${guest}/colors`, { primary: 'Navy', secondary: 'Sky' })).status).toBe(404);
+    await send('PUT', `/api/players/${theo}/colors`, { primary: 'Rust', secondary: 'Mint' });
     expect((await send('PUT', `/api/players/${guest}/email`, { email: 'THEO@example.com' })).message).toContain(
       'added to Theo',
     );
     expect((await everything()).merged).toEqual({ [guest]: theo });
+    expect((await everything()).players.find((player) => player.id === theo)).toMatchObject({
+      colors: { primary: 'Rust', secondary: 'Mint' },
+    });
     expect((await play({ ...match, revision: 2 })).status).toBe(200);
     expect(await page(theo)).toMatchObject({ stats: { played: 1, won: 1 } });
     expect((await page(guest)).player.name).toBe('Theo');

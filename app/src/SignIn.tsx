@@ -145,7 +145,7 @@ export function SignIn({ waiting, onSignedIn, onBack }: Props) {
       <>
         <form className="sign-in" onSubmit={submit('/api/sign-in/tablet')}>
           <p>Everyone at the board can use a shared tablet to start and score matches.</p>
-          {code('Tablet code', 'A manager gets one under Manage, Shared tablets.')}
+          {code('Tablet code', 'A manager gets one under Manage, Devices.')}
           <button className="primary" disabled={busy}>
             Sign in tablet
           </button>

@@ -1,8 +1,10 @@
-import type { Season, Standing } from '@oche/rules';
+import { type Season, type Standing, wear } from '@oche/rules';
 import { useState } from 'react';
 import { useFetched } from './server.ts';
 import type { Sync } from './sync.ts';
-import { Choice } from './ui.tsx';
+import { Choice, Swatch, paint } from './ui.tsx';
+
+const signed = (legs: number) => `${legs > 0 ? '+' : legs < 0 ? '−' : ''}${Math.abs(legs)}`;
 
 export function Standings({ seasons, sync }: { seasons: Season[]; sync: Sync }) {
   const [perSide, setPerSide] = useState<1 | 2>(1);
@@ -20,6 +22,7 @@ export function Standings({ seasons, sync }: { seasons: Season[]; sync: Sync }) 
       </>
     );
   }
+  const colorOf = (id: string) => wear([[id]], sync.players ?? [])[0];
   return (
     <>
       <h1>Season standings</h1>
@@ -51,38 +54,56 @@ export function Standings({ seasons, sync }: { seasons: Season[]; sync: Sync }) 
       )}
       {data &&
         (data.rows.length ? (
-          <table className="standings">
-            <thead>
-              <tr>
-                <th className="name">
-                  <span aria-label="Rank">#</span>
-                </th>
-                <th className="name">Player</th>
-                <th>Played</th>
-                <th>Won</th>
-                <th>Points a match</th>
-                <th>Legs</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.rows.map((row) => (
-                <tr key={row.player}>
-                  <td className="name">{row.rank ?? '–'}</td>
-                  <td className="name">
-                    {row.name}
-                    {row.guest && <span className="small muted"> (guest)</span>}
-                  </td>
-                  <td>{row.played}</td>
-                  <td>{row.won}</td>
-                  <td>{row.pointsPerMatch.toFixed(2)}</td>
-                  <td>
-                    {row.legDifference > 0 ? '+' : row.legDifference < 0 ? '−' : ''}
-                    {Math.abs(row.legDifference)}
-                  </td>
-                </tr>
+          <>
+            {data.rows
+              .filter(({ rank }) => rank === 1)
+              .map((row) => (
+                <section className="leader" key={row.player} style={paint(colorOf(row.player))}>
+                  <div>
+                    <p>{season.endedAt ? 'Won the season' : 'Leading'}</p>
+                    <h2>{row.name}</h2>
+                    <p>
+                      {row.won} won of {row.played}, legs {signed(row.legDifference)}
+                    </p>
+                  </div>
+                  <div>
+                    <p>Points a match</p>
+                    <p className="num">{row.pointsPerMatch.toFixed(2)}</p>
+                  </div>
+                </section>
               ))}
-            </tbody>
-          </table>
+            <table className="standings">
+              <thead>
+                <tr>
+                  <th className="name">
+                    <span aria-hidden="true">#</span>
+                    <span className="unseen">Rank</span>
+                  </th>
+                  <th className="name">Player</th>
+                  <th>Played</th>
+                  <th>Won</th>
+                  <th>Points a match</th>
+                  <th>Legs</th>
+                </tr>
+              </thead>
+              <tbody>
+                {data.rows.map((row) => (
+                  <tr key={row.player}>
+                    <td className="name">{row.rank ?? '–'}</td>
+                    <td className="name">
+                      <Swatch color={colorOf(row.player)} />
+                      {row.name}
+                      {row.guest && <span className="small muted"> (guest)</span>}
+                    </td>
+                    <td>{row.played}</td>
+                    <td>{row.won}</td>
+                    <td>{row.pointsPerMatch.toFixed(2)}</td>
+                    <td>{signed(row.legDifference)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
         ) : (
           <p className="muted spaced">
             No {perSide === 1 ? 'singles' : 'doubles'} matches finished this season. Finish one and it shows up here.

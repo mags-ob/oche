@@ -1,4 +1,14 @@
-import { type MouseEvent, type PointerEvent, type ReactNode, useEffect, useRef, useState } from 'react';
+import { type Color, shade } from '@oche/rules';
+import {
+  type CSSProperties,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 
 const SHAPES = {
   play: (
@@ -25,7 +35,15 @@ const SHAPES = {
   undo: <path d="M9 14 4 9l5-5M4 9h10a5 5 0 0 1 0 10h-3" />,
   remove: <path d="M6 6l12 12M18 6 6 18" />,
   delete: <path d="M21 5H9l-6 7 6 7h12zM12 9l5 6M17 9l-5 6" />,
+  miss: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="m9 9 6 6M15 9l-6 6" />
+    </>
+  ),
+  check: <path d="m5 12 5 5 9-11" />,
   back: <path d="m15 5-7 7 7 7" />,
+  down: <path d="m6 9 6 6 6-6" />,
   mark1: <path d="M17 5 7 19" />,
   mark2: <path d="M17 5 7 19M7 5l10 14" />,
   mark3: (
@@ -81,20 +99,102 @@ export function TopBar({ left, title, right }: { left: ReactNode; title?: ReactN
   );
 }
 
-export const sideClass = (side: 0 | 1) => (side === 0 ? 'side-a' : 'side-b');
-
-/** Whether there's room for things side by side. */
-export function useWide(): boolean {
-  const [wide, setWide] = useState(() => matchMedia(WIDE).matches);
-  useEffect(() => {
-    const query = matchMedia(WIDE);
-    const change = () => setWide(query.matches);
-    query.addEventListener('change', change);
-    return () => query.removeEventListener('change', change);
-  }, []);
-  return wide;
+/**
+ * The colors on a page: --a and --b for the two sides, --now for whoever is throwing, and --next for whoever
+ * is waiting. Each has its text color, such as --a-text.
+ */
+export function sideColors(colors: [Color, Color], now: 0 | 1): CSSProperties {
+  const named = { a: colors[0], b: colors[1], now: colors[now], next: colors[now === 0 ? 1 : 0] };
+  return Object.fromEntries(
+    Object.entries(named).flatMap(([name, color]) => {
+      const { fill, text } = shade(color);
+      return [
+        [`--${name}`, fill],
+        [`--${name}-text`, text],
+      ];
+    }),
+  );
 }
-const WIDE = '(min-width: 820px)';
+
+/** Fills something with a side's color. */
+export const paint = (color: Color): CSSProperties => {
+  const { fill, text } = shade(color);
+  return { background: fill, color: text };
+};
+
+/** A dab of someone's color beside their name. */
+export const Swatch = ({ color }: { color: Color }) => (
+  <i className="swatch" style={{ background: shade(color).fill }} />
+);
+
+/** Both sides' scores, large and in their colors. */
+export const Versus = ({ sides }: { sides: { name: string; color: Color; score: number }[] }) => (
+  <div className="versus">
+    {sides.map(({ name, color, score }, side) => (
+      <div key={side} style={paint(color)}>
+        <span>{name}</span> <span className="num">{score}</span>
+      </div>
+    ))}
+  </div>
+);
+
+export type Device = 'phone' | 'portrait' | 'landscape';
+
+/** A phone is less than 600 pixels across its shorter side. Turning a tablet doesn't make it one. */
+export const deviceFor = (width: number, height: number): Device =>
+  Math.min(width, height) < 600 ? 'phone' : width > height ? 'landscape' : 'portrait';
+
+/** What the app is being used on. The page has it as a class too, for the styles. */
+export function useDevice(): Device {
+  const [device, setDevice] = useState(() => deviceFor(innerWidth, innerHeight));
+  useLayoutEffect(() => {
+    document.documentElement.className = device === 'phone' ? device : `${device} tablet`;
+  }, [device]);
+  useEffect(() => {
+    let width = innerWidth;
+    const change = () => {
+      // While someone types, the keyboard only takes height away, and that doesn't turn a tablet into a phone.
+      if (innerWidth === width && document.activeElement instanceof HTMLInputElement) return;
+      width = innerWidth;
+      setDevice(deviceFor(innerWidth, innerHeight));
+    };
+    addEventListener('resize', change);
+    return () => removeEventListener('resize', change);
+  }, []);
+  return device;
+}
+
+/**
+ * When the button someone used goes away or switches off, the browser forgets where they were. This puts
+ * keyboard and screen reader users on Confirm if it's there, or on the screen's heading.
+ */
+export function useKeepFocus() {
+  useEffect(() => {
+    let used: Element | null = null;
+    // Safari doesn't focus a button that's tapped, so taps count too.
+    const use = (event: Event) => {
+      used = (event.target as Element).closest('button, input, select, [tabindex]');
+    };
+    const observer = new MutationObserver(() => {
+      if (!used || (used.isConnected && !used.matches(':disabled'))) return;
+      const lost = document.activeElement === document.body || document.activeElement === used;
+      used = null;
+      if (!lost) return;
+      const heading = document.querySelector('h1');
+      if (heading) heading.tabIndex = -1;
+      (document.querySelector<HTMLElement>('.confirm') ?? heading)?.focus({ preventScroll: true });
+    });
+    observer.observe(document.body, { subtree: true, childList: true, attributeFilter: ['disabled'] });
+    addEventListener('focusin', use);
+    // Before the click changes what's on the screen.
+    addEventListener('click', use, true);
+    return () => {
+      observer.disconnect();
+      removeEventListener('focusin', use);
+      removeEventListener('click', use, true);
+    };
+  }, []);
+}
 
 /**
  * True for a moment after `key` changes. Buttons that have just appeared under a finger wait for this,

@@ -32,6 +32,56 @@ manager. Sign-in codes show up in the terminal too, until there's an email servi
 | `npm run dev:lan` | Like `npm run dev`, but tablets and phones on your Wi-Fi can open it too |
 | `docker compose up --build` | Runs it the way a server would, on http://localhost:8080 |
 
+## Put it on a NAS
+
+It needs Docker with Compose. Keep it on your home network for now.
+
+1. The repository is private, so the NAS has to sign in to download from it. On
+   GitHub, make a [classic token](https://github.com/settings/tokens) with only
+   `read:packages`. On the NAS, run `docker login ghcr.io -u mags-ob` and paste
+   the token as the password.
+2. Copy [compose.nas.yml](compose.nas.yml) to a folder on the NAS as `compose.yml`,
+   with the version you want from
+   [Releases](https://github.com/mags-ob/oche/releases).
+3. In that folder, run `docker compose up -d`, then open `http://<your NAS>:8080`.
+4. `docker compose logs oche` shows the setup code, and sign-in codes after that.
+
+### Update it
+
+To hear about new versions, choose Watch > Custom > Releases on GitHub. Read the
+release notes, change the version in the NAS's `compose.yml`, then run:
+
+```
+docker compose pull
+docker compose stop
+docker compose cp oche:/data ./backup-$(date +%F-%H%M)
+docker compose up -d
+```
+
+The copy matters: an update can change the database, and an older version won't
+open a changed one. To go back, put the old version number in `compose.yml` and run
+this with your backup folder's name:
+
+```
+docker compose down
+docker compose run --rm --no-deps -u root -v ./BACKUP:/backup:ro oche sh -c "rm -f /data/oche.db* && cp /backup/oche.db* /data/ && chown node:node /data/*"
+docker compose up -d
+```
+
+## Make a release
+
+Once the changes are on `main`:
+
+```
+git switch main
+git pull
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+GitHub runs every check, builds the image, then publishes the release. Its notes
+list the pull requests since the last one, so their titles are what you'll read.
+
 ## Read more
 
 - [The plan](docs/plan/README.md)

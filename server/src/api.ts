@@ -1,4 +1,4 @@
-import { type Me, RuleError, type SentMatch } from '@oche/rules';
+import { type Me, PRIMARY, type PlayerColors, RuleError, SECONDARY, type SentMatch } from '@oche/rules';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 import {
   allAccess,
@@ -19,7 +19,7 @@ import {
 import type { Db } from './db.ts';
 import { Live } from './live.ts';
 import { findMatch, recentMatches, revisionsFor, saveMatch, seasonFor } from './matches.ts';
-import { addPlayer, allPlayers, giveEmail, mergedPlayers } from './people.ts';
+import { addPlayer, allPlayers, giveEmail, mergedPlayers, setColors } from './people.ts';
 import { Refused } from './refused.ts';
 import { allSeasons, changeType, endSeason, playerPage, seasonTable, startSeason } from './seasons.ts';
 
@@ -34,6 +34,8 @@ const object = (properties: Record<string, object>, optional: string[] = []) => 
 const side = { type: 'integer', enum: [0, 1] };
 const dart = object({ number: { type: 'integer' }, ring: { type: 'integer', enum: [1, 2, 3] } });
 
+const [primary, secondary] = [PRIMARY, SECONDARY].map((colors) => ({ enum: Object.keys(colors) })) as [object, object];
+
 const time = { type: 'string', format: 'date-time' };
 
 const sentMatch = object(
@@ -46,6 +48,7 @@ const sentMatch = object(
       'pausedAt',
       'endedAt',
     ]),
+    colors: { type: 'array', items: { anyOf: [primary, secondary] }, minItems: 2, maxItems: 2, uniqueItems: true },
     setup: object({
       game: { enum: ['501', '301', 'cricket'] },
       bestOf: { type: 'integer', enum: [1, 3, 5] },
@@ -69,7 +72,7 @@ const sentMatch = object(
       items: object({ id, name: { type: 'string', pattern: '\\S', maxLength: 30 } }),
     },
   },
-  ['stop', 'type', 'clock'],
+  ['stop', 'type', 'clock', 'colors'],
 );
 
 const name = { type: 'string', pattern: '\\S', maxLength: 30 };
@@ -234,14 +237,20 @@ export async function matchApi(server: FastifyInstance, { db, tell }: Options): 
     return { match };
   });
 
-  // A manager's jobs
-
   /** Does something that other screens need to hear about, and answers with what happened. */
   const manage = (action: () => string) => {
     const message = action();
     live.send('news', 0);
     return { message };
   };
+
+  server.put<{ Params: { id: string }; Body: PlayerColors }>(
+    '/api/players/:id/colors',
+    { schema: { body: object({ primary, secondary }) } },
+    (request) => manage(() => setColors(db, request.me, request.params.id, request.body)),
+  );
+
+  // A manager's jobs
 
   server.post<{ Body: { name: string; email: string } }>(
     '/api/players',

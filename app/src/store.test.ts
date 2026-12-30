@@ -1,6 +1,6 @@
 import type { MatchRecord } from '@oche/rules';
-import { expect, test } from 'vitest';
-import { type Saved, recentFirst, takeIn } from './store.ts';
+import { expect, test, vi } from 'vitest';
+import { type Person, type Saved, asPicked, load, recentFirst, takeIn } from './store.ts';
 
 const match = (a: string, b: string): MatchRecord => ({
   id: `${a}${b}`,
@@ -45,4 +45,38 @@ test('whoever played lately is offered first, then everyone else by name', () =>
   const people = ['zed', 'theo', 'ann', 'dana', 'guest'].map((id) => ({ id, name: id }));
   const order = recentFirst(people, [match('zed', 'dana'), match('dana', 'theo')]).map((person) => person.id);
   expect(order).toEqual(['zed', 'dana', 'theo', 'ann', 'guest']);
+});
+
+test('a rematch starts from the sides as they were picked, which is what the colors came from', () => {
+  const people: Person[] = [
+    { id: 'ann', name: 'Ann', colors: { primary: 'Claret', secondary: 'Mint' } },
+    { id: 'bea', name: 'Bea', colors: { primary: 'Navy', secondary: 'Sky' } },
+  ];
+  const doubles: MatchRecord = {
+    ...match('x', 'y'),
+    setup: {
+      game: '501',
+      bestOf: 1,
+      first: 0,
+      sides: [
+        ['bea', 'ann'],
+        ['cal', 'dee'],
+      ],
+    },
+    colors: ['Claret', 'Slate'],
+  };
+  expect(asPicked(doubles, people)).toEqual([
+    ['ann', 'bea'],
+    ['cal', 'dee'],
+  ]);
+  expect(asPicked({ ...doubles, colors: undefined }, people)).toEqual(doubles.setup.sides);
+});
+
+test('a device that saved a way of entering scores before keeps it, and a new one has none', () => {
+  const kept = new Map<string, string>();
+  vi.stubGlobal('localStorage', { getItem: (key: string) => kept.get(key) ?? null });
+  expect(load().preferences.entry).toBeUndefined();
+  kept.set('oche.v1', JSON.stringify(saved));
+  expect(load().preferences.entry).toBe('total');
+  vi.unstubAllGlobals();
 });
