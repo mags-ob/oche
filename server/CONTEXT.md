@@ -43,6 +43,8 @@ Scoring rules never live here. They come from [rules](../rules/CONTEXT.md).
 - Merging a guest into a player moves their matches and records it in `merges`.
   Devices that still use the old ID keep working.
 - Email addresses are never sent out.
+- A match keeps the colors it started with. Players change their own from the next
+  match on, and a manager can change anyone's.
 
 ## Who can do what
 

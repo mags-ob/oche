@@ -49,13 +49,17 @@ afterEach(async () => {
 });
 
 test('every database change can be undone, with data in it', async () => {
-  await put(match(1, { turns: turns(1, 60) }));
-  rollback(db, folder);
+  await put(match(1, { turns: turns(1, 60), colors: ['Slate', 'Sand'] }));
+  const kept = () =>
+    ['matches', 'players', 'turns'].map((table) => db.prepare(`SELECT count(*) FROM ${table}`).pluck().get());
+  expect(rollback(db, folder)).toBe('0005_colors');
+  expect(kept()).toEqual([1, 2, 1]);
   migrate(db, folder);
-  expect(db.prepare('SELECT count(*) FROM matches').pluck().get()).toBe(1);
+  expect(kept()).toEqual([1, 2, 1]);
+  expect((await list()).matches[0]).not.toHaveProperty('colors');
   while (rollback(db, folder));
   expect(db.prepare("SELECT count(*) FROM sqlite_master WHERE name NOT LIKE '%migrations%'").pluck().get()).toBe(0);
-  expect(migrate(db, folder)).toHaveLength(4);
+  expect(migrate(db, folder)).toHaveLength(5);
 });
 
 test('a match comes back exactly as it was sent', async () => {
@@ -73,6 +77,7 @@ test('a match comes back exactly as it was sent', async () => {
     ],
     stop: { reason: 'forfeit', side: 1 },
     clock: { pausedFor: 90_000, endedAt: '2026-12-29T19:20:00.000Z' },
+    colors: ['Rust', 'Blush'],
   });
   expect((await put(sent)).statusCode).toBe(200);
   const { matches, players } = await list();
@@ -100,6 +105,19 @@ test('AC6: two devices score at once without mixing turns', async () => {
     [60, 26],
   ]);
 });
+
+test('AC20: a match keeps the colors it started with', async () => {
+  await put(match(1, { colors: ['Slate', 'Claret'] }));
+  await put(match(1, { revision: 2, colors: ['Plum', 'Sky'] }));
+  expect((await list()).matches[0]).toMatchObject({ revision: 2, colors: ['Slate', 'Claret'] });
+});
+
+test.each([[['Slate']], [['Slate', 'Slate']], [['Slate', 'Pink']], [['Slate', 'Sand', 'Sky']]])(
+  "%j can't be what a match is played in",
+  async (colors) => {
+    expect((await put(match(1, { colors } as Partial<SentMatch>))).statusCode).toBe(400);
+  },
+);
 
 test('sending twice saves once, and an older copy is ignored', async () => {
   const latest = match(1, { revision: 2, turns: turns(1, 60, 45) });

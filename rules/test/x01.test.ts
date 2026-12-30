@@ -3,6 +3,7 @@ import {
   type Dart,
   calculate,
   checkout,
+  checkouts,
   dartName,
   dartScore,
   isPossibleTotal,
@@ -98,4 +99,30 @@ describe('checkout hints', () => {
   });
   test('the biggest finish', () => expect(checkout(170)!.map(dartName)).toEqual(['T20', 'T20', 'Bull']));
   test.each([0, 1, 171, 501])('none for %i', (left) => expect(checkout(left)).toBeUndefined());
+});
+
+describe('ways to finish', () => {
+  const names = (left: number, darts?: number) => checkouts(left, darts).map((way) => way.map(dartName).join(' '));
+
+  test('AC10: 70 has three, each on a different double', () => {
+    expect(names(70)).toEqual(['20 Bull', 'T10 D20', 'T18 D8']);
+  });
+  test('AC11: 50 with one dart is only Bull', () => expect(names(50, 1)).toEqual(['Bull']));
+  test('AC12: 169 has none', () => expect(names(169)).toEqual([]));
+
+  test('every way from 2 to 170 works, starts with the usual one, and is different from the others', () => {
+    for (let left = 2; left <= 170; left++) {
+      for (const darts of [1, 2, 3]) {
+        const ways = checkouts(left, darts);
+        expect(ways[0]).toEqual(checkout(left, darts));
+        expect(ways.length).toBeLessThanOrEqual(3);
+        expect(new Set(ways.map((way) => way.map(dartName).sort().join())).size).toBe(ways.length);
+        for (const way of ways) {
+          expect(way.length).toBeLessThanOrEqual(darts);
+          expect(scoreDarts(left, way)).toMatchObject({ won: true, darts: way.length });
+        }
+        expect(ways.map((way) => way.length)).toEqual(ways.map((way) => way.length).sort());
+      }
+    }
+  });
 });

@@ -57,6 +57,49 @@ export function checkout(left: number, darts = 3): Dart[] | undefined {
   return undefined;
 }
 
+// The first of three darts: a triple if there's one that works, then whatever scores most.
+const openers = [...triples, ...[...bulls].reverse(), ...[...singles].reverse()];
+
+/** Every way to finish with two darts. A single first is easiest, then a triple, then the bull. */
+const pairs = (left: number): Dart[][] =>
+  [singles, triples, bulls].flatMap((group) =>
+    finishes.flatMap((finish) => {
+      const first = group.find((dart) => dartScore(dart) + dartScore(finish) === left);
+      return first ? [[first, finish]] : [];
+    }),
+  );
+
+/** Up to three ways to finish, fewest darts first. The first is what `checkout` gives. */
+export function checkouts(left: number, darts = 3): Dart[][] {
+  const best = checkout(left, darts);
+  if (!best) return [];
+  const ways = [
+    ...(darts >= 2 ? pairs(left) : []),
+    ...(darts >= 3
+      ? openers.flatMap((first) => {
+          const rest = pairs(left - dartScore(first))[0];
+          return rest ? [[first, ...rest]] : [];
+        })
+      : []),
+  ];
+  const picked = [best];
+  const pick = (suits: (way: Dart[]) => boolean) => {
+    // The same darts in another order aren't another way.
+    const darts = (way: Dart[]) => way.map(dartName).sort().join();
+    for (const way of ways) {
+      if (picked.length < 3 && suits(way) && !picked.some((other) => darts(other) === darts(way))) picked.push(way);
+    }
+  };
+  // Ways that start and end somewhere else come first, so there's a real choice.
+  pick((way) =>
+    picked.every(
+      (other) => dartName(other[0]!) !== dartName(way[0]!) && dartName(other.at(-1)!) !== dartName(way.at(-1)!),
+    ),
+  );
+  pick(() => true);
+  return picked.sort((a, b) => a.length - b.length);
+}
+
 export interface X01Turn {
   /** What the turn scores. A bust scores 0. */
   scored: number;

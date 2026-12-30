@@ -1,4 +1,4 @@
-import type { Person } from '@oche/rules';
+import type { Me, Person, PlayerColors } from '@oche/rules';
 import { randomUUID } from 'node:crypto';
 import type { Db } from './db.ts';
 import { Refused } from './refused.ts';
@@ -8,14 +8,21 @@ export const allPlayers = (db: Db): Person[] =>
   (
     db
       .prepare(
-        'SELECT id, name, email IS NULL AS guest FROM players WHERE merged_into IS NULL ORDER BY created_at, rowid',
+        'SELECT id, name, email IS NULL AS guest, primary_color, secondary_color FROM players WHERE merged_into IS NULL ORDER BY created_at, rowid',
       )
       .all() as {
       id: string;
       name: string;
       guest: 0 | 1;
+      primary_color: PlayerColors['primary'] | null;
+      secondary_color: PlayerColors['secondary'] | null;
     }[]
-  ).map(({ id, name, guest }) => ({ id, name, ...(guest && { guest: true }) }));
+  ).map(({ id, name, guest, primary_color: primary, secondary_color: secondary }) => ({
+    id,
+    name,
+    ...(guest && { guest: true }),
+    ...(primary && secondary && { colors: { primary, secondary } }),
+  }));
 
 /** Old IDs that devices may still hold, and who they are now. */
 export const mergedPlayers = (db: Db): Record<string, string> =>
@@ -47,6 +54,20 @@ export function addPlayer(db: Db, name: string, address: string): string {
     email,
   );
   return `${name.trim()} is now a player.`;
+}
+
+/** Changes what someone plays in from their next match on. */
+export function setColors(db: Db, me: Me, id: string, { primary, secondary }: PlayerColors): string {
+  if (me.kind !== 'player' || !(me.manager || me.id === id)) {
+    throw new Refused(403, 'Only that player or a manager can change their colors.');
+  }
+  const { changes } = db
+    .prepare(
+      'UPDATE players SET primary_color = ?, secondary_color = ? WHERE id = ? AND email IS NOT NULL AND merged_into IS NULL',
+    )
+    .run(primary, secondary, id);
+  if (!changes) throw new Refused(404, "That player can't be found.");
+  return 'Colors saved.';
 }
 
 /**

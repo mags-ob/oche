@@ -16,6 +16,7 @@ interface MatchRow {
   updated_at: string;
   stop: string | null;
   clock: string | null;
+  colors: string | null;
 }
 
 function read(db: Db, row: MatchRow): SharedMatch {
@@ -40,6 +41,7 @@ function read(db: Db, row: MatchRow): SharedMatch {
     turns: turns.map((entry) => JSON.parse(entry) as TurnInput),
     ...(row.stop && { stop: JSON.parse(row.stop) as MatchRecord['stop'] }),
     ...(row.clock && { clock: JSON.parse(row.clock) as MatchRecord['clock'] }),
+    ...(row.colors && { colors: JSON.parse(row.colors) as MatchRecord['colors'] }),
     people: players.map(({ id, name }) => ({ id, name })),
   };
 }
@@ -121,8 +123,8 @@ export function saveMatch(db: Db, device: string, sent: SentMatch): SharedMatch 
     } else {
       const names = new Map(sent.people.map((person) => [currentId(db, person.id), person.name]));
       db.prepare(
-        `INSERT INTO matches (id, device_id, revision, type, season_id, game, best_of, first_side, started_at, updated_at, ending, winner, stop, clock)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO matches (id, device_id, revision, type, season_id, game, best_of, first_side, started_at, updated_at, ending, winner, stop, clock, colors)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       ).run(
         sent.id,
         device,
@@ -138,6 +140,8 @@ export function saveMatch(db: Db, device: string, sent: SentMatch): SharedMatch 
         state.winner ?? null,
         stop,
         clock,
+        // These only count the first time, so nobody's color changes part way through.
+        sent.colors ? JSON.stringify(sent.colors) : null,
       );
       for (const [side, team] of setup.sides.entries()) {
         for (const [position, player] of team.entries()) {
