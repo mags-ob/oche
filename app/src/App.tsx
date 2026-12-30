@@ -24,7 +24,7 @@ import {
 } from './store.ts';
 import { ask } from './server.ts';
 import { useSync } from './sync.ts';
-import { Icon, useDevice } from './ui.tsx';
+import { Icon, useDevice, useKeepFocus } from './ui.tsx';
 import { useView } from './view.ts';
 
 const TABS = [
@@ -37,6 +37,7 @@ const TABS = [
 
 export function App() {
   const device = useDevice();
+  useKeepFocus();
   const [saved, setSaved] = useState(load);
   const [me, setMe] = useState(loadMe);
   const [stored, setStored] = useState(true);

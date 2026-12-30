@@ -59,6 +59,10 @@ h1 {
   letter-spacing: -0.02em;
   text-wrap: balance;
 }
+/* Only the app moves focus here, to keep someone's place. */
+h1:focus {
+  outline: none;
+}
 .phone h1 {
   font-size: 2rem;
 }
@@ -715,7 +719,7 @@ h1 + .segments {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 48px;
+  min-height: 48px;
   flex: none;
   font-weight: 600;
   line-height: 1.2;
@@ -733,12 +737,19 @@ h1 + .segments {
   width: 60px;
 }
 .phone .top {
-  height: 44px;
+  min-height: 44px;
   font-size: 0.9375rem;
+}
+.phone .top button {
+  min-height: 44px;
 }
 
 /* Scoring: one layout for every way of entering a turn. The scores and history go on the left of a
    landscape tablet, on top of a portrait one, and a phone has no room for the history. */
+/* Text here grows with the reader's text size, up to 1.5 times. Sizes in px are already big, so they don't. */
+html:has(.scoring) {
+  font-size: min(100%, 24px);
+}
 .scoring {
   --gap: 8px;
   overflow: hidden;
@@ -768,7 +779,7 @@ h1 + .segments {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  width: 404px;
+  width: max(404px, min(25.25rem, 46vw));
   padding-top: 14px;
 }
 .portrait .scorer {
@@ -777,7 +788,7 @@ h1 + .segments {
 }
 .portrait .scores {
   display: grid;
-  grid-template: auto auto / 424px 1fr;
+  grid-template: auto auto / max(424px, min(26.5rem, 56vw)) 1fr;
   gap: 12px;
 }
 .portrait .scores .history {
@@ -823,7 +834,7 @@ h1 + .segments {
   overflow-wrap: anywhere;
 }
 .throwing .name {
-  font-size: 2rem;
+  font-size: min(2rem, 40px);
   font-weight: 800;
   line-height: 1.1;
   letter-spacing: -0.01em;
@@ -851,6 +862,7 @@ h1 + .segments {
 }
 .card dl {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: 12px;
 }
@@ -861,14 +873,14 @@ h1 + .segments {
   white-space: nowrap;
 }
 .card dd {
-  font-size: 2.125rem;
+  font-size: 34px;
   font-weight: 800;
   font-stretch: 80%;
   line-height: 1.08;
 }
 .tablet .throwing {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: auto 1fr;
   align-items: end;
   padding: 14px 20px 18px;
 }
@@ -877,23 +889,24 @@ h1 + .segments {
   min-height: 62px;
 }
 .tablet .throwing .num {
-  font-size: 13.125rem;
+  font-size: 210px;
   margin-left: -6px;
 }
 .tablet .throwing .num.three {
-  font-size: 11.125rem;
+  font-size: 178px;
   line-height: 0.897;
 }
 .tablet .throwing dl {
   display: grid;
+  justify-self: end;
   gap: 10px;
 }
 .tablet .throwing dd {
-  font-size: 2.75rem;
+  font-size: 44px;
 }
 .finish {
   grid-column: span 2;
-  height: 74px;
+  height: max(74px, 4.625rem);
   margin-top: 14px;
   font-weight: 600;
 }
@@ -914,7 +927,7 @@ h1 + .segments {
 }
 .tablet .waiting .num {
   grid-area: 1 / 2 / 3 / 3;
-  font-size: 6.125rem;
+  font-size: 98px;
 }
 .tablet .waiting dl {
   justify-content: flex-start;
@@ -924,7 +937,7 @@ h1 + .segments {
 /* A shorter portrait tablet: the waiting side goes above the history, so the board stays big. */
 @media (max-height: 1099px) {
   .portrait .scores {
-    grid-template: auto 1fr / 404px 1fr;
+    grid-template: auto 1fr / max(404px, min(25.25rem, 54vw)) 1fr;
   }
   .portrait .throwing {
     grid-row: 1 / 3;
@@ -936,7 +949,7 @@ h1 + .segments {
     padding: 10px 14px;
   }
   .portrait .waiting .num {
-    font-size: 4.75rem;
+    font-size: 76px;
   }
   .portrait .waiting dl {
     gap: 12px;
@@ -945,25 +958,37 @@ h1 + .segments {
     font-size: 0.875rem;
   }
   .portrait .waiting dd {
-    font-size: 1.625rem;
+    font-size: 26px;
   }
   .portrait .typed {
-    font-size: 4.5rem;
+    font-size: 72px;
   }
 }
 /* A narrow one has no room for a wide left column. */
 @media (max-width: 767px) {
   .portrait .scores {
-    grid-template-columns: 316px 1fr;
+    grid-template-columns: max(316px, min(19.75rem, 52vw)) 1fr;
   }
   .portrait .throwing .num {
-    font-size: 9rem;
+    font-size: 144px;
   }
   .portrait .throwing .num.three {
-    font-size: 8rem;
+    font-size: 128px;
   }
   .portrait .throwing dd {
-    font-size: 2rem;
+    font-size: 32px;
+  }
+  .portrait .ways button {
+    font-size: min(1.375rem, 23px);
+  }
+  .portrait .ways .long {
+    font-size: min(1.1875rem, 19px);
+  }
+  .portrait .scores .history table {
+    font-size: min(1.25rem, 21px);
+  }
+  .portrait .scores .history th {
+    font-size: 15px;
   }
   .portrait .calc .delete {
     gap: 0;
@@ -990,14 +1015,14 @@ h1 + .segments {
 .ways button {
   background: none;
   box-shadow: inset 0 0 0 2px currentColor;
-  font-size: 1.375rem;
+  font-size: min(1.375rem, 30px);
   font-weight: 800;
   font-stretch: 78%;
   padding: 0 2px;
   white-space: nowrap;
 }
 .ways .long {
-  font-size: 1.1875rem;
+  font-size: min(1.1875rem, 26px);
   font-stretch: 66%;
 }
 .ways [aria-pressed='true'] {
@@ -1024,7 +1049,7 @@ h1 + .segments {
   border-spacing: 0;
   table-layout: fixed;
   text-align: center;
-  font-size: 1.25rem;
+  font-size: min(1.25rem, 26px);
   font-weight: 600;
 }
 .history th,
@@ -1040,7 +1065,7 @@ h1 + .segments {
   border: 0;
   background: var(--a);
   color: var(--a-text);
-  font-size: 0.9375rem;
+  font-size: min(0.9375rem, 17px);
   font-weight: 600;
 }
 .history .turn-number ~ th {
@@ -1095,6 +1120,9 @@ h1 + .segments {
 }
 .unseen {
   position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
   clip-path: inset(50%);
 }
 .entry {
@@ -1113,7 +1141,7 @@ h1 + .segments {
 .typed {
   flex: none;
   text-align: center;
-  font-size: 6rem;
+  font-size: 96px;
   padding: 10px 0 14px;
 }
 .typed.nothing {
@@ -1144,7 +1172,7 @@ h1 + .segments {
   grid-template-columns: repeat(4, 1fr);
 }
 .calc button {
-  font-size: 2.5rem;
+  font-size: 40px;
 }
 .calc button:last-child {
   grid-column: span 4;
@@ -1155,14 +1183,17 @@ h1 + .segments {
 /* Its own color, because Undo takes back a turn and this only takes back a digit. */
 .calc .delete {
   background: var(--delete);
-  display: grid;
-  place-items: center;
-  align-content: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 3px;
-  font-size: 1.0625rem;
+  font-size: min(1.0625rem, 18px);
   font-stretch: 100%;
 }
 .calc .delete svg {
+  /* Gives way to the word when the key is short. */
+  flex: 0 1 auto;
   width: 32px;
   height: 32px;
 }
@@ -1182,7 +1213,7 @@ h1 + .segments {
 }
 .numbers button {
   grid-column: span 2;
-  font-size: 2.25rem;
+  font-size: 36px;
 }
 .numbers .wide {
   grid-column: span 5;
@@ -1209,7 +1240,7 @@ h1 + .segments {
   gap: 3px;
   width: 86px;
   flex: none;
-  font-size: 1rem;
+  font-size: min(1rem, 22px);
 }
 .undo {
   background: var(--undo);
@@ -1235,7 +1266,7 @@ h1 + .segments {
 .actions .confirm {
   flex: none;
   width: 180px;
-  font-size: 1.25rem;
+  font-size: min(1.25rem, 26px);
 }
 .slots {
   flex: 1;
@@ -1249,7 +1280,7 @@ h1 + .segments {
   place-items: center;
   overflow: hidden;
   opacity: 1;
-  font-size: 1.75rem;
+  font-size: 28px;
   font-weight: 800;
   font-stretch: 80%;
 }
@@ -1367,7 +1398,7 @@ h1 + .segments {
 }
 .targets .number {
   background: var(--key);
-  font-size: 2.375rem;
+  font-size: 38px;
   font-weight: 800;
   font-stretch: 80%;
 }
@@ -1471,8 +1502,13 @@ h1 + .segments {
   padding: 0 12px 10px;
   overflow-y: auto;
 }
+/* When it can't all fit, the page scrolls, so no row covers another. */
 .phone .pad {
+  flex: 1 0 auto;
   gap: 8px;
+}
+.phone .board-wrap {
+  min-height: 230px;
 }
 .phone .scores {
   display: flex;
@@ -1527,21 +1563,22 @@ h1 + .segments {
   background: currentColor;
 }
 .phone .card .num {
-  font-size: 6.5rem;
+  font-size: 104px;
   margin: 12px 0 12px -2px;
 }
 .phone .waiting .num {
-  font-size: 4.5rem;
+  font-size: 72px;
   margin: 12px 0 auto;
 }
 .phone .card dl {
   gap: 8px;
 }
 .phone .card dt {
-  font-size: 0.875rem;
+  white-space: normal;
+  font-size: min(0.875rem, 18px);
 }
 .phone .card dd {
-  font-size: 1.5rem;
+  font-size: 24px;
 }
 .phone .strip {
   min-height: 48px;
@@ -1553,11 +1590,14 @@ h1 + .segments {
 .phone .ways button {
   min-height: 44px;
 }
+.phone .ways .long {
+  font-size: min(1.1875rem, 22px);
+}
 .phone .typed {
   width: 74px;
   padding: 0;
   text-align: right;
-  font-size: 2.625rem;
+  font-size: 42px;
 }
 .phone .quick button {
   font-size: 1.0625rem;
@@ -1565,7 +1605,7 @@ h1 + .segments {
 }
 .phone .calc button,
 .phone .numbers button {
-  font-size: 1.6875rem;
+  font-size: 27px;
 }
 .phone .calc .delete {
   font-size: 0.9375rem;
@@ -1580,12 +1620,13 @@ h1 + .segments {
 }
 .phone .slots button {
   min-height: 50px;
-  font-size: 1.5rem;
+  font-size: 24px;
 }
 .phone .scoring .actions button {
   min-height: 50px;
 }
 .phone .scoring .actions button:not(.go, .enter) {
+  font-size: min(1rem, 17px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1596,7 +1637,7 @@ h1 + .segments {
 }
 .phone .actions .enter {
   flex: 1.7;
-  font-size: 1.1875rem;
+  font-size: min(1.1875rem, 22px);
 }
 .phone .actions .confirm {
   /* As wide as the two buttons it takes the place of. */
@@ -1608,7 +1649,7 @@ h1 + .segments {
   grid-template-columns: 1fr 50px 64px 50px 1fr;
 }
 .phone .targets .number {
-  font-size: 1.625rem;
+  font-size: 26px;
 }
 .phone .targets button:not(.number) {
   font-size: 1.125rem;
@@ -1618,11 +1659,11 @@ h1 + .segments {
 }
 @media (max-height: 790px) {
   .phone .card .num {
-    font-size: 4.875rem;
+    font-size: 78px;
     margin: 9px 0 9px -2px;
   }
   .phone .waiting .num {
-    font-size: 3.625rem;
+    font-size: 58px;
     margin: 9px 0 auto;
   }
   .phone .scorer,
@@ -1640,11 +1681,7 @@ h1 + .segments {
     display: none;
   }
   .phone .pad {
-    flex: 1 0 auto;
     position: relative;
-  }
-  .phone .board-wrap {
-    min-height: 230px;
   }
   .phone .cricket {
     --gap: 3px;
@@ -1685,13 +1722,13 @@ h1 + .segments {
 }
 @media (max-width: 940px) {
   .landscape .scores {
-    width: 340px;
+    width: max(340px, min(21.25rem, 46vw));
   }
   .landscape .throwing .num {
-    font-size: 9rem;
+    font-size: 144px;
   }
   .landscape .throwing .num.three {
-    font-size: 8rem;
+    font-size: 128px;
   }
   .landscape .scoring .actions button:not(.go, .enter, .slots *) {
     width: 66px;
@@ -1708,9 +1745,9 @@ h1 + .segments {
     min-height: 120px;
   }
   .landscape .throwing .num {
-    font-size: 9rem;
+    font-size: 144px;
   }
   .landscape .throwing .num.three {
-    font-size: 8rem;
+    font-size: 128px;
   }
 }

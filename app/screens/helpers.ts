@@ -153,7 +153,7 @@ export const slips = (page: Page) =>
       if (element.matches('button') && (box.width < 43.5 || box.height < 43.5)) {
         found.push(`small, ${Math.round(box.width)} by ${Math.round(box.height)}: ${name(element)}`);
       }
-      if (element.matches('button, .num, .name, dd, dt') && element.scrollWidth > element.clientWidth + 1) {
+      if (element.matches('button, .num, .name, dd, dt, th') && element.scrollWidth > element.clientWidth + 1) {
         if (getComputedStyle(element).display !== 'inline') found.push(`cut off: ${name(element)}`);
       }
     }

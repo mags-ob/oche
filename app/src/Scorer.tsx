@@ -441,6 +441,8 @@ export function Scorer({
   );
   const typed = <p className={`num typed ${text ? '' : 'nothing'}`}>{text ? totalOf(text) : 0}</p>;
 
+  /** These have a heading everyone can see. Otherwise only a screen reader needs one. */
+  const headed = paused || (correcting ? !fixing : finishing);
   let pad: ReactNode;
   if (paused) {
     pad = (
@@ -803,6 +805,13 @@ export function Scorer({
         </div>
         <div className="pad">
           {device === 'landscape' && top}
+          {!headed && (
+            <h1 className="unseen">
+              {fixing && correcting
+                ? `Change ${nameOf(fixing.player)}'s turn`
+                : `${gameName(setup.game)}, ${teamName(nameOf, setup.sides[0])} v ${teamName(nameOf, setup.sides[1])}`}
+            </h1>
+          )}
           {pad}
         </div>
       </div>

@@ -131,8 +131,8 @@ export function useDevice(): Device {
   useEffect(() => {
     let width = innerWidth;
     const change = () => {
-      // The keyboard on a tablet only takes height away, and that doesn't turn it into a phone.
-      if (innerWidth === width) return;
+      // While someone types, the keyboard only takes height away, and that doesn't turn a tablet into a phone.
+      if (innerWidth === width && document.activeElement instanceof HTMLInputElement) return;
       width = innerWidth;
       setDevice(deviceFor(innerWidth, innerHeight));
     };
@@ -140,6 +140,38 @@ export function useDevice(): Device {
     return () => removeEventListener('resize', change);
   }, []);
   return device;
+}
+
+/**
+ * When the button someone used goes away or switches off, the browser forgets where they were. This puts
+ * keyboard and screen reader users on Confirm if it's there, or on the screen's heading.
+ */
+export function useKeepFocus() {
+  useEffect(() => {
+    let used: Element | null = null;
+    // Safari doesn't focus a button that's tapped, so taps count too.
+    const use = (event: Event) => {
+      used = (event.target as Element).closest('button, input, select, [tabindex]');
+    };
+    const observer = new MutationObserver(() => {
+      if (!used || (used.isConnected && !used.matches(':disabled'))) return;
+      const lost = document.activeElement === document.body || document.activeElement === used;
+      used = null;
+      if (!lost) return;
+      const heading = document.querySelector('h1');
+      if (heading) heading.tabIndex = -1;
+      (document.querySelector<HTMLElement>('.confirm') ?? heading)?.focus({ preventScroll: true });
+    });
+    observer.observe(document.body, { subtree: true, childList: true, attributeFilter: ['disabled'] });
+    addEventListener('focusin', use);
+    // Before the click changes what's on the screen.
+    addEventListener('click', use, true);
+    return () => {
+      observer.disconnect();
+      removeEventListener('focusin', use);
+      removeEventListener('click', use, true);
+    };
+  }, []);
 }
 
 /**
