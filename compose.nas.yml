@@ -1,9 +1,22 @@
 # For the NAS. Runs a released version instead of building one; see "Put it on a NAS" in README.md.
 services:
   oche:
-    # To update, change the version here. They're listed at https://github.com/mags-ob/oche/releases
-    image: ghcr.io/mags-ob/oche:0.1.1
+    # The newest release, each time you run `docker compose pull`. To stay on one, put OCHE_VERSION=0.1.1 in .env.
+    image: ghcr.io/mags-ob/oche:${OCHE_VERSION:-latest}
+    container_name: oche
     restart: unless-stopped
+    # Docker's own log stops at 3 files of 10 MB.
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+    # Idles around 50 MB, and peaked under 200 MB in a load test. The limit is a ceiling, not memory it holds.
+    # cpu_shares: containers at the default (1024) go first when the CPU is busy.
+    mem_reservation: 128m
+    mem_limit: 512m
+    cpu_shares: 512
+    cpus: 1
     ports:
       # If something on the NAS already uses 8080, change the first number.
       - '8080:8080'

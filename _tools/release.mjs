@@ -1,7 +1,7 @@
 // Checks, builds and publishes a release of what's on GitHub's main. See "Make a release" in README.md.
 //   node _tools/release.mjs 0.1.1 [--dry-run]
 import { execSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -49,13 +49,11 @@ try {
     run(`${compose} down --volumes --rmi local`);
   }
 
-  // What people see on the release page: the file for the NAS, already set to this version, and where to start.
+  // What people see on the release page: the file for the NAS, and where to start.
   // Docker ignores dist, so these don't change the image that was just tested.
   const page = join(folder, 'dist');
   mkdirSync(page);
-  const forNas = readFileSync(join(folder, 'compose.nas.yml'), 'utf8').replace(/oche:\d+\.\d+\.\d+/, `oche:${version}`);
-  if (!forNas.includes(`image: ${image}`)) throw new Error('compose.nas.yml has no image line to set the version in');
-  writeFileSync(join(page, 'compose.yml'), forNas);
+  copyFileSync(join(folder, 'compose.nas.yml'), join(page, 'compose.yml'));
   writeFileSync(
     join(page, 'notes.md'),
     `**To install or update:** download \`compose.yml\` below, then follow [Put it on a NAS](https://github.com/mags-ob/oche#put-it-on-a-nas).
@@ -64,7 +62,7 @@ The app itself is a [Docker image](https://github.com/users/mags-ob/packages/con
 `,
   );
 
-  const build = `docker buildx build --platform linux/amd64,linux/arm64 --tag ${image}`;
+  const build = `docker buildx build --platform linux/amd64,linux/arm64 --tag ${image} --tag ghcr.io/mags-ob/oche:latest`;
   if (dryRun) {
     run(`${build} --output type=cacheonly .`);
     console.log(`\n${tag} is ready to release from ${commit}. Nothing was published.`);

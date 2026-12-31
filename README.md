@@ -39,10 +39,42 @@ It needs Docker with Compose. Keep it on your home network for now.
 1. Download `compose.yml` from the
    [latest release](https://github.com/mags-ob/oche/releases/latest) and put it in
    its own folder on the NAS.
-2. In that folder, run `mkdir backups && sudo chown 1000 backups`, so Oche can save
-   its daily backups there.
+2. In that folder, run
+   `mkdir -p backups && sudo chown 1000 backups && sudo chmod 755 backups`, so Oche
+   can save its daily backups there.
 3. Run `docker compose up -d`, then open `http://<your NAS>:8080`.
 4. `docker compose logs oche` shows the setup code, and sign-in codes after that.
+
+If it says port 8080 is already allocated, change the first number in `compose.yml`,
+then run `docker compose up -d --force-recreate`. Without that last part, Docker can
+start it with no network, so nothing can reach it.
+
+### Put it behind Caddy
+
+This gives it HTTPS and your own domain, if Caddy already runs in Docker on the NAS.
+In `compose.yml`, replace `ports` and the lines under it with `networks: [caddy]`, and
+add this at the end, with the name of the network your Caddy is on:
+
+```yaml
+networks:
+  caddy:
+    name: YOUR_CADDY_NETWORK
+    external: true
+```
+
+Run `docker compose up -d --force-recreate`, add this to your Caddyfile with your own
+domain, then reload Caddy:
+
+```
+oche.example.com {
+    # Only your home network, until Oche is ready for the internet.
+    @outside not remote_ip private_ranges
+    respond @outside 403
+
+    reverse_proxy oche:8080
+    encode gzip
+}
+```
 
 ### Back it up
 
@@ -62,7 +94,7 @@ docker compose up -d
 ### Update it
 
 To hear about new versions, choose Watch > Custom > Releases on GitHub. Read the
-release notes, change the version in the NAS's `compose.yml`, then run:
+release notes, then run this to get the newest one:
 
 ```
 docker compose pull
@@ -72,8 +104,9 @@ docker compose up -d
 ```
 
 The copy matters: an update can change the database, and an older version won't
-open a changed one. To go back, put the old version number in `compose.yml` and run
-this with your backup folder's name:
+open a changed one. To go back, put the old version in a file named `.env` beside
+`compose.yml`, such as `OCHE_VERSION=0.1.1`, and run this with your backup folder's
+name:
 
 ```
 docker compose down
