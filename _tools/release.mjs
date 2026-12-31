@@ -1,9 +1,11 @@
 // Checks, builds and publishes a release of what's on GitHub's main. See "Make a release" in README.md.
 //   node _tools/release.mjs 0.1.1 [--dry-run]
 import { execSync } from 'node:child_process';
-import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { setTimeout as wait } from 'node:timers/promises';
 
 const [version, flag] = process.argv.slice(2);
 const dryRun = flag === '--dry-run';
@@ -76,6 +78,11 @@ The app itself is a [Docker image](https://github.com/users/mags-ob/packages/con
   console.error(`\nStopped before ${tag} was released: ${error.message}`);
   process.exitCode = 1;
 } finally {
-  rmSync(folder, { recursive: true, force: true, maxRetries: 5 });
+  // Windows can keep a file busy for a moment, and rm's own retries multiply with each folder level.
+  for (let tries = 0; existsSync(folder) && tries < 10; tries++) {
+    if (tries) await wait(1000);
+    await rm(folder, { recursive: true, force: true }).catch(() => {});
+  }
+  if (existsSync(folder)) console.error(`\nCouldn't delete the temporary folder. Delete it yourself: ${folder}`);
   execSync('git worktree prune');
 }
