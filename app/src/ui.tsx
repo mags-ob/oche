@@ -157,11 +157,25 @@ export function useDevice(): Device {
       if (innerWidth === width && document.activeElement instanceof HTMLInputElement) return;
       width = innerWidth;
       setDevice(deviceFor(innerWidth, innerHeight));
+      // iOS can leave the page scrolled by the height of the clock after a phone is turned.
+      scrollTo(0, 0);
     };
     addEventListener('resize', change);
     return () => removeEventListener('resize', change);
   }, []);
   return device;
+}
+
+/** The window's size, as text. Something with this as its key is laid out afresh when a phone is turned. */
+export function useSize(): string {
+  const read = () => `${innerWidth} ${innerHeight}`;
+  const [size, setSize] = useState(read);
+  useEffect(() => {
+    const change = () => setSize(read());
+    addEventListener('resize', change);
+    return () => removeEventListener('resize', change);
+  }, []);
+  return size;
 }
 
 /**
