@@ -17,6 +17,24 @@
   --turns: #6a5590;
   --delete: #86611a;
   --problem: #ffb8a8;
+  /* What the phone itself covers: the clock and the home indicator. */
+  --top: env(safe-area-inset-top, 0px);
+  --bottom: env(safe-area-inset-bottom, 0px);
+}
+/* iOS fades the top of an installed app, unless something solid and over 10px tall is fixed there. */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) {
+    :root {
+      --top: calc(env(safe-area-inset-top, 0px) + 12px);
+    }
+  }
+}
+.top-edge {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: var(--top);
+  background: var(--ground);
 }
 * {
   box-sizing: border-box;
@@ -32,6 +50,7 @@ body,
 }
 body {
   margin: 0;
+  padding: var(--top) env(safe-area-inset-right, 0px) var(--bottom) env(safe-area-inset-left, 0px);
   background: var(--ground);
   color: var(--ink);
   font:
@@ -211,7 +230,10 @@ svg.icon {
 .tabs {
   display: flex;
   background: var(--card);
-  height: 72px;
+  /* Its color reaches the bottom of the screen, its buttons stay above the home indicator. */
+  height: calc(72px + var(--bottom));
+  margin-bottom: calc(-1 * var(--bottom));
+  padding-bottom: var(--bottom);
   flex: none;
 }
 .tabs button {
@@ -241,7 +263,7 @@ svg.icon {
   gap: 8px;
   width: 108px;
   height: auto;
-  padding: 16px 8px;
+  padding: 16px 8px calc(16px + var(--bottom));
 }
 .landscape .tabs button {
   flex: none;
@@ -815,7 +837,7 @@ h1 + .segments {
   top: 0;
   align-self: start;
   gap: 4px;
-  max-height: calc(100vh - 48px);
+  max-height: calc(100vh - 48px - var(--top) - var(--bottom));
   margin: 0;
   overflow-y: auto;
 }
@@ -2259,7 +2281,7 @@ html:has(.scoring) {
     gap: 4px;
     width: 84px;
     height: auto;
-    padding: 4px;
+    padding: 4px 4px calc(4px + var(--bottom));
     overflow-y: auto;
   }
   .phone .tabs button {
@@ -2398,10 +2420,10 @@ html:has(.scoring) {
   }
   .phone .throwing .num {
     margin: 0 0 0 -2px;
-    font-size: clamp(56px, 100dvh - 262px, min(128px, 16vw));
+    font-size: clamp(56px, 100dvh - 262px - var(--top) - var(--bottom), min(128px, 16vw));
   }
   .phone .throwing:has(.partner) .num {
-    font-size: clamp(56px, 100dvh - 284px, min(128px, 16vw));
+    font-size: clamp(56px, 100dvh - 284px - var(--top) - var(--bottom), min(128px, 16vw));
   }
   .phone .tray {
     grid-row: 3;
