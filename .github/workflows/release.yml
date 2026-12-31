@@ -32,7 +32,9 @@ jobs:
           context: .
           platforms: linux/amd64,linux/arm64
           push: true
-          tags: ghcr.io/mags-ob/oche:${{ env.VERSION }}
+          tags: |
+            ghcr.io/mags-ob/oche:${{ env.VERSION }}
+            ghcr.io/mags-ob/oche:latest
       # Last, so a release never appears before its image can be downloaded.
       - run: gh release create "$TAG" --verify-tag --generate-notes
         env:
