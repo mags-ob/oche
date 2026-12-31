@@ -1,5 +1,6 @@
 import type { Me } from '@oche/rules';
 import { type FormEvent, useEffect, useState } from 'react';
+import { BullPicture } from './Board.tsx';
 import { type Whoami, ask, getJson } from './server.ts';
 
 interface Props {
@@ -160,6 +161,7 @@ export function SignIn({ waiting, onSignedIn, onBack }: Props) {
   return (
     <div className="page">
       <div className="inner sign-in-page">
+        <BullPicture />
         <h1>{server && !server.isSetUp ? 'Set up Oche' : 'Sign in to Oche'}</h1>
         {waiting > 0 && (
           <p className="muted spaced">

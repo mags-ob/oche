@@ -271,7 +271,7 @@ export function Scorer({
     status = x01.bust
       ? 'Bust, so this turn scores 0.'
       : won
-        ? 'Checkout! Confirm to finish the leg.'
+        ? 'Checkout. Confirm to finish the leg.'
         : `${x01.scored} scored. Tap a dart to change it.`;
   /** Worth noticing, so the line takes the thrower's color. */
   const telling = notice !== '' || won || x01?.bust;
@@ -529,7 +529,7 @@ export function Scorer({
   } else if (finishing) {
     pad = (
       <div className="panel finishing">
-        <h1>Checkout! How many darts did it take?</h1>
+        <h1>How many darts did the checkout take?</h1>
         <div className="counts">
           {[1, 2, 3]
             .filter((count) => count >= checkout(leg.left[side])!.length)
@@ -728,7 +728,10 @@ export function Scorer({
           ]
         : [
             ['Leg avg', legAverage],
-            ['Match avg', average(add(totals.map((item) => item.points)), add(totals.map((item) => item.darts)))],
+            // With one leg, the match average is the leg average.
+            setup.bestOf === 1
+              ? ['Darts', thrown]
+              : ['Match avg', average(add(totals.map((item) => item.points)), add(totals.map((item) => item.darts)))],
           ];
     const won = state.legsWon[index];
     const needed = (setup.bestOf + 1) / 2;

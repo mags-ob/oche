@@ -71,8 +71,9 @@ people can do today stays. (D) It adds a choice of finishes and player colors
 ### Scoring 01
 - **D** Each stat is a large number with its own label.
 - A tablet shows leg average and match average, because the history already shows
-  the last turn. A phone shows leg average, last turn and darts thrown. This settled
-  the open question about which numbers belong beside the score.
+  the last turn. In a one-leg match those are the same, so it shows darts thrown
+  instead of match average. A phone shows leg average, last turn and darts thrown. This
+  settled the open question about which numbers belong beside the score.
 - **D** The score history shows both sides together, with old scores struck
   through and the current ones not. It scrolls by itself.
 - **D** Before anyone has thrown, it's a blank scoresheet with numbered rows.

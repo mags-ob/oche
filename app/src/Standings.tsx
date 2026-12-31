@@ -39,6 +39,7 @@ export function Standings({ seasons, sync }: { seasons: Season[]; sync: Sync }) 
         <p className="muted spaced">{season.name}</p>
       )}
       <Choice
+        className="segments short"
         label="Table"
         value={perSide}
         onChange={setPerSide}

@@ -121,6 +121,26 @@ test('AC14, AC15 and AC26: cricket rows, a closed number, and its history', asyn
   expect(await slips(page)).toEqual([]);
 });
 
+test('Miss comes before Miss rest, except stacked on a phone on its side', async ({ page }) => {
+  await begin(page, 'Cricket');
+  const [miss, all] = [(await button(page, 'Miss').boundingBox())!, (await button(page, 'Miss all').boundingBox())!];
+  if (miss.y === all.y) expect(miss.x).toBeLessThan(all.x);
+  else expect(page.viewportSize()).toEqual({ width: 844, height: 390 });
+});
+
+test('a tablet shows darts thrown in a one-leg match, and match average in a longer one', async ({ page }) => {
+  test.skip(isPhone(page));
+  await begin(page, '501');
+  await expect(page.locator('.throwing dt')).toHaveText(['Leg avg', 'Darts']);
+  await total(page, 60);
+  await expect(page.locator('.waiting dd')).toHaveText(['60.0', '3']);
+  await tap(page, 'Pause', 'No contest, counts for nobody', 'New match');
+  if (await page.locator('.summary').isVisible()) await page.locator('.summary').click();
+  await tap(page, 'Best of 3');
+  await begin(page, '501');
+  await expect(page.locator('.throwing dt')).toHaveText(['Leg avg', 'Match avg']);
+});
+
 test('AC18: a pair plays in the color of whoever was picked first, and still does in a rematch', async ({
   page,
   oche,
