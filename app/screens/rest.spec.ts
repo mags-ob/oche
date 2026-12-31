@@ -286,3 +286,27 @@ for (const [width, height] of [
     expect(await tall()).toBe(height);
   });
 }
+
+test('nothing sits under what the phone itself covers', async ({ page }, info) => {
+  const phone = await page.context().newCDPSession(page);
+  await phone.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 12, bottom: 34 } });
+  await page.goto('/');
+  const clear = async (screen: string) => {
+    await page.screenshot({ path: info.outputPath(`${screen}.png`) });
+    const { height } = page.viewportSize()!;
+    for (const item of await page.getByRole('button').all()) {
+      const box = await item.boundingBox();
+      if (!box || !(await item.evaluate((element) => element.closest('.tabs, .action-bar, .top, .scoring')))) continue;
+      expect(box.y, `${screen}: ${await item.textContent()}`).toBeGreaterThanOrEqual(12);
+      expect(box.y + box.height, `${screen}: ${await item.textContent()}`).toBeLessThanOrEqual(height - 34);
+    }
+  };
+  await expect(button(page, 'Play')).toBeVisible();
+  await clear('new-match');
+  await add(page, 'Dana', 'Theo');
+  await tap(page, '501', 'Throw for the bull');
+  await clear('bull');
+  await tap(page, 'Dana');
+  await expect(page.locator('.scoring')).toBeVisible();
+  await clear('scoring');
+});
