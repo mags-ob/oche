@@ -59,7 +59,7 @@ export function Manage({ device, seasons, sync }: { device: Device; seasons: Sea
   const sections = {
     season: ['Season', running?.name ?? 'None running'],
     players: ['Players', count(players, 'player', 'players')],
-    guests: ['Guests', count(guests, 'to turn into a player', 'to turn into players')],
+    guests: ['Guests', guests.length ? count(guests, 'to turn into a player', 'to turn into players') : 'No guests'],
     matches: ['Matches', 'Correct a match'],
     devices: ['Devices', access ? `${access.devices.length} signed in` : ''],
     managers: ['Managers', access?.managers.map(({ name }) => name).join(', ') ?? ''],

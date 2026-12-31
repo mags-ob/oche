@@ -86,6 +86,8 @@ select {
   touch-action: manipulation;
 }
 button {
+  --hover: 1.1;
+  --press: 1.18;
   cursor: pointer;
   background: var(--card);
   font-weight: 700;
@@ -94,8 +96,14 @@ button {
   user-select: none;
   -webkit-user-select: none;
 }
+/* Pale buttons and player colors get darker, because lighter would wash them out. */
+button:is(.primary, .go, .filled, [style], [aria-pressed='true'], [aria-current]),
+:is(.counts, .color-choices) button {
+  --hover: 0.94;
+  --press: 0.88;
+}
 button:active {
-  filter: brightness(1.18);
+  filter: brightness(var(--press));
 }
 button:disabled,
 button[aria-disabled='true'] {
@@ -107,7 +115,7 @@ button:disabled {
 }
 @media (hover: hover) {
   button:not(:disabled, [aria-disabled='true']):hover {
-    filter: brightness(1.1);
+    filter: brightness(var(--hover));
   }
 }
 :focus-visible {
@@ -119,7 +127,7 @@ select {
   background: var(--ground);
   border: 2px solid var(--edge);
   padding: 0 14px;
-  min-height: 54px;
+  min-height: 56px;
   width: 100%;
   font-size: 1.125rem;
   caret-color: var(--on);
@@ -721,6 +729,10 @@ h1 + .segments {
 }
 .fields input {
   color: var(--ink);
+}
+/* As tall as the field beside it. */
+.fields button {
+  min-height: 56px;
 }
 .row .find {
   margin: 0;
@@ -2431,7 +2443,7 @@ html:has(.scoring) {
   .phone .cricket .live .actions {
     grid-row-start: 1;
   }
-  .miss:has(+ .miss) {
+  .phone .miss:has(+ .miss) {
     order: 1;
   }
   /* Turns, pausing and fixing a turn need the buttons' column too. */
