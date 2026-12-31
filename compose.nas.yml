@@ -2,7 +2,7 @@
 services:
   oche:
     # To update, change the version here. They're listed at https://github.com/mags-ob/oche/releases
-    image: ghcr.io/mags-ob/oche:0.1.0
+    image: ghcr.io/mags-ob/oche:0.1.1
     restart: unless-stopped
     ports:
       # If something on the NAS already uses 8080, change the first number.
