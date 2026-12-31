@@ -36,7 +36,7 @@ None of these are decided. They come from how current darts apps score.
 
 ## Can wait
 
-8. Which license, if the repository ever becomes public
+8. Which license, now that the repository is public
 9. Which provider hosts the server, if it ever moves off the NAS
 10. What to do about players under 18 on a public page
 

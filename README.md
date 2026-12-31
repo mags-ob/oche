@@ -36,17 +36,13 @@ manager. Sign-in codes show up in the terminal too, until there's an email servi
 
 It needs Docker with Compose. Keep it on your home network for now.
 
-1. The repository is private, so the NAS has to sign in to download from it. On
-   GitHub, make a [classic token](https://github.com/settings/tokens) with only
-   `read:packages`. On the NAS, run `docker login ghcr.io -u mags-ob` and paste
-   the token as the password.
-2. Copy [compose.nas.yml](compose.nas.yml) to a folder on the NAS as `compose.yml`,
-   with the version you want from
-   [Releases](https://github.com/mags-ob/oche/releases).
-3. In that folder, run `mkdir backups && sudo chown 1000 backups`, so Oche can save
+1. Download `compose.yml` from the
+   [latest release](https://github.com/mags-ob/oche/releases/latest) and put it in
+   its own folder on the NAS.
+2. In that folder, run `mkdir backups && sudo chown 1000 backups`, so Oche can save
    its daily backups there.
-4. Run `docker compose up -d`, then open `http://<your NAS>:8080`.
-5. `docker compose logs oche` shows the setup code, and sign-in codes after that.
+3. Run `docker compose up -d`, then open `http://<your NAS>:8080`.
+4. `docker compose logs oche` shows the setup code, and sign-in codes after that.
 
 ### Back it up
 
@@ -102,9 +98,9 @@ node _tools/release.mjs 0.1.1
 ```
 
 It downloads `main` from GitHub into a temporary folder, runs every check, uploads
-the image, then publishes the release and its tag. If anything fails, it stops
-before the release appears, and you can run it again. Add `--dry-run` to do
-everything except publish.
+the image, then publishes the release and its tag, with a `compose.yml` for the
+NAS. If anything fails, it stops before the release appears, and you can run it
+again. Add `--dry-run` to do everything except publish.
 
 The notes list the pull requests since the last release, so their titles are what
 you'll read.

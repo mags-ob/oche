@@ -1,7 +1,7 @@
 // Checks, builds and publishes a release of what's on GitHub's main. See "Make a release" in README.md.
 //   node _tools/release.mjs 0.1.1 [--dry-run]
 import { execSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -49,6 +49,21 @@ try {
     run(`${compose} down --volumes --rmi local`);
   }
 
+  // What people see on the release page: the file for the NAS, already set to this version, and where to start.
+  // Docker ignores dist, so these don't change the image that was just tested.
+  const page = join(folder, 'dist');
+  mkdirSync(page);
+  const forNas = readFileSync(join(folder, 'compose.nas.yml'), 'utf8').replace(/oche:\d+\.\d+\.\d+/, `oche:${version}`);
+  if (!forNas.includes(`image: ${image}`)) throw new Error('compose.nas.yml has no image line to set the version in');
+  writeFileSync(join(page, 'compose.yml'), forNas);
+  writeFileSync(
+    join(page, 'notes.md'),
+    `**To install or update:** download \`compose.yml\` below, then follow [Put it on a NAS](https://github.com/mags-ob/oche#put-it-on-a-nas).
+
+The app itself is a [Docker image](https://github.com/users/mags-ob/packages/container/package/oche), \`${image}\`. Docker downloads it for you.
+`,
+  );
+
   const build = `docker buildx build --platform linux/amd64,linux/arm64 --tag ${image}`;
   if (dryRun) {
     run(`${build} --output type=cacheonly .`);
@@ -57,7 +72,7 @@ try {
     run('gh auth token | docker login ghcr.io -u mags-ob --password-stdin');
     run(`${build} --push .`);
     // Last, so a release never appears before its image can be downloaded. This makes the tag too.
-    run(`gh release create ${tag} --target ${commit} --generate-notes`);
+    run(`gh release create ${tag} --target ${commit} --generate-notes --notes-file dist/notes.md dist/compose.yml`);
   }
 } catch (error) {
   console.error(`\nStopped before ${tag} was released: ${error.message}`);
