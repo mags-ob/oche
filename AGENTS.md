@@ -15,7 +15,7 @@ points to things. It never holds plans, rules or status.
 | [server/](server/CONTEXT.md) | API, sign-in and database |
 | [rules/](rules/CONTEXT.md) | How darts is scored, shared by both |
 | `_templates/` | Blank starters; new work is a copy |
-| `_tools/` | `links.py` checks that every link and input path resolves |
+| `_tools/` | `links.py` checks that every link and input path resolves; `release.mjs` makes a release |
 
 ## Where to go
 

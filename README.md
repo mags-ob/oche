@@ -87,17 +87,30 @@ docker compose up -d
 
 ## Make a release
 
-Once the changes are on `main`:
+This runs on your own computer. It needs Docker running, Python, port 8080 free,
+and the [GitHub CLI](https://cli.github.com) signed in as `mags-ob`. Let it upload
+images once:
 
 ```
-git switch main
-git pull
-git tag v0.1.0
-git push origin v0.1.0
+gh auth refresh -h github.com -s write:packages
 ```
 
-GitHub runs every check, builds the image, then publishes the release. Its notes
-list the pull requests since the last one, so their titles are what you'll read.
+Then, once the changes are on `main`, pick the next version:
+
+```
+node _tools/release.mjs 0.1.1
+```
+
+It downloads `main` from GitHub into a temporary folder, runs every check, uploads
+the image, then publishes the release and its tag. If anything fails, it stops
+before the release appears, and you can run it again. Add `--dry-run` to do
+everything except publish.
+
+The notes list the pull requests since the last release, so their titles are what
+you'll read.
+
+To have GitHub do it instead, push the version tag, then run
+`gh workflow run release.yml --ref v0.1.1`.
 
 ## Read more
 
