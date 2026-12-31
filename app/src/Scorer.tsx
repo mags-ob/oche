@@ -28,7 +28,7 @@ import { History } from './History.tsx';
 import { endTurn, fixTurn, isSum, totalOf, typeKey, typeQuick } from './entry.ts';
 import { type EntryMode, type Ring, type NameOf, gameName, lengthName, newId, stateOf, teamName } from './store.ts';
 import { Time } from './Time.tsx';
-import { Choice, type Device, Icon, TopBar, sideColors, useKeys, useSettling } from './ui.tsx';
+import { Choice, type Device, Icon, TopBar, sideColors, useKeys, useSettling, useSize } from './ui.tsx';
 
 const SIDES = [0, 1] as const;
 const QUICK = [26, 41, 45, 60, 85, 100];
@@ -115,6 +115,7 @@ export function Scorer({
   const [picked, setPicked] = useState('');
 
   const phone = device === 'phone';
+  const size = useSize();
   const key = useKeys();
   const paused = match.clock?.pausedAt !== undefined;
   /** Fixing an earlier turn takes the place of the scoring keys. */
@@ -800,7 +801,8 @@ export function Scorer({
     <div className={`column scoring ${cricket ? 'cricket' : ''}`} style={sideColors(colors, side)}>
       {device !== 'landscape' && top}
       <div className="scorer">
-        <div className="scores">
+        {/* iOS can keep the cards at their old height after a phone is turned, so they start again. */}
+        <div className="scores" key={phone ? size : undefined}>
           {/* Whoever is throwing always comes first. */}
           {card(side)}
           {card(side === 0 ? 1 : 0)}

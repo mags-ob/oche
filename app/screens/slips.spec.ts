@@ -281,6 +281,23 @@ test('turning a tablet changes the layout, whichever side the browser reports fi
   await expect(html).toHaveClass('landscape tablet');
 });
 
+test('turning a phone and back changes nothing', async ({ page }, info) => {
+  test.skip(info.project.name !== 'phone');
+  await begin(page, '501');
+  await tap(page, 'Darts', '20');
+  const places = () =>
+    page
+      .locator('.top, .card, .tray, .surface, .actions')
+      .evaluateAll((parts) => parts.map((part) => JSON.stringify(part.getBoundingClientRect())));
+  await page.waitForTimeout(500);
+  const before = await places();
+  await page.setViewportSize({ width: 780, height: 390 });
+  await expect(page.locator('.scores')).toHaveCSS('display', 'contents');
+  await page.setViewportSize({ width: 390, height: 780 });
+  await expect.poll(places).toEqual(before);
+  await expect(score(page, 0)).toHaveText('481');
+});
+
 test('the keyboard on a tablet leaves the layout alone', async ({ page }, info) => {
   test.skip(info.project.name !== 'tablet');
   await page.getByLabel('Find or add a player').focus();

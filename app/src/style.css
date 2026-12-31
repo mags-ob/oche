@@ -188,6 +188,10 @@ svg.icon {
   font-weight: 800;
   width: 100%;
 }
+.phone .primary {
+  min-height: 52px;
+  font-size: 1.125rem;
+}
 .primary:disabled {
   background: var(--card);
   color: var(--muted);
@@ -252,8 +256,13 @@ svg.icon {
   background: var(--on);
   color: var(--on-text);
 }
+.phone .tabs {
+  height: calc(60px + var(--bottom));
+  padding-inline: 12px;
+}
 .phone .tabs button {
-  font-size: min(0.875rem, 4vw);
+  font-size: min(0.8125rem, 3.6vw);
+  gap: 2px;
 }
 .landscape .shell {
   flex-direction: row-reverse;
@@ -293,7 +302,9 @@ svg.icon {
   color: var(--on-text);
 }
 .phone .games button {
+  min-height: 52px;
   padding: 0 4px;
+  font-size: 1.25rem;
 }
 .options {
   display: grid;
@@ -382,7 +393,7 @@ svg.icon {
   min-height: 140px;
 }
 .phone .stage > div {
-  min-height: 88px;
+  min-height: 72px;
 }
 .stage button {
   display: flex;
@@ -2235,6 +2246,9 @@ html:has(.scoring) {
 
 /* The narrowest phones, and a computer zoomed in to 400%. */
 @media (max-width: 359px) {
+  .phone .tabs {
+    padding-inline: 6px;
+  }
   .phone .tabs button {
     margin: 4px 1px;
   }
