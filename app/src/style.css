@@ -821,6 +821,14 @@ h1 + .segments {
   font-weight: 400;
   color: var(--muted);
 }
+.new-password {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+}
+.new-password label {
+  width: 100%;
+}
 
 /* The bull stands in for a logo, above the heading. */
 .sign-in-page svg {
@@ -919,6 +927,9 @@ h1 + .segments {
 .account-panel button,
 .live-about button {
   background: var(--key);
+}
+.account-panel .new-password .link {
+  background: none;
 }
 .ask .danger {
   background: var(--undo);

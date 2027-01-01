@@ -18,7 +18,6 @@ export interface Whoami {
   me: Me | null;
   /** Whether there's a manager yet. */
   isSetUp: boolean;
-  sendsEmail: boolean;
 }
 
 export async function getJson<T>(url: string): Promise<T> {

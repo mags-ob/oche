@@ -31,7 +31,7 @@ Each step ends with something that can be tried. All six are built.
 2. **Rules:** 01, cricket, throwing order, legs, undo and match endings
 3. **Setup and scorer:** the approved screens, working on one device
 4. **Saving:** turns sync, a match has one scoring device, others see it as on now
-5. **Sign-in:** emailed codes for players, a shared tablet sign-in, managers, and
+5. **Sign-in:** passwords for players, a shared tablet sign-in, managers, and
    moving a match to another device
 6. **People and results:** guests, turning a guest into a player, stats, season
    standings and manager corrections
@@ -46,7 +46,7 @@ real match, changes only add to the data, and each one has a tested way back.
 
 | Table | Holds |
 | --- | --- |
-| `players` | Name, email if they have one, guest or player, manager or not |
+| `players` | Name, email if they have one, scrambled password, guest or player, manager or not |
 | `devices` | Signed-in phones and tablets |
 | `seasons` | Name, dates and ranking rules |
 | `matches` | Type, game, length, who won the bull, scoring device, location, ending and reason |
@@ -97,8 +97,6 @@ the + and × total, and a match scored with the network off and synced later.
 - **Syncing after a dropout** is the hardest part, so it's tested from step 4 on.
 - **A device dies mid-match.** Turns that hadn't synced are lost. Anyone in the
   match, or a manager, can take over on another device.
-- **Emailed codes** need a working email service. Until one is chosen, codes are
-  shown in the server log.
 - **Phones and tablets differ.** Try step 3 on the real tablet before step 4.
 
 ## Not in this feature

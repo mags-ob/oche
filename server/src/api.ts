@@ -3,23 +3,28 @@ import type { FastifyInstance, FastifyRequest } from 'fastify';
 import {
   allAccess,
   changeEmail,
-  codeFor,
+  changePassword,
+  codeForPlayer,
   codeForTablet,
   hasManager,
+  hasPassword,
   knowDevice,
   longCode,
+  provePassword,
   setManager,
   setUp,
   signOut,
   signedInAs,
   takeOver,
   useCode,
+  usePassword,
   useTabletCode,
 } from './access.ts';
 import type { Db } from './db.ts';
 import { Live } from './live.ts';
 import { findMatch, recentMatches, revisionsFor, saveMatch, seasonFor } from './matches.ts';
 import { addPlayer, allPlayers, giveEmail, mergedPlayers, setColors } from './people.ts';
+import { Guesses } from './passwords.ts';
 import { Refused } from './refused.ts';
 import { allSeasons, changeType, endSeason, playerPage, seasonTable, startSeason } from './seasons.ts';
 
@@ -77,6 +82,7 @@ const sentMatch = object(
 
 const name = { type: 'string', pattern: '\\S', maxLength: 30 };
 const email = { type: 'string', maxLength: 254 };
+const password = { type: 'string', maxLength: 200 };
 
 const code = { type: 'string', maxLength: 20 };
 
@@ -98,6 +104,7 @@ interface Options {
 
 export async function matchApi(server: FastifyInstance, { db, tell }: Options): Promise<void> {
   const live = new Live();
+  const guesses = new Guesses();
   server.addHook('preClose', async () => live.close());
 
   server.setErrorHandler((error: Error & { validation?: unknown }, request, reply) => {
@@ -140,45 +147,73 @@ export async function matchApi(server: FastifyInstance, { db, tell }: Options): 
   const whoami = (request: FastifyRequest) => ({
     me: signedInAs(db, request.device) ?? null,
     isSetUp: hasManager(db),
-    // There's no email service yet, so codes are only shown in the server's log.
-    sendsEmail: false,
   });
   server.get('/api/me', anyone, whoami);
 
-  server.post<{ Body: { code: string; name: string; email: string } }>(
+  /** Counts a guess against whoever it's for, and takes it back if it was right. */
+  async function guess<T>(request: FastifyRequest, who: string, check: () => T | Promise<T>): Promise<T> {
+    const { right, undo } = guesses.take(request.ip, who);
+    try {
+      const answer = await check();
+      right();
+      return answer;
+    } catch (error) {
+      // Only a wrong guess counts. A new password that's too short doesn't.
+      if (!(error instanceof Refused && error.status === 403)) undo();
+      throw error;
+    }
+  }
+  const dropAll = (devices: string[]) => devices.forEach((item) => live.drop(item));
+
+  server.post<{ Body: { code: string; name: string; email: string; password: string } }>(
     '/api/setup',
-    { ...anyone, schema: { body: object({ code, name, email }) } },
-    (request) => {
-      setUp(db, request.device, setupCode, request.body);
+    { ...anyone, schema: { body: object({ code, name, email, password }) } },
+    async (request) => {
+      await guess(request, 'setup', () => setUp(db, request.device, setupCode, request.body));
       live.send('news', 0);
       return whoami(request);
     },
   );
 
-  server.post<{ Body: { email: string } }>(
+  server.post<{ Body: { email: string; password: string } }>(
     '/api/sign-in',
-    { ...anyone, schema: { body: object({ email }) } },
-    (request) => {
-      const made = codeFor(db, request.device, request.body.email);
-      if (made) tell(`Sign-in code for ${made.email}: ${made.code}`);
-      return { message: 'If a player has that address, a code is on its way. It works for 10 minutes.' };
+    { ...anyone, schema: { body: object({ email, password }) } },
+    async (request) => {
+      const { email, password } = request.body;
+      await guess(request, email, () => usePassword(db, request.device, email, password));
+      return whoami(request);
     },
   );
 
-  server.post<{ Body: { code: string } }>(
+  server.post<{ Body: { email: string; code: string; password: string } }>(
     '/api/sign-in/code',
-    { ...anyone, schema: { body: object({ code }) } },
-    (request) => {
-      useCode(db, request.device, request.body.code);
+    { ...anyone, schema: { body: object({ email, code, password }) } },
+    async (request) => {
+      dropAll(await guess(request, request.body.email, () => useCode(db, request.device, request.body)));
       return whoami(request);
+    },
+  );
+
+  server.get('/api/password', (request) => ({
+    chosen: request.me.kind === 'player' && hasPassword(db, request.me.id),
+  }));
+
+  server.put<{ Body: { current?: string; password: string } }>(
+    '/api/password',
+    { schema: { body: object({ current: password, password }, ['current']) } },
+    async (request) => {
+      const { me } = request;
+      if (me.kind !== 'player') throw new Refused(403, "A shared tablet doesn't have a password.");
+      dropAll(await guess(request, me.id, () => changePassword(db, request.device, me.id, request.body)));
+      return { message: 'Password saved. Any other device you were signed in on is signed out.' };
     },
   );
 
   server.post<{ Body: { code: string } }>(
     '/api/sign-in/tablet',
     { ...anyone, schema: { body: object({ code }) } },
-    (request) => {
-      useTabletCode(db, request.device, request.body.code);
+    async (request) => {
+      await guess(request, 'tablet', () => useTabletCode(db, request.device, request.body.code));
       return whoami(request);
     },
   );
@@ -256,7 +291,10 @@ export async function matchApi(server: FastifyInstance, { db, tell }: Options): 
     '/api/players',
     { config: managers, schema: { body: object({ name, email }) } },
     (request) => {
-      return manage(() => addPlayer(db, request.body.name, request.body.email));
+      return manage(() => {
+        const id = addPlayer(db, request.body.name, request.body.email);
+        return `${request.body.name.trim()} is now a player. ${codeForPlayer(db, id)}`;
+      });
     },
   );
 
@@ -264,7 +302,20 @@ export async function matchApi(server: FastifyInstance, { db, tell }: Options): 
     '/api/players/:id/email',
     { config: managers, schema: { body: object({ email }) } },
     (request) => {
-      return manage(() => giveEmail(db, request.device, request.params.id, request.body.email));
+      return manage(() => {
+        const { message, isNew } = giveEmail(db, request.device, request.params.id, request.body.email);
+        return isNew ? `${message} ${codeForPlayer(db, request.params.id)}` : message;
+      });
+    },
+  );
+
+  server.post<{ Params: { id: string }; Body: { password: string } }>(
+    '/api/players/:id/code',
+    { config: managers, schema: { body: object({ password }) } },
+    async (request) => {
+      const { me } = request;
+      if (me.kind === 'player') await guess(request, me.id, () => provePassword(db, me, request.body.password));
+      return { message: codeForPlayer(db, request.params.id) };
     },
   );
 
@@ -322,7 +373,7 @@ export async function matchApi(server: FastifyInstance, { db, tell }: Options): 
     (request) =>
       manage(() => {
         const { message, devices } = changeEmail(db, request.params.id, request.body.email);
-        devices.forEach((item) => live.drop(item));
+        dropAll(devices);
         return message;
       }),
   );

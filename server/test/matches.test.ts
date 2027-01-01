@@ -52,6 +52,7 @@ test('every database change can be undone, with data in it', async () => {
   await put(match(1, { turns: turns(1, 60), colors: ['Slate', 'Sand'] }));
   const kept = () =>
     ['matches', 'players', 'turns'].map((table) => db.prepare(`SELECT count(*) FROM ${table}`).pluck().get());
+  expect(rollback(db, folder)).toBe('0006_passwords');
   expect(rollback(db, folder)).toBe('0005_colors');
   expect(kept()).toEqual([1, 2, 1]);
   migrate(db, folder);
@@ -59,7 +60,7 @@ test('every database change can be undone, with data in it', async () => {
   expect((await list()).matches[0]).not.toHaveProperty('colors');
   while (rollback(db, folder));
   expect(db.prepare("SELECT count(*) FROM sqlite_master WHERE name NOT LIKE '%migrations%'").pluck().get()).toBe(0);
-  expect(migrate(db, folder)).toHaveLength(5);
+  expect(migrate(db, folder)).toHaveLength(6);
 });
 
 test('a match comes back exactly as it was sent', async () => {

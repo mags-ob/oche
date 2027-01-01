@@ -7,7 +7,7 @@ const addPlayer = async (page: Page, name: string, email: string) => {
   await page.getByLabel('Name', { exact: true }).fill(name);
   await page.getByLabel('Email address', { exact: true }).fill(email);
   await tap(page, 'Add player');
-  await expect(page.getByRole('status')).toHaveText(`${name} is now a player.`);
+  await expect(page.getByRole('status')).toContainText(`${name} is now a player.`);
 };
 
 /** A season Dana and Theo can play in, left on the Play screen of Dana's phone, where she's already picked. */

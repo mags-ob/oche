@@ -43,17 +43,19 @@ export function cleanEmail(text: string): string {
 const withEmail = (db: Db, email: string) =>
   db.prepare('SELECT id, name FROM players WHERE email = ?').get(email) as { id: string; name: string } | undefined;
 
+/** Returns the new player's ID. */
 export function addPlayer(db: Db, name: string, address: string): string {
+  const id = randomUUID();
   const email = cleanEmail(address);
   const taken = withEmail(db, email);
   if (taken) throw new Refused(409, `${taken.name} already has that email address.`);
   db.prepare('INSERT INTO players (id, name, created_at, email) VALUES (?, ?, ?, ?)').run(
-    randomUUID(),
+    id,
     name.trim(),
     new Date().toISOString(),
     email,
   );
-  return `${name.trim()} is now a player.`;
+  return id;
 }
 
 /** Changes what someone plays in from their next match on. */
@@ -72,9 +74,9 @@ export function setColors(db: Db, me: Me, id: string, { primary, secondary }: Pl
 
 /**
  * Turns a guest into a player. Their matches come with them. If the address already
- * belongs to a player, the guest was that person, so their matches move over.
+ * belongs to a player, the guest was that person, so their matches move over. Says whether they're new.
  */
-export function giveEmail(db: Db, device: string, id: string, address: string): string {
+export function giveEmail(db: Db, device: string, id: string, address: string): { message: string; isNew: boolean } {
   const email = cleanEmail(address);
   const guest = db.prepare('SELECT name, email FROM players WHERE id = ? AND merged_into IS NULL').get(id) as
     { name: string; email: string | null } | undefined;
@@ -84,7 +86,7 @@ export function giveEmail(db: Db, device: string, id: string, address: string): 
   const player = withEmail(db, email);
   if (!player) {
     db.prepare('UPDATE players SET email = ? WHERE id = ?').run(email, id);
-    return `${guest.name} is now a player. Their past matches came with them.`;
+    return { message: `${guest.name} is now a player. Their past matches came with them.`, isNew: true };
   }
   return db.transaction(() => {
     const together = db
@@ -105,6 +107,9 @@ export function giveEmail(db: Db, device: string, id: string, address: string): 
     db.prepare('UPDATE match_players SET player_id = ? WHERE player_id = ?').run(player.id, id);
     // Anyone merged into the guest earlier follows along, so there's only ever one step to the current ID.
     db.prepare('UPDATE players SET merged_into = ? WHERE id = ? OR merged_into = ?').run(player.id, id, id);
-    return `${guest.name} was already a player, so their matches were added to ${player.name}.`;
+    return {
+      message: `${guest.name} was already a player, so their matches were added to ${player.name}.`,
+      isNew: false,
+    };
   })();
 }

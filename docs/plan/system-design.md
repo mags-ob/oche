@@ -6,15 +6,16 @@ One web app that shows different screens by role. Proposed unless marked.
 
 | Who | Device | Screens | Sign-in |
 | --- | --- | --- | --- |
-| Manager | Laptop | Seasons, players, corrections | Emailed code, like a player |
-| Tournament organizer | Laptop or tablet | Bracket and pairings | Emailed code, as a manager |
-| Player | Phone | Start and score a match, own stats and history | Emailed code |
-| Captain (team nights, later) | Phone | Lineup and subs | Emailed code |
+| Manager | Laptop | Seasons, players, corrections | Password, like a player |
+| Tournament organizer | Laptop or tablet | Bracket and pairings | Password, as a manager |
+| Player | Phone | Start and score a match, own stats and history | Password (decided) |
+| Captain (team nights, later) | Phone | Lineup and subs | Password (decided) |
 | Shared tablet | Tablet at a board | Start and score a match, results, standings | Signed in (decided), as the community rather than one person (decided for now) |
 | Public and venue TV | Any | Standings, results, events, live scores | None |
 
-Codes are typed into the device that asked, not opened as links. A link opens in
-the browser, which on an iPhone isn't signed in to the app on the home screen.
+A player signs in with their email address and a password, and nothing is emailed.
+A manager gives them a code to choose the password with, the first time or when
+they've forgotten it. (Decided)
 The first manager uses a setup code from the server's log.
 
 ## Parts

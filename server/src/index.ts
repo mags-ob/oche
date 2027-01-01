@@ -10,6 +10,7 @@ const server = await createServer({
   db,
   appFolder: join(root, 'app/dist'),
   logger: true,
+  behindProxy: process.env.OCHE_BEHIND_PROXY === '1',
   tell: (text) => console.log(`\n${text}\n`),
 });
 

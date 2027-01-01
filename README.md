@@ -7,8 +7,8 @@ page.
 The oche (say "ockey") is the line a player stands behind to throw.
 
 **Status:** early build. You can score 501, 301 and cricket on several devices,
-run a season with standings, and look up anyone's stats. Sign-in emails
-aren't sent yet, so it isn't ready for the internet.
+run a season with standings, and look up anyone's stats. Players sign in with
+a password. Keep it on your home network for now.
 
 ## Run it
 
@@ -22,7 +22,8 @@ npm run dev
 Then open http://localhost:5173. Changes to the code show up straight away.
 
 The first time, the terminal shows a setup code. Enter it to become the first
-manager. Sign-in codes show up in the terminal too, until there's an email service.
+manager and choose your password. After that, a manager adds each player under
+Manage, Players, and gives them the code it shows, so they can choose their own.
 
 | Command | Does |
 | --- | --- |
@@ -43,7 +44,17 @@ It needs Docker with Compose. Keep it on your home network for now.
    `mkdir -p backups && sudo chown 1000 backups && sudo chmod 755 backups`, so Oche
    can save its daily backups there.
 3. Run `docker compose up -d`, then open `http://<your NAS>:8080`.
-4. `docker compose logs oche` shows the setup code, and sign-in codes after that.
+4. `docker compose logs oche` shows the setup code.
+
+Passwords cross your network as typed unless you use HTTPS, so
+[put it behind Caddy](#put-it-behind-caddy) before people choose theirs.
+
+If you forget your password, another manager can give you a code under Manage,
+Players. If there's no other manager, this makes one:
+`docker compose exec oche node server/src/reset.ts YOUR_EMAIL_ADDRESS`
+
+If you're updating from a version without passwords, devices stay signed in. Tap
+your name at the top of Play to choose a password, managers first.
 
 If it says port 8080 is already allocated, change the first number in `compose.yml`,
 then run `docker compose up -d --force-recreate`. Without that last part, Docker can
@@ -52,8 +63,16 @@ start it with no network, so nothing can reach it.
 ### Put it behind Caddy
 
 This gives it HTTPS and your own domain, if Caddy already runs in Docker on the NAS.
-In `compose.yml`, replace `ports` and the lines under it with `networks: [caddy]`, and
-add this at the end, with the name of the network your Caddy is on:
+In `compose.yml`, replace `ports` and the lines under it with this, so Oche can tell
+devices apart when it limits wrong passwords:
+
+```yaml
+    networks: [caddy]
+    environment:
+      OCHE_BEHIND_PROXY: '1'
+```
+
+Then add this at the end, with the name of the network your Caddy is on:
 
 ```yaml
 networks:
