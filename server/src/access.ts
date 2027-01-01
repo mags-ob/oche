@@ -2,12 +2,13 @@ import type { Me } from '@oche/rules';
 import { createHash, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
 import type { Db } from './db.ts';
 import { cleanEmail } from './people.ts';
+import { hashPassword, passwordMatches } from './passwords.ts';
 import { Refused } from './refused.ts';
 
 const MINUTE = 60_000;
 const CODE_LASTS = 10 * MINUTE;
-const TRIES = 5;
-const CODES_AN_HOUR = 5;
+/** Long enough to hand out before a night of darts. */
+const PLAYER_CODE_LASTS = 7 * 24 * 60 * MINUTE;
 
 const hash = (text: string) => createHash('sha256').update(text).digest('hex');
 const same = (a: string, b: string) => timingSafeEqual(Buffer.from(hash(a)), Buffer.from(hash(b)));
@@ -63,16 +64,22 @@ export const signOut = (db: Db, device: string) =>
   db.prepare('UPDATE devices SET player_id = NULL, tablet = NULL WHERE id = ?').run(device);
 
 /** The first manager proves they run the server with a code only its log shows. */
-export function setUp(
+export async function setUp(
   db: Db,
   device: string,
   wanted: string,
-  { code, name, email }: { code: string; name: string; email: string },
-): void {
-  if (hasManager(db)) throw new Refused(409, 'Oche is already set up. Sign in instead.');
+  { code, name, email, password }: { code: string; name: string; email: string; password: string },
+): Promise<void> {
+  const check = () => {
+    if (hasManager(db)) throw new Refused(409, 'Oche is already set up. Sign in instead.');
+  };
+  check();
   if (!same(tidy(code), wanted)) throw new Refused(403, "That isn't the setup code. It's in the server's log.");
   const address = cleanEmail(email);
+  const hashed = await hashPassword(password);
   db.transaction(() => {
+    // Someone else may have got here while the password was being scrambled.
+    check();
     const known = db.prepare('SELECT id FROM players WHERE email = ?').pluck().get(address) as string | undefined;
     const id = known ?? randomUUID();
     if (!known)
@@ -82,49 +89,106 @@ export function setUp(
         at(),
         address,
       );
-    db.prepare('UPDATE players SET manager = 1 WHERE id = ?').run(id);
+    db.prepare('UPDATE players SET manager = 1, password_hash = ? WHERE id = ?').run(hashed, id);
     signInPlayer(db, device, id);
   })();
 }
 
-/**
- * Makes a code for a player to type into this device. Undefined if the address isn't a player's, or
- * they've asked too often. Whoever asked isn't told which, so nobody can find out who plays here.
- */
-export function codeFor(db: Db, device: string, email: string): { email: string; code: string } | undefined {
-  const address = cleanEmail(email);
-  const player = db.prepare('SELECT id FROM players WHERE email = ?').pluck().get(address) as string | undefined;
-  if (!player) return undefined;
-  db.prepare('DELETE FROM sign_in_codes WHERE created_at < ?').run(at(-24 * 60 * MINUTE));
-  const recent = db
-    .prepare('SELECT count(*) FROM sign_in_codes WHERE player_id = ? AND created_at > ?')
-    .pluck()
-    .get(player, at(-60 * MINUTE)) as number;
-  if (recent >= CODES_AN_HOUR) return undefined;
-  const code = String(randomInt(1_000_000)).padStart(6, '0');
+const passwordOf = (db: Db, id: string) =>
+  db.prepare('SELECT password_hash FROM players WHERE id = ?').pluck().get(id) as string | null | undefined;
+
+export const hasPassword = (db: Db, id: string): boolean => Boolean(passwordOf(db, id));
+
+/** The answer is the same whether or not the address is a player's, so nobody can find out who plays here. */
+export async function usePassword(db: Db, device: string, email: string, password: string): Promise<void> {
+  const player = db.prepare('SELECT id, password_hash FROM players WHERE email = ?').get(cleanEmail(email)) as
+    { id: string; password_hash: string | null } | undefined;
+  const right = await passwordMatches(password, player?.password_hash);
+  // It may have been changed while this was being checked.
+  if (!right || !player || passwordOf(db, player.id) !== player.password_hash) {
+    throw new Refused(403, 'Wrong email address or password. If you have no password yet, ask a manager for a code.');
+  }
+  signInPlayer(db, device, player.id);
+}
+
+/** Saves a new password and signs out every other device. Returns those devices. */
+function savePassword(db: Db, device: string, id: string, hashed: string): string[] {
+  const others = db.prepare('SELECT id FROM devices WHERE player_id = ? AND id <> ?').pluck().all(id, device);
+  db.prepare('UPDATE players SET password_hash = ? WHERE id = ?').run(hashed, id);
+  db.prepare('UPDATE devices SET player_id = NULL WHERE player_id = ? AND id <> ?').run(id, device);
+  db.prepare('UPDATE sign_in_codes SET used_at = ? WHERE player_id = ? AND used_at IS NULL').run(at(), id);
+  return others as string[];
+}
+
+/** Someone who was signed in before there were passwords has no current one to give. */
+export async function changePassword(
+  db: Db,
+  device: string,
+  id: string,
+  { current, password }: { current?: string; password: string },
+): Promise<string[]> {
+  const before = passwordOf(db, id);
+  if (before && !(await passwordMatches(current ?? '', before))) {
+    throw new Refused(403, "That isn't your current password.");
+  }
+  const hashed = await hashPassword(password);
+  return db.transaction(() => {
+    if (passwordOf(db, id) !== before) throw new Refused(409, 'Your password was just changed somewhere else.');
+    return savePassword(db, device, id, hashed);
+  })();
+}
+
+/** A manager proves it's them, so a phone someone left lying around can't be used to sign in as others. */
+export async function provePassword(db: Db, me: Me, password: string): Promise<void> {
+  const saved = me.kind === 'player' ? passwordOf(db, me.id) : undefined;
+  if (!saved) throw new Refused(409, 'Choose a password of your own first. Tap your name at the top of Play.');
+  if (!(await passwordMatches(password, saved))) throw new Refused(403, "That isn't your password.");
+}
+
+/** A code for a player to choose a password with, the first time or when they've forgotten it. */
+export function codeForPlayer(db: Db, id: string): string {
+  const name = db.prepare('SELECT name FROM players WHERE id = ? AND email IS NOT NULL').pluck().get(id);
+  if (!name) throw new Refused(404, "That player can't be found.");
+  const code = longCode();
   db.transaction(() => {
     // Only the newest code works.
-    db.prepare('UPDATE sign_in_codes SET used_at = ? WHERE device_id = ? AND used_at IS NULL').run(at(), device);
-    db.prepare(
-      'INSERT INTO sign_in_codes (code_hash, player_id, device_id, created_at, expires_at) VALUES (?, ?, ?, ?, ?)',
-    ).run(hash(code), player, device, at(), at(CODE_LASTS));
+    db.prepare('UPDATE sign_in_codes SET used_at = ? WHERE player_id = ? AND used_at IS NULL').run(at(), id);
+    db.prepare('INSERT INTO sign_in_codes (code_hash, player_id, created_at, expires_at) VALUES (?, ?, ?, ?)').run(
+      hash(code),
+      id,
+      at(),
+      at(PLAYER_CODE_LASTS),
+    );
   })();
-  return { email: address, code };
+  return `${name}'s code is ${code}. It works once, for 7 days, and lets them choose a password.`;
 }
 
 const WRONG = "That code isn't right, or it has run out. Check it, or ask for a new one.";
 
-export function useCode(db: Db, device: string, code: string): void {
-  const row = db
-    .prepare(
-      'SELECT id, code_hash, player_id FROM sign_in_codes WHERE device_id = ? AND used_at IS NULL AND expires_at > ? AND tries < ? ORDER BY id DESC',
-    )
-    .get(device, at(), TRIES) as { id: number; code_hash: string; player_id: string } | undefined;
-  if (!row) throw new Refused(403, WRONG);
-  db.prepare('UPDATE sign_in_codes SET tries = tries + 1 WHERE id = ?').run(row.id);
-  if (row.code_hash !== hash(tidy(code))) throw new Refused(403, WRONG);
-  db.prepare('UPDATE sign_in_codes SET used_at = ? WHERE id = ?').run(at(), row.id);
-  signInPlayer(db, device, row.player_id);
+/** Signs in with a manager's code and a new password. Returns the devices that signs out. */
+export async function useCode(
+  db: Db,
+  device: string,
+  { email, code, password }: { email: string; code: string; password: string },
+): Promise<string[]> {
+  const address = cleanEmail(email);
+  const find = () =>
+    db
+      .prepare(
+        `SELECT c.player_id FROM sign_in_codes c JOIN players p ON p.id = c.player_id
+         WHERE p.email = ? AND c.code_hash = ? AND c.used_at IS NULL AND c.expires_at > ?`,
+      )
+      .pluck()
+      .get(address, hash(tidy(code)), at()) as string | undefined;
+  if (!find()) throw new Refused(403, WRONG);
+  const hashed = await hashPassword(password);
+  return db.transaction(() => {
+    const player = find();
+    if (!player) throw new Refused(403, WRONG);
+    const others = savePassword(db, device, player, hashed);
+    signInPlayer(db, device, player);
+    return others;
+  })();
 }
 
 export function codeForTablet(db: Db, name: string): string {
@@ -173,7 +237,7 @@ export function setManager(db: Db, id: string, manager: boolean): string {
   return manager ? `${player.name} is now a manager.` : `${player.name} is no longer a manager.`;
 }
 
-/** Fixes a player's address. Whoever could read the old one is signed out. Returns those devices. */
+/** Changes the address a player signs in with. They're signed out everywhere. Returns those devices. */
 export function changeEmail(db: Db, id: string, email: string): { message: string; devices: string[] } {
   const address = cleanEmail(email);
   const player = db.prepare('SELECT name FROM players WHERE id = ? AND email IS NOT NULL').get(id) as

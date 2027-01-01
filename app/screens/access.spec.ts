@@ -1,5 +1,8 @@
 import type { Page } from '@playwright/test';
+import { hashPassword } from '../../server/src/passwords.ts';
 import {
+  DANA,
+  looksRight,
   type Oche,
   add,
   begin,
@@ -21,6 +24,9 @@ const expectRefusals = (problems: string[]) => {
   expect(problems.filter((problem) => !/40[13]/.test(problem))).toEqual([]);
   problems.length = 0;
 };
+const PASSWORD = 'treble twenty';
+const codeIn = async (page: Page) =>
+  /code is (\w{8})\./.exec((await page.getByRole('status').first().textContent())!)![1]!;
 const field = (page: Page, label: string) => page.getByLabel(label, { exact: false }).first();
 
 test.describe('on a device nobody has signed in', () => {
@@ -38,6 +44,7 @@ test.describe('on a device nobody has signed in', () => {
     await field(page, 'Setup code').fill('nope');
     await field(page, 'Your name').fill('Dana');
     await field(page, 'Email address').fill('dana@example.com');
+    await field(page, 'New password').fill(PASSWORD);
     await tap(page, 'Set up Oche');
     await expect(page.getByRole('alert')).toHaveText("That isn't the setup code. It's in the server's log.");
     await field(page, 'Setup code').fill(lastCode(oche));
@@ -49,15 +56,20 @@ test.describe('on a device nobody has signed in', () => {
     await page.getByLabel('Name', { exact: true }).fill('Theo');
     await page.getByLabel('Email address', { exact: true }).fill('theo@example.com');
     await tap(page, 'Add player');
-    await expect(page.getByRole('status')).toHaveText('Theo is now a player.');
+    await expect(page.getByRole('status')).toContainText('Theo is now a player.');
+    const first = await codeIn(page);
+    await page.screenshot({ path: info.outputPath('new-player.png') });
 
     const theo = await secondDevice(browser, oche, 'nobody');
+    await tap(theo, 'First time here, or forgot your password?');
     await field(theo, 'Email address').fill('theo@example.com');
-    await tap(theo, 'Get a code');
-    await expect(theo.getByText('6-digit code')).toBeVisible();
+    await field(theo, 'Code').fill(first);
+    await field(theo, 'New password').fill(PASSWORD);
+    await tap(theo, 'Show password');
+    await expect(theo.getByLabel('New password')).toHaveAttribute('type', 'text');
+    await looksRight(theo, 'choosing a password');
     await theo.screenshot({ path: info.outputPath('code.png') });
-    await field(theo, '6-digit code').fill(lastCode(oche));
-    await tap(theo, 'Sign in');
+    await tap(theo, 'Save and sign in');
     await expect(button(theo, 'Remove Theo')).toBeVisible();
     await expect(button(theo, 'Manage')).toHaveCount(0);
 
@@ -86,6 +98,45 @@ test('signing out asks first, and brings back the sign-in screen', async ({ page
   expectRefusals(problems);
 });
 
+test('someone signed in from before passwords chooses one, and a manager gives out a new code', async ({
+  page,
+  browser,
+  oche,
+  problems,
+}, info) => {
+  await oche.signIn(page.context(), 'Dana');
+  await page.goto('/');
+  await tap(page, 'Signed in as Dana');
+  await expect(page.getByText("You don't have one yet.")).toBeVisible();
+  await page.getByLabel('New password').fill(PASSWORD);
+  await looksRight(page, 'the account panel');
+  await page.screenshot({ path: info.outputPath('account.png') });
+  await tap(page, 'Save password');
+  await expect(page.getByRole('status').filter({ hasText: 'Password saved.' })).toBeVisible();
+  await expect(page.getByLabel('Current password')).toBeVisible();
+  await tap(page, 'Stay signed in');
+
+  await manage(page, 'Players');
+  await page.getByLabel('Player who needs a code').selectOption('Dana');
+  await page.getByLabel('Your own password').fill('not this');
+  await tap(page, 'Get a code');
+  await expect(page.getByRole('status')).toHaveText("That isn't your password.");
+  await page.getByLabel('Your own password').fill(PASSWORD);
+  await tap(page, 'Get a code');
+  await expect(page.getByRole('status')).toContainText("Dana's code is");
+  await looksRight(page, 'giving out a code');
+  await page.screenshot({ path: info.outputPath('give-code.png') });
+
+  const other = await secondDevice(browser, oche, 'nobody');
+  await other.screenshot({ path: info.outputPath('sign-in.png') });
+  await looksRight(other, 'signing in');
+  await other.getByLabel('Email address').fill('dana@example.com');
+  await other.getByLabel('Password').fill(PASSWORD);
+  await tap(other, 'Sign in');
+  await expect(button(other, 'Signed in as Dana')).toBeVisible();
+  expectRefusals(problems);
+});
+
 test('a device signed out in the middle of a match can finish it, and sends it after signing in', async ({
   page,
   browser,
@@ -96,6 +147,10 @@ test('a device signed out in the middle of a match can finish it, and sends it a
   await begin(page, '301');
   await total(page, 180);
   const dana = await secondDevice(browser, oche, 'Dana');
+  oche
+    .db()
+    .prepare('UPDATE players SET password_hash = ? WHERE id = ?')
+    .run(await hashPassword(PASSWORD), DANA);
   await tap(dana, 'Matches');
   await expect(live(dana, 'Dana v Theo')).toContainText('Dana 121Theo 301');
   await manage(dana, 'Devices');
@@ -107,10 +162,8 @@ test('a device signed out in the middle of a match can finish it, and sends it a
   await tap(page, 'New match');
   await expect(page.getByText('1 match saved here will be sent after you sign in.')).toBeVisible();
 
-  await field(page, 'Email address').fill('dana@example.com');
-  await tap(page, 'Get a code');
-  await expect(page.getByText('6-digit code')).toBeVisible();
-  await field(page, '6-digit code').fill(lastCode(oche));
+  await page.getByLabel('Email address').fill('dana@example.com');
+  await page.getByLabel('Password').fill(PASSWORD);
   await tap(page, 'Sign in');
   await tap(dana, 'Matches');
   await expect(row(dana, /Dana beat Theo.*1–0/)).toBeVisible();

@@ -11,6 +11,8 @@ export interface ServerOptions {
   logger?: boolean;
   /** Shows something to whoever runs the server, such as the setup code. */
   tell?: (text: string) => void;
+  /** A proxy such as Caddy is in front, so it says who's asking. Anyone could claim to be someone else without one. */
+  behindProxy?: boolean;
 }
 
 export async function createServer({
@@ -18,9 +20,12 @@ export async function createServer({
   appFolder,
   logger = false,
   tell = () => {},
+  behindProxy = false,
 }: ServerOptions): Promise<FastifyInstance> {
   const server = Fastify({
     logger,
+    // Only the last step: who the proxy itself heard from.
+    trustProxy: behindProxy && ((_, step) => step === 0),
     ajv: { customOptions: { coerceTypes: false, removeAdditional: false } },
   });
 

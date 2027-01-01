@@ -183,6 +183,34 @@ export function Manage({ device, seasons, sync }: { device: Device; seasons: Sea
                 <button disabled={busy}>Add player</button>
               </form>
 
+              <h2>Give a player a code</h2>
+              <p className="muted">
+                For someone who has no password yet, or has forgotten it. They use the code to choose a new one.
+              </p>
+              <form
+                className="fields"
+                onSubmit={submit(({ player, password }) => run('POST', `/api/players/${player}/code`, { password }))}
+              >
+                <label>
+                  Player who needs a code
+                  <select name="player" required defaultValue="">
+                    <option value="" disabled>
+                      Choose a player
+                    </option>
+                    {players.map(({ id, name }) => (
+                      <option key={id} value={id}>
+                        {name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Your own password
+                  <input name="password" type="password" required maxLength={200} autoComplete="current-password" />
+                </label>
+                <button disabled={busy}>Get a code</button>
+              </form>
+
               <h2>Change an email address</h2>
               <p className="muted">The player is signed out everywhere, and signs in again with the new address.</p>
               <form
@@ -318,7 +346,7 @@ export function Manage({ device, seasons, sync }: { device: Device; seasons: Sea
                     title: `Sign out ${device.name}?`,
                     text: device.tablet
                       ? "It'll need a new code from here before anyone can score on it again."
-                      : 'Its owner can sign in again with their email address.',
+                      : 'Its owner can sign in again with their password.',
                     no: 'Keep it signed in',
                     yes: 'Sign it out',
                     request: ['POST', `/api/devices/${device.id}/sign-out`],

@@ -1,7 +1,8 @@
 import type { Me } from '@oche/rules';
 import { useState } from 'react';
+import { ChangePassword } from './Password.tsx';
 
-/** Says who's signed in, and lets them sign out. */
+/** Says who's signed in, and lets them sign out or change their password. */
 export function Account({
   me,
   waiting,
@@ -37,6 +38,7 @@ export function Account({
         <button onClick={() => setAsking(false)}>Stay signed in</button>
         <button onClick={async () => setProblem(await onSignOut())}>Sign out</button>
       </span>
+      {me.kind === 'player' && <ChangePassword />}
     </div>
   );
 }

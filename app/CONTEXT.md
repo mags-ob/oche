@@ -17,6 +17,7 @@ Scoring rules never live here. They come from [rules](../rules/CONTEXT.md).
 | `src/Standings.tsx`, `src/Players.tsx` | Season standings, and a player's stats and matches                     |
 | `src/Colors.tsx`                       | Choosing a player's colors                                             |
 | `src/SignIn.tsx`, `src/Account.tsx`    | Setting up, signing in and signing out                                 |
+| `src/Password.tsx`                     | Choosing and changing a password                                       |
 | `src/Manage.tsx`                       | Seasons, players, guests, matches, devices and managers, one at a time |
 | `src/MatchRow.tsx`                     | One match in a list                                                    |
 | `src/server.ts`                        | Asking the server for things                                           |

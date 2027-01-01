@@ -1,6 +1,7 @@
 import type { Me } from '@oche/rules';
 import { type FormEvent, useEffect, useState } from 'react';
 import { BullPicture } from './Board.tsx';
+import { NewPassword } from './Password.tsx';
 import { type Whoami, ask, getJson } from './server.ts';
 
 interface Props {
@@ -11,12 +12,12 @@ interface Props {
   onBack?: () => void;
 }
 
-type Step = 'email' | 'code' | 'tablet';
+type Step = 'password' | 'code' | 'tablet';
 
 export function SignIn({ waiting, onSignedIn, onBack }: Props) {
   const [server, setServer] = useState<Whoami>();
   const [unreachable, setUnreachable] = useState(false);
-  const [step, setStep] = useState<Step>('email');
+  const [step, setStep] = useState<Step>('password');
   const [notice, setNotice] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -44,7 +45,7 @@ export function SignIn({ waiting, onSignedIn, onBack }: Props) {
     };
   }, [server, onSignedIn]);
 
-  const submit = (url: string, next?: Step) => async (event: FormEvent) => {
+  const submit = (url: string) => async (event: FormEvent) => {
     event.preventDefault();
     if (busy) return;
     const fields = Object.fromEntries(new FormData(event.currentTarget as HTMLFormElement));
@@ -53,7 +54,6 @@ export function SignIn({ waiting, onSignedIn, onBack }: Props) {
     const answer = await ask<Whoami>('POST', url, fields);
     setBusy(false);
     if (answer.done && answer.me) return onSignedIn(answer.me);
-    if (answer.done && next) return go(next);
     setNotice(answer.message);
   };
   const go = (to: Step) => {
@@ -61,17 +61,15 @@ export function SignIn({ waiting, onSignedIn, onBack }: Props) {
     setStep(to);
   };
 
-  const code = (label: string, hint: string, numbers = false) => (
+  const code = (label: string, hint: string) => (
     <label>
       {label}
       <input
         key={step}
         name="code"
         required
-        autoFocus
         maxLength={20}
-        autoComplete={numbers ? 'one-time-code' : 'off'}
-        inputMode={numbers ? 'numeric' : 'text'}
+        autoComplete="off"
         autoCapitalize="characters"
         spellCheck={false}
       />
@@ -81,7 +79,7 @@ export function SignIn({ waiting, onSignedIn, onBack }: Props) {
   const email = (
     <label>
       Email address
-      <input name="email" type="email" required maxLength={254} autoComplete="email" />
+      <input name="email" type="email" required maxLength={254} autoComplete="username" />
     </label>
   );
 
@@ -102,21 +100,31 @@ export function SignIn({ waiting, onSignedIn, onBack }: Props) {
           <input name="name" required maxLength={30} pattern=".*\S.*" autoComplete="name" />
         </label>
         {email}
+        <NewPassword />
         <button className="primary" disabled={busy}>
           Set up Oche
         </button>
       </form>
     );
-  } else if (step === 'email') {
+  } else if (step === 'password') {
     form = (
       <>
-        <form className="sign-in" onSubmit={submit('/api/sign-in', 'code')}>
+        <form className="sign-in" onSubmit={submit('/api/sign-in')}>
           <p>Use the email address your manager added you with.</p>
           {email}
+          <label>
+            Password
+            <input name="password" type="password" required maxLength={200} autoComplete="current-password" />
+          </label>
           <button className="primary" disabled={busy}>
-            Get a code
+            Sign in
           </button>
         </form>
+        <p>
+          <button className="link" onClick={() => go('code')}>
+            First time here, or forgot your password?
+          </button>
+        </p>
         <button className="link" onClick={() => go('tablet')}>
           This is a shared tablet
         </button>
@@ -126,18 +134,16 @@ export function SignIn({ waiting, onSignedIn, onBack }: Props) {
     form = (
       <>
         <form className="sign-in" onSubmit={submit('/api/sign-in/code')}>
-          <p>If a player has that address, there's a code for them. It works for 10 minutes.</p>
-          {code(
-            '6-digit code',
-            server.sendsEmail ? 'Check your email.' : "Email isn't set up yet, so the code is in the server's log.",
-            true,
-          )}
+          <p>Ask a manager for a code, then choose your own password.</p>
+          {email}
+          {code('Code', 'A manager gets one under Manage, Players.')}
+          <NewPassword />
           <button className="primary" disabled={busy}>
-            Sign in
+            Save and sign in
           </button>
         </form>
-        <button className="link" onClick={() => go('email')}>
-          Use another address or get a new code
+        <button className="link" onClick={() => go('password')}>
+          Sign in with a password instead
         </button>
       </>
     );
@@ -151,7 +157,7 @@ export function SignIn({ waiting, onSignedIn, onBack }: Props) {
             Sign in tablet
           </button>
         </form>
-        <button className="link" onClick={() => go('email')}>
+        <button className="link" onClick={() => go('password')}>
           Sign in as a player instead
         </button>
       </>

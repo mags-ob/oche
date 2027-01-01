@@ -29,19 +29,17 @@ None of these are decided. They come from how current darts apps score.
 
 ## Needed before going live
 
-6. Which service sends the sign-in emails? Until then, codes only show in the
-   server's log.
-7. Should people be able to sign up by themselves? For now, only someone a
+6. Should people be able to sign up by themselves? For now, only someone a
    manager has added can sign in.
 
 ## Can wait
 
-8. Which license, now that the repository is public
-9. Which provider hosts the server, if it ever moves off the NAS
-10. What to do about players under 18 on a public page
+7. Which license, now that the repository is public
+8. Which provider hosts the server, if it ever moves off the NAS
+9. What to do about players under 18 on a public page
 
 ## Ask managers after they've used it
 
-11. Is marking who's there workable as people come and go, or should players
+10. Is marking who's there workable as people come and go, or should players
    check in?
-12. Which should be selected first for generated matches: casual or season?
+11. Which should be selected first for generated matches: casual or season?
